@@ -31,7 +31,9 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           if [[ -n $(git status --porcelain bun.lock bun.lockb 2>/dev/null) ]]; then
-            git add bun.lock bun.lockb || true
+            for f in bun.lock bun.lockb; do
+              [ -f "$f" ] && git add "$f"
+            done
             git commit -m "chore(dependabot): update bun.lock"
             git push
           else
