@@ -153,14 +153,12 @@ const meta: SeoMeta =
             <Footer locale={locale} />
           </div>
 
-          {
-            !hidePanel && (
-              <aside class="chirpy-panel-rail" aria-label="Sidebar widgets">
-                <Panel locale={locale} />
-                <slot name="aside-bottom" />
-              </aside>
-            )
-          }
+          {!hidePanel && (
+            <aside class="chirpy-panel-rail" aria-label="Sidebar widgets">
+              <Panel locale={locale} />
+              <slot name="aside-bottom" />
+            </aside>
+          )}
         </div>
       </div>
     </div>

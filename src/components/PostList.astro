@@ -13,16 +13,14 @@ const { posts, locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-{
-  posts.length === 0 ? (
-    <p class="border-base-300 text-base-content/70 rounded-md border border-dashed px-6 py-10 text-center">
-      {t('list.empty')}
-    </p>
-  ) : (
-    <div id="post-list">
-      {posts.map((post, index) => (
-        <PostCard post={post} locale={locale} prioritizeLcp={index === 0} />
-      ))}
-    </div>
-  )
-}
+{posts.length === 0 ? (
+  <p class="border-base-300 text-base-content/70 rounded-md border border-dashed px-6 py-10 text-center">
+    {t('list.empty')}
+  </p>
+) : (
+  <div id="post-list">
+    {posts.map((post, index) => (
+      <PostCard post={post} locale={locale} prioritizeLcp={index === 0} />
+    ))}
+  </div>
+)}

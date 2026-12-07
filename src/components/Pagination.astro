@@ -37,51 +37,45 @@ if (lastPage > 1) push(lastPage);
   aria-label={`${t('pagination.page')} ${currentPage} ${t('pagination.of')} ${lastPage}`}
   class="my-10 flex items-center justify-between"
 >
-  {
-    prev ? (
-      <a rel="prev" href={prev} class="btn btn-sm btn-ghost gap-1">
-        <Icon name="lucide:arrow-up" width={14} height={14} class="-rotate-90" />
-        {t('pagination.previous')}
-      </a>
-    ) : (
-      <button disabled class="btn btn-sm btn-ghost pointer-events-none gap-1 opacity-40">
-        <Icon name="lucide:arrow-up" width={14} height={14} class="-rotate-90" />
-        {t('pagination.previous')}
-      </button>
-    )
-  }
+  {prev ? (
+    <a rel="prev" href={prev} class="btn btn-sm btn-ghost gap-1">
+      <Icon name="lucide:arrow-up" width={14} height={14} class="-rotate-90" />
+      {t('pagination.previous')}
+    </a>
+  ) : (
+    <button disabled class="btn btn-sm btn-ghost pointer-events-none gap-1 opacity-40">
+      <Icon name="lucide:arrow-up" width={14} height={14} class="-rotate-90" />
+      {t('pagination.previous')}
+    </button>
+  )}
 
   <ul class="join">
-    {
-      numbers.map((n) =>
-        n === '…' ? (
-          <li class="join-item btn btn-ghost btn-sm pointer-events-none">…</li>
-        ) : (
-          <li>
-            <a
-              href={hrefForPage(n)}
-              aria-current={n === currentPage ? 'page' : undefined}
-              class:list={['join-item btn btn-sm', n === currentPage ? 'btn-primary' : 'btn-ghost']}
-            >
-              {n}
-            </a>
-          </li>
-        ),
-      )
-    }
+    {numbers.map((n) =>
+      n === '…' ? (
+        <li class="join-item btn btn-ghost btn-sm pointer-events-none">…</li>
+      ) : (
+        <li>
+          <a
+            href={hrefForPage(n)}
+            aria-current={n === currentPage ? 'page' : undefined}
+            class:list={['join-item btn btn-sm', n === currentPage ? 'btn-primary' : 'btn-ghost']}
+          >
+            {n}
+          </a>
+        </li>
+      ),
+    )}
   </ul>
 
-  {
-    next ? (
-      <a rel="next" href={next} class="btn btn-sm btn-ghost gap-1">
-        {t('pagination.next')}
-        <Icon name="lucide:arrow-up" width={14} height={14} class="rotate-90" />
-      </a>
-    ) : (
-      <button disabled class="btn btn-sm btn-ghost pointer-events-none gap-1 opacity-40">
-        {t('pagination.next')}
-        <Icon name="lucide:arrow-up" width={14} height={14} class="rotate-90" />
-      </button>
-    )
-  }
+  {next ? (
+    <a rel="next" href={next} class="btn btn-sm btn-ghost gap-1">
+      {t('pagination.next')}
+      <Icon name="lucide:arrow-up" width={14} height={14} class="rotate-90" />
+    </a>
+  ) : (
+    <button disabled class="btn btn-sm btn-ghost pointer-events-none gap-1 opacity-40">
+      {t('pagination.next')}
+      <Icon name="lucide:arrow-up" width={14} height={14} class="rotate-90" />
+    </button>
+  )}
 </nav>

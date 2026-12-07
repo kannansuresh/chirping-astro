@@ -38,92 +38,82 @@ const navItems = NAV.map((item) => ({
         class="border-base-100 block h-28 w-28 overflow-hidden rounded-full border-4 shadow-sm transition hover:scale-[1.02]"
         style="background:linear-gradient(135deg, var(--color-primary), color-mix(in oklab, var(--color-primary) 70%, white));"
       >
-        {
-          avatar ? (
-            isStringAvatar ? (
-              <img
-                src={avatarSrc.startsWith('/') ? withBase(avatarSrc) : avatarSrc}
-                alt={SITE.author.name}
-                width="112"
-                height="112"
-                class="h-full w-full object-cover"
-                loading="eager"
-                decoding="async"
-              />
-            ) : (
-              <Image
-                src={avatar}
-                alt={SITE.author.name}
-                width={112}
-                height={112}
-                class="h-full w-full object-cover"
-                loading="eager"
-                decoding="async"
-              />
-            )
+        {avatar ? (
+          isStringAvatar ? (
+            <img
+              src={avatarSrc.startsWith('/') ? withBase(avatarSrc) : avatarSrc}
+              alt={SITE.author.name}
+              width="112"
+              height="112"
+              class="h-full w-full object-cover"
+              loading="eager"
+              decoding="async"
+            />
           ) : (
-            <span class="text-primary-content flex h-full w-full items-center justify-center text-3xl font-bold">
-              {SITE.title.charAt(0)}
-            </span>
+            <Image
+              src={avatar}
+              alt={SITE.author.name}
+              width={112}
+              height={112}
+              class="h-full w-full object-cover"
+              loading="eager"
+              decoding="async"
+            />
           )
-        }
+        ) : (
+          <span class="text-primary-content flex h-full w-full items-center justify-center text-3xl font-bold">
+            {SITE.title.charAt(0)}
+          </span>
+        )}
       </span>
       <span class="text-base-content hover:text-primary mt-4 text-xl font-semibold tracking-wide">
         {SITE.title}
       </span>
     </a>
-    {
-      SITE.author.bio && (
-        <p class="text-base-content/70 mt-1 max-w-56 text-sm italic">{SITE.author.bio}</p>
-      )
-    }
+    {SITE.author.bio && (
+      <p class="text-base-content/70 mt-1 max-w-56 text-sm italic">{SITE.author.bio}</p>
+    )}
   </header>
 
   {/* Vertical nav */}
   <nav class="chirpy-nav flex-1" aria-label="Main">
     <ul class="contents flex-col gap-0.5">
-      {
-        navItems.map((item) => {
-          const stripped = item.href.replace(/\/+$/, '') || '/';
-          const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
-          const isActive =
-            stripped === current ||
-            (stripped !== home.replace(/\/+$/, '') && current.startsWith(stripped + '/'));
-          return (
-            <li>
-              <a
-                href={item.href}
-                aria-current={isActive ? 'page' : undefined}
-                class="chirpy-nav-link"
-              >
-                <Icon name={item.icon ?? 'lucide:home'} width={16} height={16} />
-                <span>{item.label}</span>
-              </a>
-            </li>
-          );
-        })
-      }
+      {navItems.map((item) => {
+        const stripped = item.href.replace(/\/+$/, '') || '/';
+        const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
+        const isActive =
+          stripped === current ||
+          (stripped !== home.replace(/\/+$/, '') && current.startsWith(stripped + '/'));
+        return (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class="chirpy-nav-link"
+            >
+              <Icon name={item.icon ?? 'lucide:home'} width={16} height={16} />
+              <span>{item.label}</span>
+            </a>
+          </li>
+        );
+      })}
     </ul>
   </nav>
 
   {/* Bottom row: theme toggle + socials */}
-  <div
-    class="border-base-300 mt-4 flex w-full flex-wrap items-center justify-center gap-2 border-t pt-4"
-  >
+  <div class="border-base-300 mt-4 flex w-full flex-wrap items-center justify-center gap-2 border-t pt-4">
     <ThemeToggle locale={locale} />
-    {
-      SOCIALS.map((s) => (
-        <a
-          href={s.href.startsWith('/') ? withBase(s.href) : s.href}
-          rel="noopener"
-          class="chirpy-social"
-          aria-label={s.label}
-          target={s.href.startsWith('http') || s.label === 'RSS' ? '_blank' : undefined}
-        >
-          <Icon name={s.icon} width={16} height={16} />
-        </a>
-      ))
-    }
+    {SOCIALS.map((s) => (
+      <a
+        href={s.href.startsWith('/') ? withBase(s.href) : s.href}
+        rel="noopener"
+        class="chirpy-social"
+        aria-label={s.label}
+        target={s.href.startsWith('http') || s.label === 'RSS' ? '_blank' : undefined}
+      >
+        <Icon name={s.icon} width={16} height={16} />
+      </a>
+    ))}
   </div>
 </aside>
 
@@ -133,7 +123,8 @@ const navItems = NAV.map((item) => ({
   data-sidebar-mask
   class="fixed inset-0 z-30 hidden bg-black/40 lg:hidden"
   aria-label="Close sidebar"
-  tabindex="-1"></button>
+  tabindex="-1"
+></button>
 
 <script>
   function setupSidebar() {

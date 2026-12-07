@@ -77,9 +77,7 @@ Si `<main>` est trop large, marquez le **vrai** contenu avec
 `data-pagefind-body` :
 
 ```astro
-<article data-pagefind-body>
-  <!-- seul ceci est indexé -->
-</article>
+<article data-pagefind-body><!-- seul ceci est indexé --></article>
 ```
 
 ### Ajouter des filtres

@@ -112,17 +112,13 @@ if (post.data.mermaid) {
 >
   {post.data.math && MathStylesComponent && <MathStylesComponent />}
   {post.data.mermaid && MermaidComponent && <MermaidComponent />}
-  {
-    post.data.toc && headings.length > 0 && (
-      <TableOfContents slot="aside-bottom" headings={headings} locale={locale} />
-    )
-  }
+  {post.data.toc && headings.length > 0 && (
+    <TableOfContents slot="aside-bottom" headings={headings} locale={locale} />
+  )}
 
   <article class={articleClass}>
     <header class="mb-8">
-      <h1
-        class="text-base-content text-3xl leading-tight font-extrabold tracking-tight sm:text-[2.25rem]"
-      >
+      <h1 class="text-base-content text-3xl leading-tight font-extrabold tracking-tight sm:text-[2.25rem]">
         {post.data.title}
       </h1>
       <p class="text-base-content/65 mt-3 text-lg">{post.data.description}</p>
@@ -132,31 +128,27 @@ if (post.data.mermaid) {
           <Icon name="lucide:calendar-days" width={14} height={14} />
           <time datetime={isoDate(post.data.pubDate)}>{formatDate(post.data.pubDate, locale)}</time>
         </span>
-        {
-          post.data.updatedDate && (
-            <span class="inline-flex items-center gap-1">
-              <Icon name="lucide:check" width={14} height={14} />
-              <time datetime={isoDate(post.data.updatedDate)}>
-                {t('post.updatedOn')} {formatDate(post.data.updatedDate, locale)}
-              </time>
-            </span>
-          )
-        }
-        {
-          post.data.categories.length > 0 && (
-            <span class="inline-flex items-center gap-1">
-              <Icon name="lucide:folder" width={14} height={14} />
-              {post.data.categories.map((c, i) => (
-                <>
-                  {i > 0 && <span class="text-base-content/40 mx-0.5">,</span>}
-                  <a href={categoryPath(locale, c)} class="hover:text-primary">
-                    {c}
-                  </a>
-                </>
-              ))}
-            </span>
-          )
-        }
+        {post.data.updatedDate && (
+          <span class="inline-flex items-center gap-1">
+            <Icon name="lucide:check" width={14} height={14} />
+            <time datetime={isoDate(post.data.updatedDate)}>
+              {t('post.updatedOn')} {formatDate(post.data.updatedDate, locale)}
+            </time>
+          </span>
+        )}
+        {post.data.categories.length > 0 && (
+          <span class="inline-flex items-center gap-1">
+            <Icon name="lucide:folder" width={14} height={14} />
+            {post.data.categories.map((c, i) => (
+              <>
+                {i > 0 && <span class="text-base-content/40 mx-0.5">,</span>}
+                <a href={categoryPath(locale, c)} class="hover:text-primary">
+                  {c}
+                </a>
+              </>
+            ))}
+          </span>
+        )}
         <span class="inline-flex items-center gap-1">
           <Icon name="lucide:clock" width={14} height={14} />
           {minutes}
@@ -165,57 +157,51 @@ if (post.data.mermaid) {
       </div>
     </header>
 
-    {
-      showHero && heroAsset && (
-        <figure class="post-hero mb-8">
-          <div class="post-hero__frame">
-            <SmartImage
-              src={heroAsset}
-              alt={heroAlt}
-              class="post-hero__img"
-              loading="eager"
-              widths={[480, 768, 1024, 1280, 1600]}
-              sizes="(max-width: 768px) 100vw, 1024px"
-              quality={82}
-            />
-          </div>
-          {heroAlt && (
-            <figcaption class="text-base-content/70 mt-2 text-center text-xs">{heroAlt}</figcaption>
-          )}
-        </figure>
-      )
-    }
+    {showHero && heroAsset && (
+      <figure class="post-hero mb-8">
+        <div class="post-hero__frame">
+          <SmartImage
+            src={heroAsset}
+            alt={heroAlt}
+            class="post-hero__img"
+            loading="eager"
+            widths={[480, 768, 1024, 1280, 1600]}
+            sizes="(max-width: 768px) 100vw, 1024px"
+            quality={82}
+          />
+        </div>
+        {heroAlt && (
+          <figcaption class="text-base-content/70 mt-2 text-center text-xs">{heroAlt}</figcaption>
+        )}
+      </figure>
+    )}
 
     <div class="prose-chirpy max-w-none">
       <slot />
     </div>
 
-    {
-      post.data.tags.length > 0 && (
-        <footer class="border-base-300 mt-10 flex flex-wrap items-center gap-2 border-t pt-6">
-          <span class="text-base-content/70 text-sm font-semibold tracking-wide uppercase">
-            {t('post.tags')}
-          </span>
-          {post.data.tags.map((tag) => (
-            <a href={tagPath(locale, tag)} class="post-tag text-xs">
-              {tag}
-            </a>
-          ))}
-        </footer>
-      )
-    }
+    {post.data.tags.length > 0 && (
+      <footer class="border-base-300 mt-10 flex flex-wrap items-center gap-2 border-t pt-6">
+        <span class="text-base-content/70 text-sm font-semibold tracking-wide uppercase">
+          {t('post.tags')}
+        </span>
+        {post.data.tags.map((tag) => (
+          <a href={tagPath(locale, tag)} class="post-tag text-xs">
+            {tag}
+          </a>
+        ))}
+      </footer>
+    )}
 
     <PostNav prev={prev} next={next} locale={locale} />
 
-    {
-      commentsEnabled ? (
-        <Giscus locale={locale} />
-      ) : (
-        post.data.comments === false && (
-          <p class="text-base-content/70 mt-10 text-sm">{t('post.commentsDisabled')}</p>
-        )
+    {commentsEnabled ? (
+      <Giscus locale={locale} />
+    ) : (
+      post.data.comments === false && (
+        <p class="text-base-content/70 mt-10 text-sm">{t('post.commentsDisabled')}</p>
       )
-    }
+    )}
   </article>
 </BaseLayout>
 
