@@ -1,14 +1,28 @@
 version: 2
 updates:
-  - package-ecosystem: 'npm'
+  - package-ecosystem: 'bun'
     directory: '/'
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 10
     # Wait 2 days before opening PRs to avoid Bun's 24-hour 'minimum-release-age' block
-    cooldown: 2
+    cooldown:
+      default-days: 2
     labels:
       - dependencies
+    groups:
+      astro-and-satteri:
+        patterns:
+          - 'astro'
+          - '@astrojs/*'
+          - 'satteri*'
+          - '@nullpinter/satteri-*'
+      lint-and-format:
+        patterns:
+          - 'eslint*'
+          - '@eslint/*'
+          - '@typescript-eslint/*'
+          - 'prettier*'
     ignore:
       - dependency-name: 'typescript'
         versions: ['>= 7.0.0']
