@@ -16,7 +16,7 @@ export function satteriBaseLinks(options: { base: string }) {
   const base = options.base === '/' ? '' : options.base.replace(/\/$/, '');
 
   if (!base) {
-    return defineHastPlugin({ name: 'rehype-base-links-noop' });
+    return null;
   }
 
   return defineHastPlugin({
