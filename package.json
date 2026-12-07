@@ -35,12 +35,12 @@
     ]
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.3.3",
+    "@astrojs/markdown-satteri": "^0.4.1",
     "@astrojs/mdx": "^7.0.1",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
-    "@nullpinter/satteri-katex": "^0.1.2",
-    "astro": "^7.0.5",
+    "@nullpinter/satteri-katex": "^0.3.0",
+    "astro": "^7.4.14",
     "astro-expressive-code": "^0.44.0",
     "astro-icon": "^1.1.5",
     "mermaid": "^12.0.0",
@@ -75,7 +75,7 @@
     "shiki": "^4.3.0",
     "tailwindcss": "^4.3.2",
     "typescript": "^6.0.3",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "keywords": [
     "astro",
