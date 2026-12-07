@@ -13,7 +13,7 @@
 
 import { glob } from 'astro/loaders';
 import { defineCollection, type SchemaContext } from 'astro:content';
-import { z } from 'zod';
+import { z } from 'astro/zod';
 
 import { SITE } from './config';
 
