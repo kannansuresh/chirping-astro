@@ -48,13 +48,10 @@ const iframeSrc = buildSrc();
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       referrerpolicy="strict-origin-when-cross-origin"
       allowfullscreen
-      loading="lazy"></iframe>
+      loading="lazy"
+    ></iframe>
   </div>
-  {
-    caption && (
-      <figcaption class="text-base-content/55 mt-2 text-center text-xs italic">
-        {caption}
-      </figcaption>
-    )
-  }
+  {caption && (
+    <figcaption class="text-base-content/55 mt-2 text-center text-xs italic">{caption}</figcaption>
+  )}
 </figure>

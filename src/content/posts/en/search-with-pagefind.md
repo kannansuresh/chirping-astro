@@ -71,9 +71,7 @@ If `<main>` is too broad, mark the **real** content with
 `data-pagefind-body`:
 
 ```astro
-<article data-pagefind-body>
-  <!-- only this is indexed -->
-</article>
+<article data-pagefind-body><!-- only this is indexed --></article>
 ```
 
 ### Adding filters

@@ -50,7 +50,9 @@ const i18n = {
 >
   <Icon name="lucide:search" width={16} height={16} class="search-pill__icon" />
   <span class="search-pill__label">{i18n.placeholder}</span>
-  <kbd class="search-pill__kbd" aria-hidden="true">/</kbd>
+  <kbd class="search-pill__kbd" aria-hidden="true">
+    /
+  </kbd>
 </button>
 
 <dialog
@@ -60,9 +62,7 @@ const i18n = {
   data-i18n={JSON.stringify(i18n)}
   data-pagefind-script={pagefindScript}
 >
-  <div
-    class="modal-box bg-base-100 border-base-300 flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden border p-0 shadow-2xl sm:rounded-xl"
-  >
+  <div class="modal-box bg-base-100 border-base-300 flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden border p-0 shadow-2xl sm:rounded-xl">
     {/* === Search row (input is the very first thing inside) === */}
     <div class="border-base-300 flex items-center gap-3 border-b px-4 py-3 sm:px-5 sm:py-3.5">
       <Icon
@@ -115,12 +115,11 @@ const i18n = {
     </div>
 
     {/* === Footer with keyboard hints === */}
-    <div
-      class="border-base-300 bg-base-200/60 text-base-content/70 flex items-center justify-between gap-3 border-t px-4 py-2 text-[0.7rem] sm:px-5"
-    >
+    <div class="border-base-300 bg-base-200/60 text-base-content/70 flex items-center justify-between gap-3 border-t px-4 py-2 text-[0.7rem] sm:px-5">
       <div class="flex items-center gap-3">
         <span class="inline-flex items-center gap-1.5">
-          <kbd class="kbd kbd-xs">↑</kbd><kbd class="kbd kbd-xs">↓</kbd>
+          <kbd class="kbd kbd-xs">↑</kbd>
+          <kbd class="kbd kbd-xs">↓</kbd>
           <span>{i18n.hintNavigate}</span>
         </span>
         <span class="hidden items-center gap-1.5 sm:inline-flex">
