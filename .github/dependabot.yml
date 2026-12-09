@@ -3,26 +3,28 @@ updates:
   - package-ecosystem: 'bun'
     directory: '/'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
     open-pull-requests-limit: 10
-    # Wait 2 days before opening PRs to avoid Bun's 24-hour 'minimum-release-age' block
+    # Wait 7 days before opening PRs to reduce supply-chain risk and avoid Bun's 24-hour 'minimum-release-age' block
     cooldown:
-      default-days: 2
+      default-days: 7
     labels:
       - dependencies
     groups:
-      astro-and-satteri:
+      minor-patch-updates:
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
+      astro-and-satteri-major:
         patterns:
           - 'astro'
           - '@astrojs/*'
           - 'satteri*'
           - '@nullpinter/satteri-*'
-      lint-and-format:
-        patterns:
-          - 'eslint*'
-          - '@eslint/*'
-          - '@typescript-eslint/*'
-          - 'prettier*'
+        update-types:
+          - 'major'
     ignore:
       - dependency-name: 'typescript'
         versions: ['>= 7.0.0']
@@ -30,6 +32,15 @@ updates:
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
+    cooldown:
+      default-days: 7
     labels:
       - dependencies
+    groups:
+      minor-patch-actions:
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
