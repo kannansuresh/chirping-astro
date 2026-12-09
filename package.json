@@ -41,7 +41,7 @@
     "@astrojs/sitemap": "^3.7.7",
     "@nullpinter/satteri-katex": "^0.3.0",
     "astro": "^7.4.14",
-    "astro-expressive-code": "^0.44.0",
+    "astro-expressive-code": "^0.44.4",
     "astro-icon": "^1.1.5",
     "mermaid": "^12.0.0",
     "satteri-external-links": "^0.1.1"
