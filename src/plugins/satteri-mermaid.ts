@@ -20,10 +20,10 @@ export function satteriMermaid() {
           .replaceAll('"', '&quot;');
 
         ctx.replaceNode(node, {
-          type: 'html',
-          value: `<div class="chirpy-mermaid-wrapper" data-mermaid-src="${escaped}">
+          raw: `<div class="chirpy-mermaid-wrapper" data-mermaid-src="${escaped}">
   <div class="chirpy-mermaid">${escaped}</div>
 </div>`,
+          mdxExpressions: false,
         });
       }
     },

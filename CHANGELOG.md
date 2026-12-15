@@ -7,6 +7,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-15
+
+### Fixed
+
+- **MDX Compilation with Custom Sätteri Plugins**: Resolved `mdxjs-rs:raw-html` compilation errors when using `alert`, `ashtml`, or `mermaid` fenced code blocks inside `.mdx` files.
+  - Updated `satteri-alert`, `satteri-ashtml`, and `satteri-mermaid` mdast plugins to emit `{ raw, mdxExpressions: false }` instead of raw `{ type: 'html', value }` nodes so Sätteri parses generated HTML into JSX elements while keeping literal `{...}` braces intact.
+  - Added unit tests in `src/plugins/satteri-plugins.test.ts` covering `.md` and `.mdx` rendering for all three plugins.
+
+### Changed
+
+- **Astro & Integrations Upgrade**: Upgraded core framework and official integrations using Bun:
+  - `astro` bumped to `^7.5.1`
+  - `@astrojs/mdx` bumped to `^8.2.0`
+  - `@astrojs/sitemap` bumped to `^3.7.8`
+  - `@astrojs/markdown-satteri` bumped to `^0.5.0`
+- **Performance & Tooling Updates**:
+  - Reduced page navigation lag by optimizing view transitions.
+  - Updated `mermaid` (`^12.0.0`), `astro-expressive-code` (`^0.44.4`), and dev/lint dependencies.
+
+---
+
 ## [1.2.0] - 2026-07-14
 
 ### Added

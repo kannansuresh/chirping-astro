@@ -6,8 +6,8 @@ export function satteriAsHTML() {
     code(node, ctx) {
       if (node.lang === 'ashtml') {
         ctx.replaceNode(node, {
-          type: 'html',
-          value: node.value,
+          raw: node.value,
+          mdxExpressions: false,
         });
       }
     },

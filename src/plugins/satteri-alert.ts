@@ -223,8 +223,8 @@ export function satteriAlert() {
     code(node, ctx) {
       if (node.lang === 'alert') {
         ctx.replaceNode(node, {
-          type: 'html',
-          value: buildAlertHtml(parseAlertBlock(node.value ?? '')),
+          raw: buildAlertHtml(parseAlertBlock(node.value ?? '')),
+          mdxExpressions: false,
         });
       }
     },
