@@ -55,8 +55,14 @@ function collectUnlistedUrls() {
             if (!entry.data.unlisted) continue;
             // Derive locale and slug from the entry id (e.g. "en/my-post.md").
             const segs = entry.id.split(/[\\/]/);
-            const locale = segs[0] && /** @type {readonly string[]} */ (SITE.locales).includes(segs[0]) ? segs[0] : SITE.defaultLocale;
-            const slug = segs.slice(1).join('/').replace(/\.(md|mdx)$/i, '');
+            const locale =
+              segs[0] && /** @type {readonly string[]} */ (SITE.locales).includes(segs[0])
+                ? segs[0]
+                : SITE.defaultLocale;
+            const slug = segs
+              .slice(1)
+              .join('/')
+              .replace(/\.(md|mdx)$/i, '');
             if (locale === SITE.defaultLocale) {
               unlistedPathSegments.add(`posts/${slug}`);
             } else {
@@ -187,7 +193,7 @@ export default defineConfig({
         satteriAutolinkHeadings(),
         satteriExternalLinks({
           target: '_blank',
-          rel: ['nofollow', 'noopener', 'noreferrer']
+          rel: ['nofollow', 'noopener', 'noreferrer'],
         }),
         satteriBaseLinks({ base: BASE }),
       ],
@@ -196,8 +202,10 @@ export default defineConfig({
 
   integrations: [
     icon({
-      // Astro-Icon will tree-shake from @iconify-json/lucide so only the
-      // icons actually referenced make it into the build.
+      // Astro-Icon tree-shakes icons from @iconify-json/lucide and loads any
+      // optional custom local SVGs from `src/icons/`. Keep `src/icons/` in the
+      // repo (even if empty, via `.gitkeep`) so `astro-icon` does not emit an
+      // ENOENT startup warning on a missing directory.
       iconDir: 'src/icons',
     }),
     // Expressive Code provides syntax highlighting (Shiki under the hood)

@@ -25,6 +25,8 @@ bun install
 bun run dev
 ```
 
+Restart `bun run dev` after dependency upgrades or edits under `src/plugins/`, since Astro only auto-reloads `astro.config.mjs` directly.
+
 1. Run checks before opening a PR:
 
 ```bash

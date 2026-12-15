@@ -68,6 +68,7 @@ Markdown authoring also includes two custom Sätteri code-block transforms:
     │   ├── ui.ts              # Per-locale UI string dictionaries
     │   ├── utils.ts           # localePrefix(), formatDate(), etc.
     │   └── index.ts           # Re-exports
+    ├── icons/                 # Optional custom local SVGs for astro-icon (kept via .gitkeep)
     ├── plugins/
     │   ├── satteri-ashtml.ts   # `ashtml` fenced code block -> raw HTML (Sätteri mdast)
     │   └── satteri-alert.ts    # `alert` fenced code block -> daisyUI alert HTML (Sätteri mdast)
@@ -604,6 +605,8 @@ Edit the keydown handler at the bottom of `src/components/islands/SearchButton.a
 | `TypeError: Missing parameter: tag` (or `category`) with non-Latin tags | `slugify` was stripping Unicode characters, resulting in an empty string for dynamic route params. Verify `src/utils/slugify.ts` uses `\p{L}\p{N}\p{M}` Unicode property escapes and the function is imported (not redefined) in `posts.ts`. |file. |
 | After changing default locale, canonical URLs wrong | Verify `localePrefix()` in `src/i18n/utils.ts` returns `''` for the new `defaultLocale`. |
 | Language switcher sends user to wrong URL | `localizedPath()` is likely still hard-coded to the old default locale — check `src/i18n/utils.ts`. |
+| Edits under `src/plugins/` or dependency upgrades not picked up in dev | Restart `bun run dev` (Astro only auto-reloads `astro.config.mjs` directly). |
+| `[astro-icon] Failed to load icons from "src/icons": ENOENT` | Ensure `src/icons/` exists (kept via `src/icons/.gitkeep` even when empty). |
 
 ---
 
@@ -781,4 +784,4 @@ conventions:
 
 ---
 
-*This file was last updated on 2026-07-02.*
+*This file was last updated on 2026-12-15.*

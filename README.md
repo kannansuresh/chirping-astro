@@ -308,6 +308,7 @@ not work in `dev`** — only after `bun run build`. This is by design.
     │   ├── ui.ts              # Per-locale UI strings
     │   ├── utils.ts           # Locale helpers, formatDate, etc.
     │   └── index.ts
+    ├── icons/                 # Optional custom local SVGs (keep folder even if empty)
     ├── layouts/
     │   ├── BaseLayout.astro
     │   ├── PageLayout.astro
@@ -1113,18 +1114,19 @@ Per-post frontmatter takes precedence over the site-level default.
 
 ## Troubleshooting
 
-| Symptom                                                           | Fix                                                                                                                      |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Search modal says "Search index not available"                    | Run `bun run build` once. The index lives at `dist/_pagefind/`. Search **does not** work in `bun run dev`.               |
-| Theme flashes wrong colour on first paint                         | Confirm the inline `<script is:inline>` block is present in `BaseLayout`.                                                |
-| Giscus does not render                                            | Check `PUBLIC_GISCUS_*` env vars; verify the giscus app is installed; verify Discussions are enabled in repo settings.   |
-| Giscus iframe theme stuck on light/dark                           | The site theme attribute must be `chirpy-light` or `chirpy-dark`. If you renamed the themes, also update `Giscus.astro`. |
-| FR routes 404 in dev                                              | Restart `bun run dev` after adding new files under `src/pages/fr/...`.                                                   |
-| `astro check` complains about `astro:content`                     | Ensure `bun run dev` or `bun run build` ran at least once so `.astro/types.d.ts` is generated.                           |
-| Math formula appears as raw `$x^2$`                               | Add `math: true` to the post's frontmatter and rebuild.                                                                  |
-| `Cannot find module '../../../components/Callout.astro'` from MDX | Confirm the relative path. From `src/content/posts/<locale>/file.mdx`, the path is exactly three `../`.                  |
-| Build fails with `pubDate: Required`                              | A post is missing `pubDate` in frontmatter. The error message names the file.                                            |
-| Sitemap missing hreflang alternates                               | Ensure both translations share the same `translationKey` (or matching slug).                                             |
+| Symptom                                                           | Fix                                                                                                                                             |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search modal says "Search index not available"                    | Run `bun run build` once. The index lives at `dist/_pagefind/`. Search **does not** work in `bun run dev`.                                      |
+| Theme flashes wrong colour on first paint                         | Confirm the inline `<script is:inline>` block is present in `BaseLayout`.                                                                       |
+| Giscus does not render                                            | Check `PUBLIC_GISCUS_*` env vars; verify the giscus app is installed; verify Discussions are enabled in repo settings.                          |
+| Giscus iframe theme stuck on light/dark                           | The site theme attribute must be `chirpy-light` or `chirpy-dark`. If you renamed the themes, also update `Giscus.astro`.                        |
+| FR routes 404 in dev                                              | Restart `bun run dev` after adding new files under `src/pages/fr/...`.                                                                          |
+| `astro check` complains about `astro:content`                     | Ensure `bun run dev` or `bun run build` ran at least once so `.astro/types.d.ts` is generated.                                                  |
+| Math formula appears as raw `$x^2$`                               | Add `math: true` to the post's frontmatter and rebuild.                                                                                         |
+| `Cannot find module '../../../components/Callout.astro'` from MDX | Confirm the relative path. From `src/content/posts/<locale>/file.mdx`, the path is exactly three `../`.                                         |
+| Build fails with `pubDate: Required`                              | A post is missing `pubDate` in frontmatter. The error message names the file.                                                                   |
+| Sitemap missing hreflang alternates                               | Ensure both translations share the same `translationKey` (or matching slug).                                                                    |
+| Plugin edits or package upgrades not reflected in `dev`           | Restart `bun run dev` after upgrading dependencies or editing files under `src/plugins/` (Astro only auto-reloads `astro.config.mjs` directly). |
 
 ---
 
