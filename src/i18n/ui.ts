@@ -200,6 +200,6 @@ export const messages = {
     'footer.privacy': 'Politique de confidentialité',
     'footer.copyright': 'Tous droits réservés.',
   },
-} as const satisfies Record<Locale, Record<string, string>>;
+} as const satisfies Record<Locale | 'en' | 'fr', Record<string, string>>;
 
 export type UIKey = keyof (typeof messages)['en'];
