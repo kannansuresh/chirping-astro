@@ -70,6 +70,8 @@ image; and so on.
 | Unlisted posts            | [Unlisted posts: share without publishing](/posts/unlisted-posts)                               |
 | Support, GA4 & AdSense    | [Support CTAs, Google Analytics 4, and AdSense](/posts/support-analytics-and-adsense)           |
 | Pages, embeds & redirects | [Dynamic pages, PostEmbed, redirects, and custom CSS](/posts/custom-pages-embeds-and-redirects) |
+| Embed: Reading calculator | [Interactive embed example: Reading time calculator](/posts/embed-reading-goal-calculator)      |
+| Embed: Alert playground   | [Interactive embed example: Alert block playground](/posts/embed-alert-playground)              |
 
 ## What's pinned, what's listed
 

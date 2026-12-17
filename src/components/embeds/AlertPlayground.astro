@@ -1,0 +1,291 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  /** Optional UI locale ('en' | 'fr'). */
+  locale?: 'en' | 'fr';
+}
+
+const { locale = 'en' } = Astro.props;
+
+const copy =
+  locale === 'fr'
+    ? {
+        heading: 'Constructeur interactif de bloc alert',
+        typeLabel: 'Type',
+        styleLabel: 'Style',
+        directionLabel: 'Direction',
+        iconLabel: 'Icône',
+        titleLabel: 'Titre (optionnel)',
+        titlePlaceholder: 'Déploiement terminé',
+        descLabel: 'Description',
+        descPlaceholder: 'La version 2.1.0 est en ligne.',
+        defaultTitle: 'Note rapide',
+        defaultDesc: 'Personnalisez les options ci-dessus pour prévisualiser votre alerte.',
+        previewLabel: 'Aperçu en direct',
+        outputLabel: 'Bloc Markdown généré',
+        copyBtn: 'Copier',
+        copiedBtn: 'Copié !',
+        styles: { default: 'défaut', soft: 'soft', outline: 'outline', dash: 'dash' },
+        directions: {
+          auto: 'auto',
+          responsive: 'responsive',
+          vertical: 'vertical',
+          horizontal: 'horizontal',
+        },
+        icons: { auto: 'auto (par type)', none: 'aucune (none)' },
+      }
+    : {
+        heading: 'Interactive alert block builder',
+        typeLabel: 'Type',
+        styleLabel: 'Style',
+        directionLabel: 'Direction',
+        iconLabel: 'Icon',
+        titleLabel: 'Title (optional)',
+        titlePlaceholder: 'Deployment complete',
+        descLabel: 'Description',
+        descPlaceholder: 'Version 2.1.0 is now live in production.',
+        defaultTitle: 'Heads up',
+        defaultDesc: 'Adjust the controls above to preview your daisyUI alert live.',
+        previewLabel: 'Live preview',
+        outputLabel: 'Generated Markdown block',
+        copyBtn: 'Copy',
+        copiedBtn: 'Copied!',
+        styles: { default: 'default', soft: 'soft', outline: 'outline', dash: 'dash' },
+        directions: {
+          auto: 'auto',
+          responsive: 'responsive',
+          vertical: 'vertical',
+          horizontal: 'horizontal',
+        },
+        icons: { auto: 'auto (by type)', none: 'none' },
+      };
+---
+
+<section
+  class="border-base-300 bg-base-200/50 my-6 rounded-lg border p-4 sm:p-5"
+  data-alert-playground
+  data-copy-label={copy.copyBtn}
+  data-copied-label={copy.copiedBtn}
+>
+  <div class="mb-4 flex items-center justify-between gap-2">
+    <span class="text-base-content text-sm font-bold tracking-wide uppercase">{copy.heading}</span>
+  </div>
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <label class="flex flex-col gap-1 text-xs font-semibold">
+      <span class="text-base-content/75">{copy.typeLabel}</span>
+      <select class="select select-bordered select-sm w-full" data-ap-type>
+        <option value="info" selected>
+          info
+        </option>
+        <option value="success">success</option>
+        <option value="warning">warning</option>
+        <option value="error">error</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1 text-xs font-semibold">
+      <span class="text-base-content/75">{copy.styleLabel}</span>
+      <select class="select select-bordered select-sm w-full" data-ap-style>
+        <option value="">{copy.styles.default}</option>
+        <option value="soft" selected>
+          {copy.styles.soft}
+        </option>
+        <option value="outline">{copy.styles.outline}</option>
+        <option value="dash">{copy.styles.dash}</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1 text-xs font-semibold">
+      <span class="text-base-content/75">{copy.directionLabel}</span>
+      <select class="select select-bordered select-sm w-full" data-ap-direction>
+        <option value="">{copy.directions.auto}</option>
+        <option value="responsive">{copy.directions.responsive}</option>
+        <option value="vertical">{copy.directions.vertical}</option>
+        <option value="horizontal">{copy.directions.horizontal}</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1 text-xs font-semibold">
+      <span class="text-base-content/75">{copy.iconLabel}</span>
+      <select class="select select-bordered select-sm w-full" data-ap-icon>
+        <option value="auto" selected>
+          {copy.icons.auto}
+        </option>
+        <option value="none">{copy.icons.none}</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <label class="flex flex-col gap-1 text-xs font-semibold">
+      <span class="text-base-content/75">{copy.titleLabel}</span>
+      <input
+        type="text"
+        class="input input-bordered input-sm w-full"
+        value={copy.defaultTitle}
+        placeholder={copy.titlePlaceholder}
+        data-ap-title
+      />
+    </label>
+
+    <label class="flex flex-col gap-1 text-xs font-semibold">
+      <span class="text-base-content/75">{copy.descLabel}</span>
+      <input
+        type="text"
+        class="input input-bordered input-sm w-full"
+        value={copy.defaultDesc}
+        placeholder={copy.descPlaceholder}
+        data-ap-desc
+      />
+    </label>
+  </div>
+
+  <div class="mt-5">
+    <p class="text-base-content/70 mt-0 mb-2 text-xs font-semibold tracking-wide uppercase">
+      {copy.previewLabel}
+    </p>
+    <div
+      role="alert"
+      class="alert alert-info alert-soft alert-vertical sm:alert-horizontal"
+      data-ap-preview
+    >
+      <span class="contents" data-ap-icon-slot="info">
+        <Icon name="lucide:info" class="h-6 w-6 shrink-0" aria-hidden="true" />
+      </span>
+      <span class="hidden" data-ap-icon-slot="success">
+        <Icon name="lucide:check-circle" class="h-6 w-6 shrink-0" aria-hidden="true" />
+      </span>
+      <span class="hidden" data-ap-icon-slot="warning">
+        <Icon name="lucide:triangle-alert" class="h-6 w-6 shrink-0" aria-hidden="true" />
+      </span>
+      <span class="hidden" data-ap-icon-slot="error">
+        <Icon name="lucide:x-circle" class="h-6 w-6 shrink-0" aria-hidden="true" />
+      </span>
+      <div data-ap-content>
+        <div class="font-bold leading-snug" data-ap-preview-title>
+          {copy.defaultTitle}
+        </div>
+        <div class="text-xs" data-ap-preview-desc>
+          {copy.defaultDesc}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <div class="mb-2 flex items-center justify-between gap-2">
+      <span class="text-base-content/70 text-xs font-semibold tracking-wide uppercase">
+        {copy.outputLabel}
+      </span>
+      <button type="button" class="btn btn-xs btn-outline" data-ap-copy>
+        {copy.copyBtn}
+      </button>
+    </div>
+    <pre class="bg-base-300/60 text-base-content m-0 overflow-x-auto rounded-md p-3 font-mono text-xs leading-relaxed"><code data-ap-code></code></pre>
+  </div>
+</section>
+
+<script>
+  function initAlertPlaygrounds() {
+    document.querySelectorAll<HTMLElement>('[data-alert-playground]').forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const typeEl = root.querySelector<HTMLSelectElement>('[data-ap-type]');
+      const styleEl = root.querySelector<HTMLSelectElement>('[data-ap-style]');
+      const dirEl = root.querySelector<HTMLSelectElement>('[data-ap-direction]');
+      const iconEl = root.querySelector<HTMLSelectElement>('[data-ap-icon]');
+      const titleEl = root.querySelector<HTMLInputElement>('[data-ap-title]');
+      const descEl = root.querySelector<HTMLInputElement>('[data-ap-desc]');
+      const previewEl = root.querySelector<HTMLElement>('[data-ap-preview]');
+      const contentEl = root.querySelector<HTMLElement>('[data-ap-content]');
+      const previewTitleEl = root.querySelector<HTMLElement>('[data-ap-preview-title]');
+      const previewDescEl = root.querySelector<HTMLElement>('[data-ap-preview-desc]');
+      const codeEl = root.querySelector<HTMLElement>('[data-ap-code]');
+      const copyBtn = root.querySelector<HTMLButtonElement>('[data-ap-copy]');
+      const iconSlots = root.querySelectorAll<HTMLElement>('[data-ap-icon-slot]');
+
+      if (
+        !typeEl ||
+        !styleEl ||
+        !dirEl ||
+        !iconEl ||
+        !titleEl ||
+        !descEl ||
+        !previewEl ||
+        !contentEl ||
+        !previewTitleEl ||
+        !previewDescEl ||
+        !codeEl ||
+        !copyBtn
+      ) {
+        return;
+      }
+
+      const copyLabel = root.dataset.copyLabel ?? 'Copy';
+      const copiedLabel = root.dataset.copiedLabel ?? 'Copied!';
+
+      const render = () => {
+        const type = typeEl.value || 'info';
+        const style = styleEl.value;
+        const direction = dirEl.value;
+        const icon = iconEl.value;
+        const title = titleEl.value.trim();
+        const desc = descEl.value.trim();
+
+        const classes = ['alert', `alert-${type}`];
+        if (style) classes.push(`alert-${style}`);
+
+        if (direction === 'vertical') classes.push('alert-vertical');
+        else if (direction === 'horizontal') classes.push('alert-horizontal');
+        else if (direction === 'responsive' || (!direction && title)) {
+          classes.push('alert-vertical', 'sm:alert-horizontal');
+        }
+        previewEl.className = classes.join(' ');
+
+        iconSlots.forEach((slot) => {
+          const matches = icon !== 'none' && slot.dataset.apIconSlot === type;
+          slot.classList.toggle('contents', matches);
+          slot.classList.toggle('hidden', !matches);
+        });
+
+        previewTitleEl.textContent = title;
+        previewTitleEl.classList.toggle('hidden', !title);
+        previewDescEl.textContent = desc;
+        previewDescEl.className = title ? 'text-xs' : 'text-sm';
+        previewDescEl.classList.toggle('hidden', !desc);
+
+        const lines = ['```alert', `type: ${type}`];
+        if (style) lines.push(`style: ${style}`);
+        if (direction) lines.push(`direction: ${direction}`);
+        if (icon === 'none') lines.push('icon: none');
+        if (title) lines.push(`title: ${title}`);
+        if (desc) lines.push(`description: ${desc}`);
+        lines.push('```');
+        codeEl.textContent = lines.join('\n');
+      };
+
+      [typeEl, styleEl, dirEl, iconEl].forEach((el) => el.addEventListener('change', render));
+      [titleEl, descEl].forEach((el) => el.addEventListener('input', render));
+
+      copyBtn.addEventListener('click', async () => {
+        const text = codeEl.textContent ?? '';
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = copiedLabel;
+          window.setTimeout(() => {
+            copyBtn.textContent = copyLabel;
+          }, 1500);
+        } catch {
+          /* ignore clipboard denial */
+        }
+      });
+
+      render();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initAlertPlaygrounds);
+</script>

@@ -10,6 +10,7 @@ toc: true
 
 import Callout from '../../../components/Callout.astro';
 import PostEmbed from '../../../components/PostEmbed.astro';
+import ReadingGoalWidget from '../../../components/embeds/ReadingGoalWidget.astro';
 
 Lorsque votre blog grandit, vous avez vite besoin de pages autonomes (`/fr/uses/`, `/fr/projects/`), d'aperçus d'articles intégrés, de widgets interactifs, de redirections depuis un ancien site et de retouches CSS qui résistent aux mises à jour du thème.
 
@@ -163,8 +164,17 @@ Importez-le ensuite dans n'importe quel article `.mdx` :
 ```mdx title="src/content/posts/fr/article-interactif.mdx"
 import ReadingGoalWidget from '../../../components/embeds/ReadingGoalWidget.astro';
 
-<ReadingGoalWidget words={1800} />
+<ReadingGoalWidget words={1800} locale="fr" />
 ```
+
+Voici ce même widget issu de [`src/components/embeds/ReadingGoalWidget.astro`](src/components/embeds/ReadingGoalWidget.astro) rendu **en direct** :
+
+<ReadingGoalWidget words={1800} locale="fr" />
+
+Nous proposons également deux articles dédiés illustrant des composants réels dans `src/components/embeds/` :
+
+- [Exemple d’embed interactif : calculateur de temps de lecture](/fr/posts/embed-reading-goal-calculator) (`<ReadingGoalWidget />`)
+- [Exemple d’embed interactif : générateur de blocs alert](/fr/posts/embed-alert-playground) (`<AlertPlayground />`)
 
 ---
 

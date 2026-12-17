@@ -10,6 +10,7 @@ toc: true
 
 import Callout from '../../../components/Callout.astro';
 import PostEmbed from '../../../components/PostEmbed.astro';
+import ReadingGoalWidget from '../../../components/embeds/ReadingGoalWidget.astro';
 
 As your blog grows beyond simple posts, you often want standalone pages (`/uses/`, `/projects/`), inline previews of related articles, interactive widgets, legacy URL redirects from an older site, and minor CSS tweaks that survive upstream theme updates.
 
@@ -163,6 +164,15 @@ import ReadingGoalWidget from '../../../components/embeds/ReadingGoalWidget.astr
 
 <ReadingGoalWidget words={1800} />
 ```
+
+Here is that exact widget from [`src/components/embeds/ReadingGoalWidget.astro`](src/components/embeds/ReadingGoalWidget.astro) rendered **live**:
+
+<ReadingGoalWidget words={1800} />
+
+We also ship two dedicated example articles showing real components in `src/components/embeds/`:
+
+- [Interactive embed example: Reading time calculator](/posts/embed-reading-goal-calculator) (`<ReadingGoalWidget />`)
+- [Interactive embed example: Alert block playground](/posts/embed-alert-playground) (`<AlertPlayground />`)
 
 ---
 

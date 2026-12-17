@@ -1,0 +1,82 @@
+---
+interface Props {
+  /** Word count used to estimate reading time. */
+  words?: number;
+  /** Initial reading speed in words per minute. */
+  defaultWpm?: number;
+  /** Optional UI locale ('en' | 'fr'). */
+  locale?: 'en' | 'fr';
+}
+
+const { words = 1200, defaultWpm = 220, locale = 'en' } = Astro.props;
+
+const copy =
+  locale === 'fr'
+    ? {
+        speedLabel: 'Vitesse de lecture (mots/min)',
+        estimatePrefix: 'Temps estimé pour',
+        wordsLabel: 'mots',
+        unit: 'min',
+      }
+    : {
+        speedLabel: 'Reading speed (words/min)',
+        estimatePrefix: 'Estimated time for',
+        wordsLabel: 'words',
+        unit: 'min',
+      };
+
+const initialMinutes = Math.max(1, Math.ceil(words / defaultWpm));
+---
+
+<div
+  class="border-base-300 bg-base-200/50 my-6 rounded-lg border p-4 sm:p-5"
+  data-reading-goal
+  data-words={words}
+>
+  <label class="flex flex-col gap-2 text-sm font-medium sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <span>
+      {copy.speedLabel}: <strong data-wpm-val>{defaultWpm}</strong>
+    </span>
+    <input
+      type="range"
+      min="120"
+      max="400"
+      value={defaultWpm}
+      step="10"
+      class="range range-xs range-primary w-full sm:w-44"
+      data-wpm-input
+    />
+  </label>
+  <p class="text-base-content/80 mt-3 mb-0 text-sm">
+    {copy.estimatePrefix} {words.toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-US')}{' '}
+    {copy.wordsLabel}:{' '}
+    <strong class="text-primary" data-minutes>
+      {initialMinutes}
+    </strong>{' '}
+    {copy.unit}
+  </p>
+</div>
+
+<script>
+  function initReadingGoals() {
+    document.querySelectorAll<HTMLElement>('[data-reading-goal]').forEach((root) => {
+      const input = root.querySelector<HTMLInputElement>('[data-wpm-input]');
+      const wpmOut = root.querySelector<HTMLElement>('[data-wpm-val]');
+      const minOut = root.querySelector<HTMLElement>('[data-minutes]');
+      if (!input || !wpmOut || !minOut || input.dataset.bound === 'true') return;
+
+      input.dataset.bound = 'true';
+      const words = Number(root.dataset.words) || 1200;
+
+      const update = () => {
+        const wpm = Number(input.value) || 220;
+        wpmOut.textContent = String(wpm);
+        minOut.textContent = String(Math.max(1, Math.ceil(words / wpm)));
+      };
+
+      input.addEventListener('input', update);
+    });
+  }
+
+  document.addEventListener('astro:page-load', initReadingGoals);
+</script>

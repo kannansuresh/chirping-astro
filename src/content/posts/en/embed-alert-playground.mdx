@@ -1,0 +1,52 @@
+---
+title: 'Interactive embed example: Alert block playground'
+description: 'Build, preview, and copy Chirping Astro alert code blocks interactively — powered by a live daisyUI + Astro component in src/components/embeds/.'
+pubDate: 2026-12-17
+tags: [embeds, mdx, alerts, daisyui, interactive, example]
+categories: [Tutorials]
+translationKey: embed-alert-playground
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+import AlertPlayground from '../../../components/embeds/AlertPlayground.astro';
+
+Chirping Astro ships a custom Sätteri `alert` code-block transform ([`src/plugins/satteri-alert.ts`](src/plugins/satteri-alert.ts)) that turns fenced ` ```alert ` blocks into accessible daisyUI alerts.
+
+Instead of memorizing every option, you can use the interactive playground below — rendered live by [`src/components/embeds/AlertPlayground.astro`](src/components/embeds/AlertPlayground.astro) — to pick a `type`, `style`, `direction`, and `icon`, preview the result in both light and dark modes, and copy the ready-to-paste Markdown block.
+
+## Live playground
+
+<AlertPlayground />
+
+## How this embed is wired in MDX
+
+Embedding it inside any `.mdx` post takes two lines:
+
+```mdx title="src/content/posts/en/embed-alert-playground.mdx"
+import AlertPlayground from '../../../components/embeds/AlertPlayground.astro';
+
+<AlertPlayground />
+```
+
+Pass `locale="fr"` when embedding inside a French article (`<AlertPlayground locale="fr" />`) so every label, placeholder, and copy button translates cleanly.
+
+## Implementation highlights
+
+Open [`src/components/embeds/AlertPlayground.astro`](src/components/embeds/AlertPlayground.astro) to see a few useful patterns for richer embeds:
+
+- **Reuse theme tokens & daisyUI classes:** The controls (`select-bordered`, `input-bordered`, `btn-outline`) and preview (`alert`, `alert-info`, `alert-soft`, …) use the exact same daisyUI tokens as the rest of the theme, so toggling dark mode updates the widget automatically.
+- **Render build-time SVG icons cleanly:** The component imports `<Icon />` from `astro-icon/components` for `lucide:info`, `lucide:check-circle`, `lucide:triangle-alert`, and `lucide:x-circle` and toggles visibility with `contents` / `hidden` instead of shipping an icon runtime to the browser.
+- **Prevent `.prose-chirpy` margin bleed:** The preview title uses `<div class="font-bold leading-snug">` rather than an `<h3>` so article prose heading rules don't add unexpected top/bottom spacing inside the alert box.
+- **Safe under View Transitions:** Event listeners attach inside `document.addEventListener('astro:page-load', ...)` with a `dataset.bound === 'true'` guard.
+
+<Callout type="success" title="Static build + zero heavy JS">
+  Even with two interactive controls on the page, Astro ships zero React/Vue runtime — only a small
+  vanilla TypeScript module that runs when this component is present.
+</Callout>
+
+## Related guides
+
+- [Alert plugin: showcase of all variants](/posts/alerts-all-variants) — every static `alert` block option rendered at build time
+- [Interactive embed example: Reading time calculator](/posts/embed-reading-goal-calculator) — a smaller, multi-instance embed example
+- [Dynamic pages, PostEmbed, redirects, and custom CSS](/posts/custom-pages-embeds-and-redirects) — conventions for `src/components/embeds/`

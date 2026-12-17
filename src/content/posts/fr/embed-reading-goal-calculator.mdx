@@ -1,0 +1,82 @@
+---
+title: 'Exemple d’embed interactif : calculateur de temps de lecture'
+description: 'Un exemple concret et fonctionnel de widget Astro léger dans src/components/embeds/ — avec props, instances multiples et compatibilité View Transitions.'
+pubDate: 2026-12-17
+tags: [embeds, mdx, astro, interactif, exemple]
+categories: [Tutoriels]
+translationKey: embed-reading-goal-calculator
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+import ReadingGoalWidget from '../../../components/embeds/ReadingGoalWidget.astro';
+
+Cet article présente un composant interactif minimal et prêt pour la production issu de [`src/components/embeds/ReadingGoalWidget.astro`](src/components/embeds/ReadingGoalWidget.astro), exécuté en direct dans du Markdown (`.mdx`).
+
+<Callout type="info" title="Pourquoi src/components/embeds/ ?">
+  Regrouper vos widgets propres aux articles dans `src/components/embeds/` les isole des composants
+  du thème dans `src/components/`, afin d'éviter tout conflit lors des mises à jour amont.
+</Callout>
+
+## Démo en direct : instance simple
+
+Déplacez le curseur ci-dessous pour estimer le temps de lecture d'un article de **1 200 mots** :
+
+```mdx title="src/content/posts/fr/embed-reading-goal-calculator.mdx"
+import ReadingGoalWidget from '../../../components/embeds/ReadingGoalWidget.astro';
+
+<ReadingGoalWidget words={1200} locale="fr" />
+```
+
+<ReadingGoalWidget words={1200} locale="fr" />
+
+## Plusieurs instances indépendantes sur une même page
+
+Comme [`ReadingGoalWidget.astro`](src/components/embeds/ReadingGoalWidget.astro) stocke le nombre de mots de chaque instance dans un attribut `data-words` et initialise chaque conteneur séparément, vous pouvez placer plusieurs calculateurs dans le même article avec des props différentes :
+
+### Note courte (600 mots, 180 mots/min par défaut)
+
+<ReadingGoalWidget words={600} defaultWpm={180} locale="fr" />
+
+### Guide approfondi (2 400 mots, 250 mots/min par défaut)
+
+<ReadingGoalWidget words={2400} defaultWpm={250} locale="fr" />
+
+## Comment cela fonctionne
+
+Trois bonnes pratiques suffisent à rendre n'importe quel embed fiable dans Chirping Astro :
+
+1. **Passer les données par instance via `data-*` :** Utiliser `data-words={words}` permet à Astro de n'émettre qu'un seul `<script>` mutualisé au lieu de dupliquer du JavaScript par instance.
+2. **Initialiser sur `astro:page-load` :** Chirping Astro utilise `<ClientRouter />` pour les View Transitions ; écouter `document.addEventListener('astro:page-load', ...)` garantit que le widget s'active aussi lors des navigations sans rechargement complet.
+3. **Protéger contre les doubles écoutes :** Poser `input.dataset.bound = 'true'` évite d'attacher plusieurs gestionnaires si `astro:page-load` se déclenche à nouveau sur le même nœud DOM.
+
+```astro title="src/components/embeds/ReadingGoalWidget.astro (extrait du script)"
+<script>
+  function initReadingGoals() {
+    document.querySelectorAll<HTMLElement>('[data-reading-goal]').forEach((root) => {
+      const input = root.querySelector<HTMLInputElement>('[data-wpm-input]');
+      const wpmOut = root.querySelector<HTMLElement>('[data-wpm-val]');
+      const minOut = root.querySelector<HTMLElement>('[data-minutes]');
+      if (!input || !wpmOut || !minOut || input.dataset.bound === 'true') return;
+
+      input.dataset.bound = 'true';
+      const words = Number(root.dataset.words) || 1200;
+
+      const update = () => {
+        const wpm = Number(input.value) || 220;
+        wpmOut.textContent = String(wpm);
+        minOut.textContent = String(Math.max(1, Math.ceil(words / wpm)));
+      };
+
+      input.addEventListener('input', update);
+    });
+  }
+
+  document.addEventListener('astro:page-load', initReadingGoals);
+</script>
+```
+
+## Découvrir d'autres exemples d'embeds
+
+- [Exemple d'embed interactif : générateur de blocs alert](/fr/posts/embed-alert-playground) — composez et copiez des blocs `alert` en direct
+- [Pages dynamiques, PostEmbed, redirections et CSS](/fr/posts/custom-pages-embeds-and-redirects) — guide complet des pages, `<PostEmbed />` et `src/components/embeds/`

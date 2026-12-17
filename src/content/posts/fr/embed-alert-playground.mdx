@@ -1,0 +1,50 @@
+---
+title: 'Exemple d’embed interactif : générateur de blocs alert'
+description: 'Composez, prévisualisez et copiez des blocs de code alert Chirping Astro en direct — propulsé par un composant daisyUI + Astro dans src/components/embeds/.'
+pubDate: 2026-12-17
+tags: [embeds, mdx, alertes, daisyui, interactif, exemple]
+categories: [Tutoriels]
+translationKey: embed-alert-playground
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+import AlertPlayground from '../../../components/embeds/AlertPlayground.astro';
+
+Chirping Astro intègre un plugin Sätteri dédié aux blocs ` ```alert ` ([`src/plugins/satteri-alert.ts`](src/plugins/satteri-alert.ts)) qui transforme des blocs Markdown en alertes daisyUI accessibles.
+
+Plutôt que de retenir chaque clé de syntaxe par cœur, utilisez le générateur interactif ci-dessous — rendu en direct par [`src/components/embeds/AlertPlayground.astro`](src/components/embeds/AlertPlayground.astro) — pour choisir `type`, `style`, `direction` et `icon`, tester le rendu en mode clair ou sombre, et copier le bloc Markdown prêt à coller.
+
+## Bac à sable en direct
+
+<AlertPlayground locale="fr" />
+
+## Comment l'intégrer en MDX
+
+L'inclusion dans n'importe quel fichier `.mdx` tient en deux lignes :
+
+```mdx title="src/content/posts/fr/embed-alert-playground.mdx"
+import AlertPlayground from '../../../components/embeds/AlertPlayground.astro';
+
+<AlertPlayground locale="fr" />
+```
+
+## Points clés de l'implémentation
+
+Ouvrez [`src/components/embeds/AlertPlayground.astro`](src/components/embeds/AlertPlayground.astro) pour retrouver plusieurs bonnes pratiques utiles aux embeds avancés :
+
+- **Réutiliser les tokens daisyUI du thème :** Les contrôles (`select-bordered`, `input-bordered`, `btn-outline`) et l'aperçu (`alert`, `alert-info`, `alert-soft`, …) s'appuient sur les mêmes variables CSS que le reste du site, donc le basculement clair/sombre reste cohérent.
+- **Icônes SVG résolues à la compilation :** Le composant importe `<Icon />` depuis `astro-icon/components` pour `lucide:info`, `lucide:check-circle`, `lucide:triangle-alert` et `lucide:x-circle` et alterne leur affichage via `contents` / `hidden` sans embarquer de bibliothèque d'icônes côté client.
+- **Éviter les marges `.prose-chirpy` :** Le titre d'aperçu utilise `<div class="font-bold leading-snug">` plutôt qu'un `<h3>` afin que les règles typographiques de l'article ne décalent pas la mise en page de l'alerte.
+- **Compatible View Transitions :** L'initialisation passe par `document.addEventListener('astro:page-load', ...)` avec un garde `dataset.bound === 'true'`.
+
+<Callout type="success" title="Build statique sans framework JS lourd">
+  Même avec des contrôles interactifs complets, Astro n'envoie aucun runtime React ou Vue —
+  uniquement un petit script TypeScript natif activé sur les pages qui utilisent le composant.
+</Callout>
+
+## Guides associés
+
+- [Plugin alert : démonstration de toutes les variantes](/fr/posts/alerts-all-variants) — toutes les options statiques rendues à la compilation
+- [Exemple d’embed interactif : calculateur de temps de lecture](/fr/posts/embed-reading-goal-calculator) — un exemple minimal multi-instances
+- [Pages dynamiques, PostEmbed, redirections et CSS](/fr/posts/custom-pages-embeds-and-redirects) — conventions pour `src/components/embeds/`
