@@ -1,0 +1,220 @@
+---
+title: 'Bannières de soutien, Google Analytics 4 et AdSense'
+description: 'Configurer les bannières multi-fournisseurs SupportCTA, le suivi GA4 compatible View Transitions et les emplacements AdSense — désactivés par défaut et sûrs en production.'
+pubDate: 2026-12-16
+tags: [soutien, analytics, adsense, monetisation, configuration]
+categories: [Configuration]
+translationKey: support-analytics-and-adsense
+toc: true
+support: true
+supportText: 'Vous appréciez Chirping Astro ? Ajoutez une étoile au dépôt ou sponsorisez sa maintenance.'
+supportLinks:
+  - label: 'GitHub Sponsors'
+    url: 'https://github.com/sponsors/kannansuresh'
+    icon: 'lucide:heart'
+  - label: 'Étoile sur GitHub'
+    url: 'https://github.com/kannansuresh/chirping-astro'
+    icon: 'simple-icons:github'
+---
+
+import Callout from '../../../components/Callout.astro';
+
+Chirping Astro intègre nativement les **bannières de soutien multi-fournisseurs**, **Google Analytics 4** et **Google AdSense**. Chaque intégration est **désactivée par défaut**, pilotée par les variables d'environnement ou [`src/config.ts`](src/config.ts), et pensée pour fonctionner sans accroc avec Astro View Transitions (`<ClientRouter />`).
+
+<Callout type="info" title="Démo en direct de SupportCTA sur cette page">
+  Cet article active `support: true`, `supportText` et `supportLinks` dans son propre frontmatter.
+  Faites défiler jusqu'en bas du contenu (juste au-dessus des tags) pour voir la bannière `
+  <SupportCTA />` rendue par `PostLayout.astro`.
+</Callout>
+
+---
+
+## Bannière de soutien multi-fournisseurs (`SUPPORT` & `SupportCTA.astro`)
+
+Au lieu de vous limiter à une seule plateforme de pourboires, le composant `SupportCTA` ([src/components/SupportCTA.astro](src/components/SupportCTA.astro)) affiche côte à côte n'importe quelle liste d'objets `SupportLink` — **Buy Me a Coffee**, **Ko-fi**, **GitHub Sponsors**, page de don personnalisée ou liens propres à un projet.
+
+Comportement par défaut :
+
+- `SUPPORT.showOnAllPosts` vaut `false` (ou `PUBLIC_SUPPORT_SHOW_ALL=false`).
+- `SUPPORT.links` est vide (`[]`) tant qu'aucun fournisseur n'est configuré.
+- Le premier bouton adopte le style mis en avant (`btn-warning`), et les suivants le style `btn-outline`.
+- Si `icon` est omis, `SupportCTA.astro` choisit automatiquement `lucide:coffee` pour les URLs `buymeacoffee.com` / `ko-fi.com`, et `lucide:heart` pour toutes les autres.
+
+### Option 1 — Variables d'environnement (`.env`)
+
+Pour la majorité des sites, renseigner les identifiants dans `.env` (ou les variables de build CI/CD) est la méthode la plus rapide — aucune modification de code requise :
+
+```env title=".env"
+# Afficher la bannière sur tous les articles sauf si `support: false` est défini
+PUBLIC_SUPPORT_SHOW_ALL=false
+PUBLIC_SUPPORT_MESSAGE=Si vous aimez mon travail, pensez à le soutenir.
+
+# Activer un ou plusieurs fournisseurs intégrés :
+PUBLIC_BUYCOFFEE_HANDLE=votre-identifiant
+PUBLIC_KOFI_HANDLE=votre-identifiant
+PUBLIC_GITHUB_SPONSORS_HANDLE=votre-identifiant
+
+# Lien personnalisé optionnel (ajouté à la suite des précédents)
+PUBLIC_SUPPORT_URL=https://liberapay.com/votre-identifiant
+PUBLIC_SUPPORT_LABEL=Soutenir mon travail
+```
+
+Besoin d'un contrôle total sur les libellés, icônes et l'ordre sans toucher au TypeScript ? Fournissez un tableau JSON via `PUBLIC_SUPPORT_LINKS` (lorsqu'il est valide et non vide, il remplace les variables individuelles ci-dessus) :
+
+```env title=".env (tableau JSON)"
+PUBLIC_SUPPORT_LINKS=[{"label":"Buy me a coffee","url":"https://www.buymeacoffee.com/votre-identifiant","icon":"lucide:coffee"},{"label":"Soutenir sur Ko-fi","url":"https://ko-fi.com/votre-identifiant","icon":"simple-icons:kofi"},{"label":"GitHub Sponsors","url":"https://github.com/sponsors/votre-identifiant","icon":"lucide:heart"}]
+```
+
+### Option 2 — Configuration directe (`SUPPORT` dans `src/config.ts`)
+
+Si vous préférez une configuration versionnée avec autocomplétion TypeScript, modifiez `SUPPORT` dans [`src/config.ts`](src/config.ts) :
+
+```ts title="src/config.ts"
+export const SUPPORT: SupportConfig = {
+  showOnAllPosts: true,
+  defaultMessage: 'Ce guide vous a aidé ? Offrez un café ou sponsorisez le projet.',
+  links: [
+    {
+      label: 'Buy me a coffee',
+      url: 'https://www.buymeacoffee.com/votre-identifiant',
+      icon: 'lucide:coffee',
+    },
+    {
+      label: 'Soutenir sur Ko-fi',
+      url: 'https://ko-fi.com/votre-identifiant',
+      icon: 'simple-icons:kofi',
+    },
+    {
+      label: 'GitHub Sponsors',
+      url: 'https://github.com/sponsors/votre-identifiant',
+      icon: 'lucide:heart',
+    },
+  ],
+};
+```
+
+<Callout type="warning" title="Jeux d'icônes disponibles">
+  Chirping Astro embarque `@iconify-json/lucide` (`lucide:*`) et `@iconify-json/simple-icons`
+  (`simple-icons:*`). Utilisez ces préfixes (ou ajoutez vos SVG locaux dans `src/icons/`) pour que
+  les icônes soient résolues à la compilation.
+</Callout>
+
+### Option 3 — Surcharges par article / par projet dans le frontmatter
+
+`PostLayout.astro` détermine l'affichage de la bannière via ces champs de frontmatter (validés par [`src/content.config.ts`](src/content.config.ts)) :
+
+| Champ           | Type            | Notes                                                                   |
+| --------------- | --------------- | ----------------------------------------------------------------------- |
+| `support`       | `boolean`       | Active (`true`) ou désactive (`false`) la bannière sur cet article.     |
+| `supportText`   | `string`        | Message personnalisé remplaçant `SUPPORT.defaultMessage`.               |
+| `supportLinks`  | `SupportLink[]` | Tableau `{ label, url, icon? }` remplaçant `SUPPORT.links` sur la page. |
+| `buycoffee`     | `boolean`       | Alias rétrocompatible pour `support`.                                   |
+| `buycoffeetext` | `string`        | Alias rétrocompatible pour `supportText`.                               |
+
+Deux cas d'usage très pratiques :
+
+1. **Masquer la bannière sur un article précis** quand `SUPPORT.showOnAllPosts` vaut `true` (par exemple sur une note de maintenance) :
+
+   ```yaml title="src/content/posts/fr/note-maintenance.md"
+   ---
+   title: 'Note de maintenance du site'
+   description: 'Annonce courte sans bannière de soutien.'
+   pubDate: 2026-12-16
+   support: false
+   ---
+   ```
+
+2. **Afficher des liens propres à un projet** sur une annonce de sortie open source, même si `SUPPORT` est désactivé globalement :
+
+   ```yaml title="src/content/posts/fr/mon-cli-v2.mdx"
+   ---
+   title: 'Sortie de MonCLI v2.0'
+   description: 'Nouveautés et guide de migration.'
+   pubDate: 2026-12-16
+   support: true
+   supportText: 'Vous utilisez MonCLI en production ? Soutenez le projet ou consultez le dépôt.'
+   supportLinks:
+     - label: 'Sponsoriser MonCLI'
+       url: 'https://github.com/sponsors/kannansuresh'
+       icon: 'lucide:heart'
+     - label: 'Voir sur GitHub'
+       url: 'https://github.com/kannansuresh/chirping-astro'
+       icon: 'simple-icons:github'
+   ---
+   ```
+
+C'est exactement ce mécanisme qui est actif sur **cet article** : faites défiler jusqu'au bas du texte pour voir la bannière `<SupportCTA />` rendue en direct (elle est placée juste en dehors de `.prose-chirpy` dans `PostLayout.astro` afin que les soulignements de liens du texte ne perturbent pas le style des boutons).
+
+---
+
+## Google Analytics 4 (`ANALYTICS`)
+
+Pour activer GA4, renseignez votre identifiant de mesure dans `.env` ou directement dans `src/config.ts` :
+
+```env title=".env"
+PUBLIC_GA_ID=G-XXXXXXXXXX
+```
+
+```ts title="src/config.ts"
+export const ANALYTICS: AnalyticsConfig = {
+  googleAnalyticsId: import.meta.env.PUBLIC_GA_ID || undefined,
+};
+```
+
+Fonctionnement dans [`src/layouts/BaseLayout.astro`](src/layouts/BaseLayout.astro) :
+
+- **Builds de production uniquement :** `BaseLayout.astro` protège l'injection avec `import.meta.env.PROD`, donc `bun run dev` n'envoie jamais de visites de test vers GA4.
+- **Compatible View Transitions :** Comme Chirping Astro utilise `<ClientRouter />` d'Astro pour les transitions fluides, `BaseLayout.astro` écoute l'événement `astro:page-load` et déclenche `gtag('event', 'page_view', { page_location, page_path, page_title })` à chaque navigation.
+
+<Callout type="info" title="Pensez à la politique de confidentialité">
+  Si vous activez GA4 ou AdSense, mettez à jour
+  [src/content/pages/fr/privacy.md](src/content/pages/fr/privacy.md) (et sa version `en/`) afin que
+  votre page de confidentialité décrive fidèlement les cookies ou outils de mesure actifs.
+</Callout>
+
+---
+
+## Google AdSense (`ADSENSE` & `AdSense.astro`)
+
+Google AdSense est désactivé par défaut (`ADSENSE.enabled = false`) et demande trois paramètres :
+
+```env title=".env"
+PUBLIC_ADSENSE_ENABLED=true
+PUBLIC_ADSENSE_CLIENT=ca-pub-xxxxxxxxxxxxxxxx
+PUBLIC_ADSENSE_SLOT=1234567890
+```
+
+Ou dans [`src/config.ts`](src/config.ts) :
+
+```ts title="src/config.ts"
+export const ADSENSE: AdSenseConfig = {
+  enabled: (import.meta.env.PUBLIC_ADSENSE_ENABLED ?? 'false') === 'true',
+  client: import.meta.env.PUBLIC_ADSENSE_CLIENT ?? '',
+  slot: import.meta.env.PUBLIC_ADSENSE_SLOT ?? '',
+};
+```
+
+Voici comment l'intégration sépare proprement les responsabilités :
+
+1. **Script global dans `<head>` (`BaseLayout.astro`) :** Lorsque `import.meta.env.PROD && ADSENSE.enabled && ADSENSE.client` est vrai, `BaseLayout.astro` injecte une seule fois le script `adsbygoogle.js`.
+2. **Bloc responsive dans les articles ([`src/components/AdSense.astro`](src/components/AdSense.astro)) :** `PostLayout.astro` rend `<AdSense />` en bas d'article (après `<SupportCTA />` et avant les tags).
+3. **Garde-fous stricts :** `<AdSense />` n'émet rien à moins que les **quatre** conditions soient réunies : `import.meta.env.PROD`, `ADSENSE.enabled === true`, `ADSENSE.client` non vide et `ADSENSE.slot` non vide.
+4. **Compatibilité View Transitions :** Un script en ligne marque chaque balise `<ins class="adsbygoogle">` initialisée avec `data-pushed="true"` et écoute `astro:page-load`, évitant les doubles appels `adsbygoogle.push({})` lors des navigations côté client.
+
+Si vous souhaitez aussi insérer un bloc publicitaire en milieu d'article dans un long fichier `.mdx`, importez directement `AdSense` :
+
+```mdx title="src/content/posts/fr/long-guide.mdx"
+import AdSense from '../../../components/AdSense.astro';
+
+## Section intermédiaire
+
+<AdSense />
+```
+
+---
+
+## Références associées
+
+- [Référence du frontmatter](/fr/posts/frontmatter-reference) — schéma Zod complet des articles et des pages
+- [Composants MDX & callouts](/fr/posts/mdx-components-and-callouts) — `<Callout>`, `<PostEmbed />` et widgets personnalisés
+- [Pages dynamiques, embeds, redirections et CSS](/fr/posts/custom-pages-embeds-and-redirects) — pages dynamiques, redirections et `custom.css`

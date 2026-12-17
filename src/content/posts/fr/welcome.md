@@ -57,20 +57,22 @@ Ils servent aussi de démos : l'article qui parle de mathématiques
 active lui-même `math: true`, celui qui parle d'images à la une
 arbore une image à la une, etc.
 
-| Fonctionnalité         | Lisez cet article                                                           |
-| ---------------------- | --------------------------------------------------------------------------- |
-| Frontmatter & schéma   | [Référence du frontmatter](/fr/posts/frontmatter-reference)                 |
-| Typographie & Markdown | [Typographie & Markdown](/fr/posts/typography-and-markdown)                 |
-| Blocs de code          | [Blocs de code & coloration](/fr/posts/code-blocks-and-syntax-highlighting) |
-| Blocs d'alerte         | [Plugin alert : toutes les variantes](/fr/posts/alerts-all-variants)        |
-| Mathématiques LaTeX    | [Mathématiques LaTeX avec KaTeX](/fr/posts/latex-math-with-katex)           |
-| Composants MDX         | [Composants MDX & callouts](/fr/posts/mdx-components-and-callouts)          |
-| i18n                   | [Contenu bilingue & i18n](/fr/posts/i18n-bilingual-content)                 |
-| Recherche              | [Recherche avec Pagefind](/fr/posts/search-with-pagefind)                   |
-| Commentaires           | [Commentaires avec Giscus](/fr/posts/comments-with-giscus)                  |
-| Thème                  | [Thème & mode sombre](/fr/posts/theming-and-dark-mode)                      |
-| Images à la une        | [Images à la une & médias](/fr/posts/featured-images-and-media)             |
-| Articles non listés    | [Articles non listés : partager sans publier](/fr/posts/unlisted-posts)     |
+| Fonctionnalité               | Lisez cet article                                                                               |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| Frontmatter & schéma         | [Référence du frontmatter](/fr/posts/frontmatter-reference)                                     |
+| Typographie & Markdown       | [Typographie & Markdown](/fr/posts/typography-and-markdown)                                     |
+| Blocs de code                | [Blocs de code & coloration](/fr/posts/code-blocks-and-syntax-highlighting)                     |
+| Blocs d'alerte               | [Plugin alert : toutes les variantes](/fr/posts/alerts-all-variants)                            |
+| Mathématiques LaTeX          | [Mathématiques LaTeX avec KaTeX](/fr/posts/latex-math-with-katex)                               |
+| Composants MDX               | [Composants MDX & callouts](/fr/posts/mdx-components-and-callouts)                              |
+| i18n                         | [Contenu bilingue & i18n](/fr/posts/i18n-bilingual-content)                                     |
+| Recherche                    | [Recherche avec Pagefind](/fr/posts/search-with-pagefind)                                       |
+| Commentaires                 | [Commentaires avec Giscus](/fr/posts/comments-with-giscus)                                      |
+| Thème                        | [Thème & mode sombre](/fr/posts/theming-and-dark-mode)                                          |
+| Images à la une              | [Images à la une & médias](/fr/posts/featured-images-and-media)                                 |
+| Articles non listés          | [Articles non listés : partager sans publier](/fr/posts/unlisted-posts)                         |
+| Soutien, GA4 & AdSense       | [Bannières de soutien, GA4 et AdSense](/fr/posts/support-analytics-and-adsense)                 |
+| Pages, embeds & redirections | [Pages dynamiques, PostEmbed, redirections et CSS](/fr/posts/custom-pages-embeds-and-redirects) |
 
 ## Épinglé ou non
 

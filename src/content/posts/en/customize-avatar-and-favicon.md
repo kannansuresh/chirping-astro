@@ -2,6 +2,7 @@
 title: 'Customize avatar and favicon (with optimized defaults)'
 description: 'How to customize the sidebar avatar and browser favicon in Chirping Astro, with examples for optimized local assets plus public/remote fallbacks.'
 pubDate: 2026-05-06
+updatedDate: 2026-12-17
 tags: [astro, images, avatar, favicon, customization]
 categories: [Customization]
 translationKey: customize-avatar-and-favicon
@@ -104,6 +105,29 @@ For broader device/browser support, add extra icon links:
 ```
 
 Store these fixed-size files in `public/icons/`.
+
+## Built-in PWA & Apple Touch icon toggle (`SITE.pwaIcons`)
+
+Instead of editing `BaseLayout.astro` by hand, you can enable the
+theme's built-in multi-icon `<head>` links via [`src/config.ts`](src/config.ts):
+
+```ts title="src/config.ts"
+export const SITE: SiteConfig = {
+  // ...
+  pwaIcons: true,
+};
+```
+
+`SITE.pwaIcons` defaults to `false` so sites without PNG/manifest files
+never emit broken `<link>` requests. When set to `true`,
+[`src/layouts/BaseLayout.astro`](src/layouts/BaseLayout.astro) emits
+links for these expected files in `public/`:
+
+- `public/favicon-32x32.png` (`32x32`)
+- `public/favicon-16x16.png` (`16x16`)
+- `public/apple-touch-icon.png` (`180x180`)
+- `public/site.webmanifest`
+- `public/safari-pinned-tab.svg` (rendered with `color="#2a408e"`)
 
 ## Which option should you pick?
 

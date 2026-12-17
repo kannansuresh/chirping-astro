@@ -50,10 +50,16 @@ Markdown authoring also includes two custom Sätteri code-block transforms:
 ├── public/
 │   └── images/                # Static assets (avatar, OG default, etc.)
 └── src/
-    ├── config.ts              # ★ Primary knobs: SITE, NAV, SOCIALS, GISCUS
+    ├── config.ts              # ★ Primary knobs: SITE, NAV, SOCIALS, GISCUS, ANALYTICS, ADSENSE, SUPPORT
     ├── content.config.ts      # Zod schema — post + page frontmatter
+    ├── data/
+    │   └── redirects.json     # Legacy URL -> target URL map for static redirects
     ├── env.d.ts               # Astro env type shim
     ├── components/
+    │   ├── AdSense.astro      # Responsive Google AdSense unit
+    │   ├── PostEmbed.astro    # Inline <PostCard> embed for MDX
+    │   ├── SupportCTA.astro   # Multi-provider tip/sponsor banner
+    │   ├── embeds/            # Site-specific interactive MDX embed components
     │   └── islands/           # Client-hydrated Astro islands
     │       ├── ThemeToggle.astro
     │       ├── LanguageSwitcher.astro
@@ -76,19 +82,23 @@ Markdown authoring also includes two custom Sätteri code-block transforms:
     │   ├── BaseLayout.astro   # Shell: topbar, sidebar, footer, no-FOUC script
     │   ├── PageLayout.astro   # Wrapper for static pages
     │   └── PostLayout.astro   # Wrapper for blog posts (TOC, Giscus, etc.)
-    ├── pages/                 # Default locale routes (no URL prefix — always)
-    │   ├── index.astro
+    ├── pages/                 # Unified [...locale] routes + 404 + static redirects
     │   ├── 404.astro
-    │   ├── about.astro
-    │   ├── archives.astro
-    │   ├── search.astro
-    │   ├── rss.xml.ts
-    │   ├── page/[page].astro
-    │   ├── posts/[...slug].astro
-    │   ├── tags/{index,[tag]}.astro
-    │   ├── categories/{index,[category]}.astro
-    │   └── <locale>/          # One sub-folder per non-default locale (mirrors root)
-    ├── styles/global.css      # Tailwind v4 entry + daisyUI themes + CSS tokens
+    │   ├── [...redirect].astro
+    │   ├── og/[...slug].png.ts
+    │   └── [...locale]/
+    │       ├── index.astro
+    │       ├── [page].astro   # Dynamic content pages from src/content/pages/<locale>/
+    │       ├── archives.astro
+    │       ├── search.astro
+    │       ├── rss.xml.ts
+    │       ├── page/[page].astro
+    │       ├── posts/[...slug].astro
+    │       ├── tags/{index,[tag]}.astro
+    │       └── categories/{index,[category]}.astro
+    ├── styles/
+    │   ├── global.css         # Tailwind v4 entry + daisyUI themes + CSS tokens
+    │   └── custom.css         # Safe site-specific CSS overrides hook
     └── utils/
         ├── posts.ts           # Collection helpers: sort, filter, paginate
         ├── reading-time.ts
@@ -110,7 +120,20 @@ The file `.env.example` is the canonical reference — never commit `.env`.
 | `PUBLIC_GITHUB_HANDLE` | Optional | Sidebar GitHub icon + `SITE.author.url` |
 | `PUBLIC_GITHUB_REPO` | Optional | Repo slug for custom integrations |
 | `PUBLIC_TWITTER_HANDLE` | Optional | Sidebar Twitter icon |
+| `PUBLIC_LINKEDIN_HANDLE` | Optional | Sidebar LinkedIn icon |
 | `PUBLIC_CONTACT_EMAIL` | Optional | Sidebar email icon |
+| `PUBLIC_GA_ID` | Optional | Google Analytics 4 measurement ID (prod builds only) |
+| `PUBLIC_ADSENSE_ENABLED` | Optional | Enable Google AdSense (`true`/`false`). Default: `false`. |
+| `PUBLIC_ADSENSE_CLIENT` | AdSense | Publisher client ID (`ca-pub-...`) |
+| `PUBLIC_ADSENSE_SLOT` | AdSense | Responsive ad slot ID |
+| `PUBLIC_SUPPORT_SHOW_ALL` | Optional | Show Support CTA on all posts unless opted out (`false` default) |
+| `PUBLIC_SUPPORT_MESSAGE` | Optional | Default Support CTA message |
+| `PUBLIC_BUYCOFFEE_HANDLE` | Optional | Buy Me a Coffee handle |
+| `PUBLIC_KOFI_HANDLE` | Optional | Ko-fi handle |
+| `PUBLIC_GITHUB_SPONSORS_HANDLE` | Optional | GitHub Sponsors handle |
+| `PUBLIC_SUPPORT_URL` | Optional | Custom support URL |
+| `PUBLIC_SUPPORT_LABEL` | Optional | Label for `PUBLIC_SUPPORT_URL` |
+| `PUBLIC_SUPPORT_LINKS` | Optional | JSON array of `{ label, url, icon? }` (overrides handles) |
 | `PUBLIC_GISCUS_ENABLED` | Optional | Master switch (`true`/`false`). Default: `false`. |
 | `PUBLIC_GISCUS_REPO` | Giscus | `<handle>/<repo>` |
 | `PUBLIC_GISCUS_REPO_ID` | Giscus | From giscus.app |
@@ -148,6 +171,8 @@ SITE.showFeaturedImages // Site-wide default for displaying featured images
 SITE.multilingual     // false hides language switcher + hreflang
 SITE.autoOgImage      // false disables Satori OG generation
 SITE.showPrivacyPolicy // false removes footer privacy link
+SITE.pwaIcons         // true emits PNG / Apple Touch / webmanifest favicon links
+SITE.legacyTaxonomyRedirects // true generates /tag/* and /category/* redirect pages
 SITE.boxedArticles    // true wraps post content in a card
 SITE.dynamicPostCardHeight // true lets listing cards grow with content
 SITE.footer.leftText  // optional full left footer override ({year}, {author})
@@ -157,9 +182,12 @@ SITE.footer.showThemeCredits // toggles right-side theme credits independently o
 SITE.footer.themeName // theme link label in footer right side
 SITE.footer.themeUrl  // theme link URL (defaults to upstream repo)
 
-NAV                   // Array of top-bar links; keys must exist in i18n/ui.ts
+NAV                   // Array of top-bar/sidebar links; supports optional `label` and external `https://` URLs
 SOCIALS               // Derived from PUBLIC_* env vars; extend for extra networks
 GISCUS                // Mirror of PUBLIC_GISCUS_* env vars
+ANALYTICS             // Google Analytics 4 config (`PUBLIC_GA_ID`)
+ADSENSE               // Google AdSense config (`PUBLIC_ADSENSE_*`)
+SUPPORT               // Multi-provider Support CTA config (`PUBLIC_SUPPORT_*`, handle env vars)
 ```
 
 ---
@@ -190,6 +218,20 @@ the file path — **do not add a `lang:` field** unless overriding.
 | `dynamicPostCardHeight` | boolean | ❌ | Per-post override of `SITE.dynamicPostCardHeight` |
 | `unlisted` | boolean | ❌ | Hidden from all listings, RSS, and sitemap; URL still accessible |
 | `unlistedHideFromSeo` | boolean | ❌ | Emits `noindex, nofollow` robots meta; defaults to `true` when `unlisted: true` |
+| `support` | boolean | ❌ | Opt in/out of `<SupportCTA />` on this post (`buycoffee` alias) |
+| `supportText` | string | ❌ | Custom `<SupportCTA />` copy (`buycoffeetext` alias) |
+| `supportLinks` | `SupportLink[]` | ❌ | Per-post `{ label, url, icon? }` array overriding `SUPPORT.links` |
+
+### Page-only frontmatter (`src/content/pages/**`)
+
+Pages share the post schema (with `pubDate` optional) and add:
+
+| Field | Type | Default | Notes |
+|-------|------|---------|-------|
+| `showInNav` | boolean | `false` | Auto-adds page to `Sidebar.astro` after static `NAV` items |
+| `navLabel` | string | Page `title` | Optional sidebar label override |
+| `navIcon` | string | `lucide:file-text` | Optional Iconify icon name |
+| `navOrder` | number | `100` | Ascending sort order for auto-added nav pages |
 
 ### File naming
 
@@ -784,4 +826,4 @@ conventions:
 
 ---
 
-*This file was last updated on 2026-12-15.*
+*This file was last updated on 2026-12-17.*

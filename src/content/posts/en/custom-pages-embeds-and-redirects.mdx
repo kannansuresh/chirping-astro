@@ -1,0 +1,243 @@
+---
+title: 'Dynamic pages, PostEmbed, redirects, and custom CSS'
+description: 'Create standalone pages without route files, auto-populate sidebar links, embed post cards or custom widgets in MDX, manage static redirects, and add custom CSS safely.'
+pubDate: 2026-12-17
+tags: [pages, embeds, redirects, customization, mdx, css]
+categories: [Customization]
+translationKey: custom-pages-embeds-and-redirects
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+import PostEmbed from '../../../components/PostEmbed.astro';
+
+As your blog grows beyond simple posts, you often want standalone pages (`/uses/`, `/projects/`), inline previews of related articles, interactive widgets, legacy URL redirects from an older site, and minor CSS tweaks that survive upstream theme updates.
+
+Chirping Astro handles all of these through dedicated conventions — without forcing you to fork core layout or routing files.
+
+---
+
+## Dynamic content pages & auto sidebar navigation
+
+You no longer need to create `.astro` files under `src/pages/` for every static page. [`src/pages/[...locale]/[page].astro`](src/pages/[...locale]/[page].astro) automatically turns every Markdown or MDX file in `src/content/pages/<locale>/` into a static route:
+
+- `src/content/pages/en/uses.md` → `/uses/`
+- `src/content/pages/fr/uses.md` → `/fr/uses/`
+- `src/content/pages/en/projects.mdx` → `/projects/`
+
+### Page frontmatter options
+
+Pages share the post schema (with `pubDate` made optional) and add four navigation controls:
+
+| Field                 | Type      | Default            | Purpose                                                                   |
+| --------------------- | --------- | ------------------ | ------------------------------------------------------------------------- |
+| `showInNav`           | `boolean` | `false`            | Automatically adds the page to the left sidebar navigation.               |
+| `navLabel`            | `string`  | Page `title`       | Optional shorter label for the sidebar link.                              |
+| `navIcon`             | `string`  | `lucide:file-text` | Iconify icon name (`lucide:*` or `simple-icons:*`).                       |
+| `navOrder`            | `number`  | `100`              | Ascending sort order after static `NAV` items (ties sort alphabetically). |
+| `unlistedHideFromSeo` | `boolean` | `true` if unlisted | Passes `noindex` to `<PageLayout>` to emit `noindex, nofollow` meta tags. |
+
+Here is an example page that adds itself to the sidebar automatically:
+
+```mdx title="src/content/pages/en/uses.mdx"
+---
+title: 'Tools & setup I use daily'
+description: 'Hardware, editor, terminal, and software stack.'
+translationKey: uses
+showInNav: true
+navLabel: 'Uses'
+navIcon: 'lucide:laptop'
+navOrder: 50
+---
+
+import Callout from '../../../components/Callout.astro';
+
+<Callout type="info">This page lives at `/uses/` without any custom `.astro` route file.</Callout>
+```
+
+And if you are building a utility or confirmation page that search engines should skip, add `unlistedHideFromSeo: true` in the page's frontmatter (which `[...locale]/[page].astro` maps to `<PageLayout noindex={...} />`), or pass `noindex={true}` directly when authoring a custom `.astro` page with `<PageLayout>`.
+
+### Custom labels and external links in `NAV`
+
+Static links in [`src/config.ts`](src/config.ts) (`NAV`) also support two quality-of-life upgrades in [`src/components/Sidebar.astro`](src/components/Sidebar.astro):
+
+1. **`label` override:** Supply `label` directly to skip looking up `nav.<key>` in `src/i18n/ui.ts`.
+2. **External URLs:** Any `href` starting with `http://` or `https://` automatically renders with `target="_blank" rel="noopener noreferrer"` and bypasses `localizedPath()`.
+
+```ts title="src/config.ts"
+export const NAV: readonly NavItem[] = [
+  { key: 'home', href: '/', icon: 'lucide:home' },
+  { key: 'categories', href: '/categories', icon: 'lucide:layers' },
+  { key: 'tags', href: '/tags', icon: 'lucide:tag' },
+  { key: 'archives', href: '/archives', icon: 'lucide:archive' },
+  { key: 'about', href: '/about', icon: 'lucide:info' },
+  // Custom static label (no i18n key required) + external link:
+  {
+    key: 'docs',
+    label: 'GitHub Repo',
+    href: 'https://github.com/kannansuresh/chirping-astro',
+    icon: 'simple-icons:github',
+  },
+] as const;
+```
+
+---
+
+## Inline post cards (`<PostEmbed />`) & custom embeds
+
+### Embedding an existing post card with `<PostEmbed />`
+
+When referencing another article on your blog, you can embed its full `<PostCard />` right inside an `.mdx` post using [`src/components/PostEmbed.astro`](src/components/PostEmbed.astro):
+
+```mdx title="src/content/posts/en/my-post.mdx"
+import PostEmbed from '../../../components/PostEmbed.astro';
+
+<PostEmbed slug="welcome" />
+
+{/* Optional: explicitly choose a locale (defaults to SITE.defaultLocale, with fallback) */}
+
+<PostEmbed slug="welcome" locale="en" />
+```
+
+Here is `<PostEmbed slug="welcome" />` rendered **live** inside this post:
+
+<PostEmbed slug="welcome" />
+
+### Organizing custom interactive embeds (`src/components/embeds/`)
+
+Need an interactive calculator, quiz, audio player, or mini playground in an `.mdx` post? Place your custom Astro components inside **`src/components/embeds/`** (the folder is tracked via `.gitkeep` specifically for user components).
+
+Keeping site-specific widgets in `src/components/embeds/` isolates them from core theme files in `src/components/`, so pulling upstream Chirping Astro updates stays conflict-free.
+
+```astro title="src/components/embeds/ReadingGoalWidget.astro"
+---
+interface Props {
+  words?: number;
+}
+const { words = 1200 } = Astro.props;
+---
+
+<div class="border-base-300 bg-base-200/50 my-6 rounded-lg border p-4" data-reading-goal>
+  <label class="flex items-center justify-between gap-4 text-sm font-medium">
+    <span>
+      Reading speed (words/min): <strong data-wpm-val>220</strong>
+    </span>
+    <input
+      type="range"
+      min="120"
+      max="400"
+      value="220"
+      step="10"
+      class="range range-xs range-primary w-40"
+      data-wpm-input
+    />
+  </label>
+  <p class="text-base-content/80 mt-2 mb-0 text-sm">
+    Estimated time for {words} words: <strong data-minutes>{Math.ceil(words / 220)}</strong> min
+  </p>
+</div>
+
+<script define:vars={{ words }}>
+  function initReadingGoal() {
+    document.querySelectorAll('[data-reading-goal]').forEach((root) => {
+      const input = root.querySelector('[data-wpm-input]');
+      const wpmOut = root.querySelector('[data-wpm-val]');
+      const minOut = root.querySelector('[data-minutes]');
+      if (!input || !wpmOut || !minOut || input.dataset.bound === 'true') return;
+      input.dataset.bound = 'true';
+      input.addEventListener('input', () => {
+        const wpm = Number(input.value) || 220;
+        wpmOut.textContent = String(wpm);
+        minOut.textContent = String(Math.max(1, Math.ceil(words / wpm)));
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', initReadingGoal);
+</script>
+```
+
+Then import it in any `.mdx` post:
+
+```mdx title="src/content/posts/en/my-interactive-post.mdx"
+import ReadingGoalWidget from '../../../components/embeds/ReadingGoalWidget.astro';
+
+<ReadingGoalWidget words={1800} />
+```
+
+---
+
+## Static URL redirects & legacy taxonomy migration
+
+Migrating an existing blog from Hugo, Jekyll, or WordPress? [`src/pages/[...redirect].astro`](src/pages/[...redirect].astro) generates lightweight static redirect pages without server rules.
+
+### 1. Path-by-path redirects (`src/data/redirects.json`)
+
+Add legacy path keys (without leading or trailing slashes) mapped to their new destination paths in [`src/data/redirects.json`](src/data/redirects.json):
+
+```json title="src/data/redirects.json"
+{
+  "2024/03/legacy-article": "/posts/new-article-slug/",
+  "old-about-page": "/about/"
+}
+```
+
+For each entry, Astro builds a static HTML page containing:
+
+- `<meta name="robots" content="noindex">` and `<link rel="canonical" href="...">`
+- `<meta http-equiv="refresh" content="0; url=...">`
+- An inline `window.location.replace(...)` script that preserves `?query` parameters and `#hash` fragments
+- `data-pagefind-ignore="all"` so redirect stubs never pollute Pagefind search results
+- Automatic exclusion from the generated XML sitemap in [`astro.config.mjs`](astro.config.mjs)
+
+### 2. Hugo / Jekyll taxonomy redirects (`SITE.legacyTaxonomyRedirects`)
+
+Many Hugo and Jekyll themes serve singular `/tag/<name>/` and `/category/<name>/` paths, whereas Chirping Astro uses plural `/tags/<name>/` and `/categories/<name>/`.
+
+Set `legacyTaxonomyRedirects: true` in [`src/config.ts`](src/config.ts):
+
+```ts title="src/config.ts"
+export const SITE: SiteConfig = {
+  // ...
+  legacyTaxonomyRedirects: true,
+};
+```
+
+When enabled, `[...redirect].astro` automatically emits static redirects for:
+
+- `/tag/` → `/tags/` and `/category/` → `/categories/`
+- Every default-locale tag at `/tag/<slug>/` (including a Hugo-style lowercased/punctuation-stripped slug variant) → `/tags/<slug>/`
+- Every default-locale category at `/category/<slug>/` → `/categories/<slug>/`
+
+---
+
+## Safe custom CSS & LinkedIn social handle
+
+### `src/styles/custom.css`
+
+Instead of editing [`src/styles/global.css`](src/styles/global.css) directly, place your site-specific CSS overrides, custom utility classes, or embed styles in [`src/styles/custom.css`](src/styles/custom.css). It is imported at the end of `global.css`, so your styles override theme defaults cleanly and never cause merge conflicts when syncing upstream theme updates:
+
+```css title="src/styles/custom.css"
+/* Example: slightly wider prose measure or custom embed styling */
+.my-custom-callout {
+  border-left: 3px solid var(--color-primary);
+  padding-left: 1rem;
+}
+```
+
+### LinkedIn handle (`PUBLIC_LINKEDIN_HANDLE`)
+
+Along with GitHub, X/Twitter, and email, `SOCIALS` in [`src/config.ts`](src/config.ts) now supports LinkedIn out of the box via `.env`:
+
+```env title=".env"
+PUBLIC_LINKEDIN_HANDLE=your-linkedin-handle
+```
+
+Setting it adds a `simple-icons:linkedin` icon linking to `https://www.linkedin.com/in/<handle>` in the sidebar footer automatically.
+
+---
+
+## Related references
+
+- [Frontmatter reference](/posts/frontmatter-reference) — full post and page frontmatter schema
+- [MDX components & callouts](/posts/mdx-components-and-callouts) — `<Callout>`, `<PostEmbed />`, and slots
+- [Support CTAs, Google Analytics 4, and AdSense](/posts/support-analytics-and-adsense) — reader support and analytics setup

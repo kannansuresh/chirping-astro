@@ -2,6 +2,7 @@
 title: 'MDX components & callouts: Markdown with superpowers'
 description: 'Use Astro components inside Markdown — the bundled <Callout>, JS expressions, slots, and a cookbook for building your own MDX-friendly components.'
 pubDate: 2026-04-25
+updatedDate: 2026-12-17
 tags: [astro, mdx, components, callout]
 categories: [Tutorials]
 translationKey: mdx-components-and-callouts
@@ -9,6 +10,7 @@ toc: true
 ---
 
 import Callout from '../../../components/Callout.astro';
+import PostEmbed from '../../../components/PostEmbed.astro';
 
 When the lines between data and presentation blur, **MDX** is your
 friend. You can mix JSX-flavoured components inside Markdown without
@@ -40,6 +42,7 @@ title: Example
 ---
 
 import Callout from '../../../components/Callout.astro';
+import PostEmbed from '../../../components/PostEmbed.astro';
 
 <Callout type="info" title="Heads up">
   This is an info callout.
@@ -77,6 +80,39 @@ export const release = 'v6.0.0';
 
 The latest release is **{release}**.
 ```
+
+## Embedding post cards with `<PostEmbed>`
+
+To highlight another article inline inside an MDX post, import
+[`src/components/PostEmbed.astro`](src/components/PostEmbed.astro)
+and pass its `slug` (plus an optional `locale` prop):
+
+```mdx title="src/content/posts/en/example.mdx"
+import PostEmbed from '../../../components/PostEmbed.astro';
+
+<PostEmbed slug="welcome" />
+```
+
+Here is `<PostEmbed slug="welcome" />` rendered live:
+
+<PostEmbed slug="welcome" />
+
+## Custom interactive embeds (`src/components/embeds/`)
+
+When building interactive calculators, quizzes, or playgrounds for your
+MDX articles, place your Astro components inside
+`src/components/embeds/` instead of mixing them with core theme
+components. That keeps upstream theme updates conflict-free:
+
+```mdx title="src/content/posts/en/interactive-post.mdx"
+import MyWidget from '../../../components/embeds/MyWidget.astro';
+
+<MyWidget initialValue={42} />
+```
+
+See
+[Dynamic pages, PostEmbed, redirects, and custom CSS](/posts/custom-pages-embeds-and-redirects)
+for a complete interactive widget pattern with `astro:page-load`.
 
 ## Importing other components
 

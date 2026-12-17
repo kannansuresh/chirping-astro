@@ -1,0 +1,220 @@
+---
+title: 'Support CTAs, Google Analytics 4, and AdSense'
+description: 'Configure multi-provider tip & sponsor banners with SupportCTA, privacy-aware GA4 tracking, and responsive AdSense slots — all off by default and production-safe.'
+pubDate: 2026-12-16
+tags: [support, analytics, adsense, monetization, configuration]
+categories: [Configuration]
+translationKey: support-analytics-and-adsense
+toc: true
+support: true
+supportText: 'Enjoying Chirping Astro? Star the repository or sponsor ongoing maintenance.'
+supportLinks:
+  - label: 'GitHub Sponsors'
+    url: 'https://github.com/sponsors/kannansuresh'
+    icon: 'lucide:heart'
+  - label: 'Star on GitHub'
+    url: 'https://github.com/kannansuresh/chirping-astro'
+    icon: 'simple-icons:github'
+---
+
+import Callout from '../../../components/Callout.astro';
+
+Chirping Astro ships built-in support for **multi-provider reader support banners**, **Google Analytics 4**, and **Google AdSense**. Every integration is **disabled by default**, driven by environment variables or [`src/config.ts`](src/config.ts), and designed to play nicely with Astro View Transitions (`<ClientRouter />`).
+
+<Callout type="info" title="Live SupportCTA demo on this page">
+  This post sets `support: true`, `supportText`, and `supportLinks` in its own frontmatter. Scroll
+  past the end of the article (right above the tags) to see the live `<SupportCTA />` banner
+  rendered by `PostLayout.astro`.
+</Callout>
+
+---
+
+## Multi-provider Support / Tip CTA (`SUPPORT` & `SupportCTA.astro`)
+
+Instead of hard-coding a single tipping platform, the theme's `SupportCTA` component ([src/components/SupportCTA.astro](src/components/SupportCTA.astro)) renders any list of `SupportLink` items side by side — **Buy Me a Coffee**, **Ko-fi**, **GitHub Sponsors**, documentation or donation pages, or project-specific links.
+
+By default:
+
+- `SUPPORT.showOnAllPosts` is `false` (or `PUBLIC_SUPPORT_SHOW_ALL=false`).
+- `SUPPORT.links` is empty (`[]`) until you configure at least one provider.
+- The first button renders as a highlighted primary CTA (`btn-warning`), and additional buttons render as `btn-outline`.
+- If you omit `icon`, `SupportCTA.astro` automatically picks `lucide:coffee` for `buymeacoffee.com` / `ko-fi.com` URLs and `lucide:heart` for everything else.
+
+### Option 1 — Environment variables (`.env`)
+
+For most sites, setting handles in `.env` (or your CI/CD build variables) is the fastest path — no source edits required:
+
+```env title=".env"
+# Show the Support CTA on every post unless a post sets `support: false`
+PUBLIC_SUPPORT_SHOW_ALL=false
+PUBLIC_SUPPORT_MESSAGE=If you like my work, consider supporting it.
+
+# Enable one or more built-in providers:
+PUBLIC_BUYCOFFEE_HANDLE=your-handle
+PUBLIC_KOFI_HANDLE=your-handle
+PUBLIC_GITHUB_SPONSORS_HANDLE=your-handle
+
+# Optional custom link (used alongside the handles above)
+PUBLIC_SUPPORT_URL=https://liberapay.com/your-handle
+PUBLIC_SUPPORT_LABEL=Support my work
+```
+
+Need full control over labels, icons, and order without editing TypeScript? Pass a JSON array via `PUBLIC_SUPPORT_LINKS` (when valid and non-empty, it takes precedence over the individual handle variables):
+
+```env title=".env (JSON array override)"
+PUBLIC_SUPPORT_LINKS=[{"label":"Buy me a coffee","url":"https://www.buymeacoffee.com/your-handle","icon":"lucide:coffee"},{"label":"Support on Ko-fi","url":"https://ko-fi.com/your-handle","icon":"simple-icons:kofi"},{"label":"GitHub Sponsors","url":"https://github.com/sponsors/your-handle","icon":"lucide:heart"}]
+```
+
+### Option 2 — Direct config (`SUPPORT` in `src/config.ts`)
+
+If you prefer checked-in configuration with TypeScript autocomplete, edit `SUPPORT` directly in [`src/config.ts`](src/config.ts):
+
+```ts title="src/config.ts"
+export const SUPPORT: SupportConfig = {
+  showOnAllPosts: true,
+  defaultMessage: 'Found this guide useful? Consider buying me a coffee or sponsoring the project.',
+  links: [
+    {
+      label: 'Buy me a coffee',
+      url: 'https://www.buymeacoffee.com/your-handle',
+      icon: 'lucide:coffee',
+    },
+    {
+      label: 'Support on Ko-fi',
+      url: 'https://ko-fi.com/your-handle',
+      icon: 'simple-icons:kofi',
+    },
+    {
+      label: 'GitHub Sponsors',
+      url: 'https://github.com/sponsors/your-handle',
+      icon: 'lucide:heart',
+    },
+  ],
+};
+```
+
+<Callout type="warning" title="Available icon packs">
+  Chirping Astro bundles `@iconify-json/lucide` (`lucide:*`) and `@iconify-json/simple-icons`
+  (`simple-icons:*`). Stick to those prefixes (or add local SVGs under `src/icons/`) so icons
+  resolve at build time.
+</Callout>
+
+### Option 3 — Per-post & per-project frontmatter overrides
+
+`PostLayout.astro` evaluates support visibility per post using these frontmatter fields (validated in [`src/content.config.ts`](src/content.config.ts)):
+
+| Field           | Type            | Notes                                                                    |
+| --------------- | --------------- | ------------------------------------------------------------------------ |
+| `support`       | `boolean`       | Opt in (`true`) or opt out (`false`) on this post.                       |
+| `supportText`   | `string`        | Custom message replacing `SUPPORT.defaultMessage` for this post.         |
+| `supportLinks`  | `SupportLink[]` | Array of `{ label, url, icon? }` overriding `SUPPORT.links` on the post. |
+| `buycoffee`     | `boolean`       | Backward-compatible alias for `support`.                                 |
+| `buycoffeetext` | `string`        | Backward-compatible alias for `supportText`.                             |
+
+Two patterns make this especially useful:
+
+1. **Opting out on a single post** when `SUPPORT.showOnAllPosts` is `true` (for example, on an announcement or privacy update):
+
+   ```yaml title="src/content/posts/en/release-notes.md"
+   ---
+   title: 'Site maintenance notice'
+   description: 'Short notice without a tip banner.'
+   pubDate: 2026-12-16
+   support: false
+   ---
+   ```
+
+2. **Project-specific links** on an open-source release post, even when global `SUPPORT` is off:
+
+   ```yaml title="src/content/posts/en/my-cli-v2.mdx"
+   ---
+   title: 'Introducing MyCLI v2.0'
+   description: 'Release highlights and migration guide.'
+   pubDate: 2026-12-16
+   support: true
+   supportText: 'Using MyCLI in production? Support the project or read the docs.'
+   supportLinks:
+     - label: 'Sponsor MyCLI'
+       url: 'https://github.com/sponsors/kannansuresh'
+       icon: 'lucide:heart'
+     - label: 'View on GitHub'
+       url: 'https://github.com/kannansuresh/chirping-astro'
+       icon: 'simple-icons:github'
+   ---
+   ```
+
+That exact frontmatter pattern is active on **this post** right now — scroll down to the bottom of the article body to inspect the rendered `<SupportCTA />` banner (it lives right outside `.prose-chirpy` in `PostLayout.astro` so prose link underlines never interfere with button styles).
+
+---
+
+## Google Analytics 4 (`ANALYTICS`)
+
+To enable GA4, set your measurement ID via `.env` or directly in `src/config.ts`:
+
+```env title=".env"
+PUBLIC_GA_ID=G-XXXXXXXXXX
+```
+
+```ts title="src/config.ts"
+export const ANALYTICS: AnalyticsConfig = {
+  googleAnalyticsId: import.meta.env.PUBLIC_GA_ID || undefined,
+};
+```
+
+How [`src/layouts/BaseLayout.astro`](src/layouts/BaseLayout.astro) loads it:
+
+- **Production builds only:** `BaseLayout.astro` guards the script with `import.meta.env.PROD`, so `bun run dev` never sends test traffic to your GA4 property.
+- **View Transitions aware:** Because Chirping Astro uses Astro's `<ClientRouter />` for SPA-like page transitions, `BaseLayout.astro` binds an `astro:page-load` listener that fires `gtag('event', 'page_view', { page_location, page_path, page_title })` on navigation.
+
+<Callout type="info" title="Privacy Policy reminder">
+  If you enable GA4 or AdSense, remember to update
+  [src/content/pages/en/privacy.md](src/content/pages/en/privacy.md) (and its `fr/` counterpart) so
+  your site's privacy notice accurately reflects the cookies or analytics you use.
+</Callout>
+
+---
+
+## Google AdSense (`ADSENSE` & `AdSense.astro`)
+
+Google AdSense is disabled by default (`ADSENSE.enabled = false`) and requires three values:
+
+```env title=".env"
+PUBLIC_ADSENSE_ENABLED=true
+PUBLIC_ADSENSE_CLIENT=ca-pub-xxxxxxxxxxxxxxxx
+PUBLIC_ADSENSE_SLOT=1234567890
+```
+
+Or in [`src/config.ts`](src/config.ts):
+
+```ts title="src/config.ts"
+export const ADSENSE: AdSenseConfig = {
+  enabled: (import.meta.env.PUBLIC_ADSENSE_ENABLED ?? 'false') === 'true',
+  client: import.meta.env.PUBLIC_ADSENSE_CLIENT ?? '',
+  slot: import.meta.env.PUBLIC_ADSENSE_SLOT ?? '',
+};
+```
+
+Here is how the integration splits responsibilities cleanly:
+
+1. **Head script (`BaseLayout.astro`):** When `import.meta.env.PROD && ADSENSE.enabled && ADSENSE.client` is truthy, `BaseLayout.astro` injects the `adsbygoogle.js` script once in `<head>`.
+2. **In-post ad unit ([`src/components/AdSense.astro`](src/components/AdSense.astro)):** `PostLayout.astro` renders `<AdSense />` at the bottom of the article (after `<SupportCTA />` and before the tags footer).
+3. **Safety guards:** `<AdSense />` renders nothing unless **all four** conditions hold: `import.meta.env.PROD`, `ADSENSE.enabled === true`, a non-empty `ADSENSE.client`, and a non-empty `ADSENSE.slot`.
+4. **View Transitions compatibility:** An inline script marks each initialized `<ins class="adsbygoogle">` with `data-pushed="true"` and hooks `astro:page-load`, preventing duplicate `adsbygoogle.push({})` errors during client-side navigation.
+
+If you also want to place an extra responsive ad slot mid-article in a long `.mdx` post, you can import `AdSense` directly:
+
+```mdx title="src/content/posts/en/long-guide.mdx"
+import AdSense from '../../../components/AdSense.astro';
+
+## Mid-article section
+
+<AdSense />
+```
+
+---
+
+## Related references
+
+- [Frontmatter reference](/posts/frontmatter-reference) — full Zod schema for posts and pages
+- [MDX components & callouts](/posts/mdx-components-and-callouts) — `<Callout>`, `<PostEmbed />`, and custom widgets
+- [Custom pages, embeds, redirects & styling](/posts/custom-pages-embeds-and-redirects) — dynamic pages, redirects, and `custom.css`

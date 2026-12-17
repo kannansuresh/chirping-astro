@@ -54,20 +54,22 @@ demos: where a post talks about math, the post itself sets `math: true`;
 where a post talks about featured images, the post itself sports a hero
 image; and so on.
 
-| Feature               | Read this post                                                                  |
-| --------------------- | ------------------------------------------------------------------------------- |
-| Frontmatter & schema  | [Frontmatter reference](/posts/frontmatter-reference)                           |
-| Typography & Markdown | [Typography & Markdown](/posts/typography-and-markdown)                         |
-| Code blocks           | [Code blocks & syntax highlighting](/posts/code-blocks-and-syntax-highlighting) |
-| Alert code blocks     | [Alert plugin: all variants](/posts/alerts-all-variants)                        |
-| LaTeX math            | [LaTeX math with KaTeX](/posts/latex-math-with-katex)                           |
-| MDX components        | [MDX components & callouts](/posts/mdx-components-and-callouts)                 |
-| i18n                  | [Bilingual content & i18n](/posts/i18n-bilingual-content)                       |
-| Search                | [Search with Pagefind](/posts/search-with-pagefind)                             |
-| Comments              | [Comments with Giscus](/posts/comments-with-giscus)                             |
-| Theming               | [Theming & dark mode](/posts/theming-and-dark-mode)                             |
-| Featured images       | [Featured images & media](/posts/featured-images-and-media)                     |
-| Unlisted posts        | [Unlisted posts: share without publishing](/posts/unlisted-posts)               |
+| Feature                   | Read this post                                                                                  |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| Frontmatter & schema      | [Frontmatter reference](/posts/frontmatter-reference)                                           |
+| Typography & Markdown     | [Typography & Markdown](/posts/typography-and-markdown)                                         |
+| Code blocks               | [Code blocks & syntax highlighting](/posts/code-blocks-and-syntax-highlighting)                 |
+| Alert code blocks         | [Alert plugin: all variants](/posts/alerts-all-variants)                                        |
+| LaTeX math                | [LaTeX math with KaTeX](/posts/latex-math-with-katex)                                           |
+| MDX components            | [MDX components & callouts](/posts/mdx-components-and-callouts)                                 |
+| i18n                      | [Bilingual content & i18n](/posts/i18n-bilingual-content)                                       |
+| Search                    | [Search with Pagefind](/posts/search-with-pagefind)                                             |
+| Comments                  | [Comments with Giscus](/posts/comments-with-giscus)                                             |
+| Theming                   | [Theming & dark mode](/posts/theming-and-dark-mode)                                             |
+| Featured images           | [Featured images & media](/posts/featured-images-and-media)                                     |
+| Unlisted posts            | [Unlisted posts: share without publishing](/posts/unlisted-posts)                               |
+| Support, GA4 & AdSense    | [Support CTAs, Google Analytics 4, and AdSense](/posts/support-analytics-and-adsense)           |
+| Pages, embeds & redirects | [Dynamic pages, PostEmbed, redirects, and custom CSS](/posts/custom-pages-embeds-and-redirects) |
 
 ## What's pinned, what's listed
 

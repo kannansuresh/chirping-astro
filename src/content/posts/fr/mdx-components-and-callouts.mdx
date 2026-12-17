@@ -2,6 +2,7 @@
 title: 'Composants MDX & callouts : Markdown avec des superpouvoirs'
 description: "Utilisez des composants Astro à l'intérieur de Markdown — le composant <Callout> intégré, les expressions JS, les slots, et un livre de recettes pour vos propres composants MDX."
 pubDate: 2026-04-25
+updatedDate: 2026-12-17
 tags: [astro, mdx, composants, callout]
 categories: [Tutoriels]
 translationKey: mdx-components-and-callouts
@@ -10,6 +11,7 @@ toc: true
 ---
 
 import Callout from '../../../components/Callout.astro';
+import PostEmbed from '../../../components/PostEmbed.astro';
 
 Quand la frontière entre données et présentation s'estompe, **MDX**
 est votre allié. Vous pouvez mélanger des composants au goût JSX dans
@@ -41,6 +43,7 @@ title: Exemple
 ---
 
 import Callout from '../../../components/Callout.astro';
+import PostEmbed from '../../../components/PostEmbed.astro';
 
 <Callout type="info" title="Attention">
   Ceci est un callout d'information.
@@ -80,6 +83,40 @@ export const release = 'v6.0.0';
 
 La dernière version est **{release}**.
 ```
+
+## Intégrer des cartes d'articles avec `<PostEmbed>`
+
+Pour mettre en avant un autre article directement dans un billet MDX,
+importez
+[`src/components/PostEmbed.astro`](src/components/PostEmbed.astro)
+et passez son `slug` (avec une prop `locale` optionnelle) :
+
+```mdx title="src/content/posts/fr/exemple.mdx"
+import PostEmbed from '../../../components/PostEmbed.astro';
+
+<PostEmbed slug="welcome" locale="fr" />
+```
+
+Voici `<PostEmbed slug="welcome" locale="fr" />` rendu en direct :
+
+<PostEmbed slug="welcome" locale="fr" />
+
+## Embeds interactifs personnalisés (`src/components/embeds/`)
+
+Pour vos calculateurs, quiz ou démos interactives en MDX, placez vos
+composants Astro dans `src/components/embeds/` afin de les séparer des
+composants du thème et d'éviter tout conflit lors des mises à jour
+amont :
+
+```mdx title="src/content/posts/fr/article-interactif.mdx"
+import MonWidget from '../../../components/embeds/MonWidget.astro';
+
+<MonWidget initialValue={42} />
+```
+
+Voir
+[Pages dynamiques, PostEmbed, redirections et CSS](/fr/posts/custom-pages-embeds-and-redirects)
+pour un modèle complet de widget interactif compatible `astro:page-load`.
 
 ## Importer d'autres composants
 

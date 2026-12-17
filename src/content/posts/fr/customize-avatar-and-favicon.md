@@ -2,6 +2,7 @@
 title: "Personnaliser l'avatar et le favicon (avec optimisation par défaut)"
 description: "Comment personnaliser l'avatar de la barre latérale et le favicon du navigateur dans Chirping Astro, avec des exemples pour les assets locaux optimisés et les fallbacks public/distants."
 pubDate: 2026-05-06
+updatedDate: 2026-12-17
 tags: [astro, images, avatar, favicon, personnalisation]
 categories: [Personnalisation]
 translationKey: customize-avatar-and-favicon
@@ -104,6 +105,29 @@ Pour une meilleure couverture navigateurs/appareils, ajoutez des liens d'icônes
 ```
 
 Stockez ces fichiers de taille fixe dans `public/icons/`.
+
+## Option intégrée pour les icônes PWA & Apple Touch (`SITE.pwaIcons`)
+
+Plutôt que de modifier `BaseLayout.astro` à la main, activez les
+balises `<head>` intégrées dans [`src/config.ts`](src/config.ts) :
+
+```ts title="src/config.ts"
+export const SITE: SiteConfig = {
+  // ...
+  pwaIcons: true,
+};
+```
+
+`SITE.pwaIcons` vaut `false` par défaut afin d'éviter des requêtes 404
+sur les sites qui n'utilisent qu'un favicon SVG. Lorsqu'il vaut `true`,
+[`src/layouts/BaseLayout.astro`](src/layouts/BaseLayout.astro) émet les
+liens vers ces fichiers attendus dans `public/` :
+
+- `public/favicon-32x32.png` (`32x32`)
+- `public/favicon-16x16.png` (`16x16`)
+- `public/apple-touch-icon.png` (`180x180`)
+- `public/site.webmanifest`
+- `public/safari-pinned-tab.svg` (rendu avec `color="#2a408e"`)
 
 ## Quelle option choisir ?
 

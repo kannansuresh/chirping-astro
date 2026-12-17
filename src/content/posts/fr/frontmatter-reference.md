@@ -2,6 +2,7 @@
 title: 'Référence du frontmatter : tous les champs reconnus par ce thème'
 description: 'Référence complète du schéma de frontmatter pour les articles et les pages — champs requis et optionnels, valeurs par défaut, règles de validation et rôle de chacun.'
 pubDate: 2026-04-29
+updatedDate: 2026-12-17
 tags: [redaction, frontmatter, schema, reference]
 categories: [Référence]
 translationKey: frontmatter-reference
@@ -143,6 +144,37 @@ listings horizontaux :
 - `false` : la carte garde une hauteur fixe style Chirpy.
 - omis : retour au réglage global `SITE.dynamicPostCardHeight`.
 
+### `support`, `supportText` et `supportLinks`
+
+```yaml
+support: true
+supportText: 'Ce guide vous a aidé ? Soutenez la maintenance du projet.'
+supportLinks:
+  - label: 'GitHub Sponsors'
+    url: 'https://github.com/sponsors/kannansuresh'
+    icon: 'lucide:heart'
+  - label: 'Buy me a coffee'
+    url: 'https://www.buymeacoffee.com/votre-identifiant'
+    icon: 'lucide:coffee'
+```
+
+Contrôle la bannière multi-fournisseurs `<SupportCTA />` rendue en bas
+des articles :
+
+- `support` : activation (`true`) ou désactivation (`false`) sur cet
+  article. Retombe sur `SUPPORT.showOnAllPosts` dans
+  [src/config.ts](src/config.ts).
+- `supportText` : remplace `SUPPORT.defaultMessage` pour cet article.
+- `supportLinks` : remplace `SUPPORT.links` par des boutons propres à
+  l'article ou au projet (`{ label, url, icon? }`). Un tableau non vide
+  active aussi la bannière sauf si `support: false`.
+- `buycoffee` / `buycoffeetext` : alias rétrocompatibles pour `support`
+  et `supportText`.
+
+Voir le guide
+[Bannières de soutien, GA4 et AdSense](/fr/posts/support-analytics-and-adsense)
+pour la configuration via `.env` et `src/config.ts`.
+
 ### `canonicalURL`
 
 ```yaml
@@ -215,17 +247,38 @@ page d'accueil de la locale. Si omis, le thème retombe sur le slug
 du fichier. L'[article sur l'i18n](/fr/posts/i18n-bilingual-content)
 détaille tout cela.
 
-## Champ exclusif aux pages : `showInNav`
+## Champs exclusifs aux pages : `showInNav`, `navLabel`, `navIcon`, `navOrder`
 
 Les pages (`src/content/pages/**`) acceptent tout ce que les articles
-acceptent (avec `pubDate` optionnel) plus :
+acceptent (avec `pubDate` optionnel) et sont routées automatiquement
+vers `/<slug>/` (ou `/<locale>/<slug>/`) par
+[`src/pages/[...locale]/[page].astro`](src/pages/[...locale]/[page].astro).
+Quatre champs optionnels pilotent leur ajout dans la barre latérale :
 
 ```yaml
 showInNav: true
+navLabel: 'Outils'
+navIcon: 'lucide:laptop'
+navOrder: 50
 ```
 
-Réservé pour usage futur ; la navigation est actuellement pilotée par
-le tableau `NAV` de [src/config.ts](src/config.ts).
+- `showInNav` : défaut `false`. Quand vrai, `Sidebar.astro` ajoute la
+  page à la navigation latérale (sauf si la route existe déjà dans `NAV`).
+- `navLabel` : libellé alternatif dans la barre latérale (défaut :
+  `title`).
+- `navIcon` : icône Iconify optionnelle (défaut : `lucide:file-text`).
+- `navOrder` : ordre de tri croissant après les liens `NAV` statiques
+  (défaut : `100` ; égalité départagée par `title`).
+
+Pour exclure une page utilitaire des moteurs de recherche, mettez
+`unlistedHideFromSeo: true` (ou `unlisted: true`, qui active
+`unlistedHideFromSeo` par défaut) — la route dynamique transmet ce
+drapeau à `<PageLayout noindex={...} />` pour émettre
+`<meta name="robots" content="noindex, nofollow">`.
+
+Voir
+[Pages dynamiques, PostEmbed, redirections et CSS](/fr/posts/custom-pages-embeds-and-redirects)
+pour des exemples complets.
 
 ## Un exemple complet
 

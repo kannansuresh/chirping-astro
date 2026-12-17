@@ -148,7 +148,20 @@ BASE_PATH=
 PUBLIC_GITHUB_HANDLE=
 PUBLIC_GITHUB_REPO=chirping-astro
 PUBLIC_TWITTER_HANDLE=
+PUBLIC_LINKEDIN_HANDLE=
 PUBLIC_CONTACT_EMAIL=
+
+# Optional Analytics, AdSense & Support CTA (all disabled by default)
+# PUBLIC_GA_ID=G-XXXXXXXXXX
+# PUBLIC_ADSENSE_ENABLED=false
+# PUBLIC_ADSENSE_CLIENT=ca-pub-xxxxxxxxxxxxxxxx
+# PUBLIC_ADSENSE_SLOT=1234567890
+# PUBLIC_SUPPORT_SHOW_ALL=false
+# PUBLIC_SUPPORT_MESSAGE=If you like my work, consider supporting it.
+# PUBLIC_BUYCOFFEE_HANDLE=
+# PUBLIC_KOFI_HANDLE=
+# PUBLIC_GITHUB_SPONSORS_HANDLE=
+# PUBLIC_SUPPORT_LINKS=[{"label":"Buy me a coffee","url":"https://www.buymeacoffee.com/handle","icon":"lucide:coffee"}]
 
 # Master switch. Set "true" once you have Giscus configured below.
 PUBLIC_GISCUS_ENABLED=false
@@ -289,11 +302,17 @@ not work in `dev`** — only after `bun run build`. This is by design.
 │   ├── robots.txt
 │   └── ...
 └── src/
-    ├── config.ts              # SITE, NAV, SOCIALS, GISCUS — your knobs
+    ├── config.ts              # SITE, NAV, SOCIALS, GISCUS, ANALYTICS, ADSENSE, SUPPORT
     ├── content.config.ts      # Zod schema for posts and pages
+    ├── data/
+    │   └── redirects.json     # Legacy URL -> target URL static redirects map
     ├── env.d.ts
     ├── components/
     │   ├── BaseLayout-related (Topbar, Sidebar, Footer, Panel, SEO, ...)
+    │   ├── PostEmbed.astro    # Inline <PostCard> embed for MDX posts
+    │   ├── SupportCTA.astro   # Multi-provider tip/sponsor banner
+    │   ├── AdSense.astro      # Responsive Google AdSense unit
+    │   ├── embeds/            # Site-specific interactive MDX widgets
     │   └── islands/           # Client-hydrated bits
     │       ├── ThemeToggle.astro
     │       ├── LanguageSwitcher.astro
@@ -326,7 +345,9 @@ not work in `dev`** — only after `bun run build`. This is by design.
     │   ├── categories/{index,[category]}.astro
     │   └── fr/                # FR routes mirror EN
     │       └── ...
-    ├── styles/global.css      # Tailwind + daisyUI themes + tokens
+    ├── styles/
+    │   ├── global.css         # Tailwind + daisyUI themes + tokens
+    │   └── custom.css         # Safe site-specific CSS overrides hook
     └── utils/
         ├── posts.ts           # Collection helpers, sort, filter
         ├── reading-time.ts
@@ -340,28 +361,35 @@ not work in `dev`** — only after `bun run build`. This is by design.
 
 Every customisable knob lives in a small number of files:
 
-| Knob                                | File                                              |
-| ----------------------------------- | ------------------------------------------------- |
-| Site title, URL, author, locales    | `src/config.ts` → `SITE`                          |
-| Sidebar navigation links            | `src/config.ts` → `NAV`                           |
-| Sidebar social icons                | `src/config.ts` → `SOCIALS`                       |
-| Giscus comments                     | `src/config.ts` → `GISCUS` + `.env`               |
-| Theme colours (light + dark)        | `src/styles/global.css` (OKLCH tokens)            |
-| Layout sizing (sidebar width, etc.) | `src/styles/global.css` (custom CSS vars)         |
-| UI strings per locale               | `src/i18n/ui.ts`                                  |
-| Date formatting per locale          | `src/i18n/utils.ts` → `formatDate`                |
-| ISO date formatting                 | `src/config.ts` → `SITE.isoDates`                 |
-| Posts-per-page on listings          | `src/config.ts` → `SITE.postsPerPage`             |
-| Default featured images visibility  | `src/config.ts` → `SITE.showFeaturedImages`       |
-| Boxed post / page articles          | `src/config.ts` → `SITE.boxedArticles`            |
-| Listing card height behavior        | `src/config.ts` → `SITE.dynamicPostCardHeight`    |
-| Privacy Policy link in footer       | `src/config.ts` → `SITE.footer.showPrivacyPolicy` |
-| Theme credits in footer             | `src/config.ts` → `SITE.footer.showThemeCredits`  |
-| Privacy Policy content (customize)  | `src/content/pages/{en,fr}/privacy.md`            |
-| Multilingual UI (language switcher) | `src/config.ts` → `SITE.multilingual`             |
-| Auto-generated OG images            | `src/config.ts` → `SITE.autoOgImage`              |
-| Frontmatter validation rules        | `src/content.config.ts`                           |
-| Astro / build integrations          | `astro.config.mjs`                                |
+| Knob                                  | File                                              |
+| ------------------------------------- | ------------------------------------------------- |
+| Site title, URL, author, locales      | `src/config.ts` → `SITE`                          |
+| Sidebar navigation links              | `src/config.ts` → `NAV`                           |
+| Sidebar social icons                  | `src/config.ts` → `SOCIALS`                       |
+| Giscus comments                       | `src/config.ts` → `GISCUS` + `.env`               |
+| Google Analytics 4                    | `src/config.ts` → `ANALYTICS` + `PUBLIC_GA_ID`    |
+| Google AdSense                        | `src/config.ts` → `ADSENSE` + `PUBLIC_ADSENSE_*`  |
+| Support / Sponsor CTA                 | `src/config.ts` → `SUPPORT` + `PUBLIC_SUPPORT_*`  |
+| PWA & Apple Touch favicon links       | `src/config.ts` → `SITE.pwaIcons`                 |
+| Legacy Hugo/Jekyll taxonomy redirects | `src/config.ts` → `SITE.legacyTaxonomyRedirects`  |
+| Static URL redirects                  | `src/data/redirects.json`                         |
+| Site-specific CSS overrides           | `src/styles/custom.css`                           |
+| Theme colours (light + dark)          | `src/styles/global.css` (OKLCH tokens)            |
+| Layout sizing (sidebar width, etc.)   | `src/styles/global.css` (custom CSS vars)         |
+| UI strings per locale                 | `src/i18n/ui.ts`                                  |
+| Date formatting per locale            | `src/i18n/utils.ts` → `formatDate`                |
+| ISO date formatting                   | `src/config.ts` → `SITE.isoDates`                 |
+| Posts-per-page on listings            | `src/config.ts` → `SITE.postsPerPage`             |
+| Default featured images visibility    | `src/config.ts` → `SITE.showFeaturedImages`       |
+| Boxed post / page articles            | `src/config.ts` → `SITE.boxedArticles`            |
+| Listing card height behavior          | `src/config.ts` → `SITE.dynamicPostCardHeight`    |
+| Privacy Policy link in footer         | `src/config.ts` → `SITE.footer.showPrivacyPolicy` |
+| Theme credits in footer               | `src/config.ts` → `SITE.footer.showThemeCredits`  |
+| Privacy Policy content (customize)    | `src/content/pages/{en,fr}/privacy.md`            |
+| Multilingual UI (language switcher)   | `src/config.ts` → `SITE.multilingual`             |
+| Auto-generated OG images              | `src/config.ts` → `SITE.autoOgImage`              |
+| Frontmatter validation rules          | `src/content.config.ts`                           |
+| Astro / build integrations            | `astro.config.mjs`                                |
 
 ---
 

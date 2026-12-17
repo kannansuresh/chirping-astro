@@ -2,6 +2,7 @@
 title: 'Frontmatter reference: every field this theme understands'
 description: 'A complete reference for the post and page frontmatter schema — required and optional fields, defaults, validation rules, and what each one actually does.'
 pubDate: 2026-04-29
+updatedDate: 2026-12-17
 tags: [authoring, frontmatter, schema, reference]
 categories: [Reference]
 translationKey: frontmatter-reference
@@ -137,6 +138,36 @@ affects how the post's card behaves on horizontal listing views:
 - `false`: this post's listing card keeps fixed Chirpy-style height.
 - omitted: falls back to the site-level `SITE.dynamicPostCardHeight`.
 
+### `support`, `supportText`, and `supportLinks`
+
+```yaml
+support: true
+supportText: 'Enjoyed this guide? Support ongoing maintenance.'
+supportLinks:
+  - label: 'GitHub Sponsors'
+    url: 'https://github.com/sponsors/kannansuresh'
+    icon: 'lucide:heart'
+  - label: 'Buy me a coffee'
+    url: 'https://www.buymeacoffee.com/your-handle'
+    icon: 'lucide:coffee'
+```
+
+Controls the multi-provider `<SupportCTA />` banner rendered at the
+bottom of posts:
+
+- `support`: per-post opt-in (`true`) or opt-out (`false`). Falls back
+  to `SUPPORT.showOnAllPosts` in [src/config.ts](src/config.ts).
+- `supportText`: overrides `SUPPORT.defaultMessage` for this post.
+- `supportLinks`: overrides `SUPPORT.links` with per-post or
+  per-project buttons (`{ label, url, icon? }`). Setting a non-empty
+  `supportLinks` array also enables the banner unless `support: false`.
+- `buycoffee` / `buycoffeetext`: backward-compatible aliases for
+  `support` and `supportText`.
+
+See the
+[Support CTAs, Analytics & AdSense guide](/posts/support-analytics-and-adsense)
+for `.env` and `src/config.ts` configuration.
+
 ### `canonicalURL`
 
 ```yaml
@@ -208,17 +239,37 @@ article instead of bouncing to the locale home page. If omitted, the
 theme falls back to the file slug. The
 [i18n post](/posts/i18n-bilingual-content) shows the full picture.
 
-## Pages-only field: `showInNav`
+## Pages-only fields: `showInNav`, `navLabel`, `navIcon`, `navOrder`
 
 Pages (`src/content/pages/**`) accept everything posts do (with
-`pubDate` made optional) plus:
+`pubDate` made optional) and are routed automatically at `/<slug>/` (or
+`/<locale>/<slug>/`) by
+[`src/pages/[...locale]/[page].astro`](src/pages/[...locale]/[page].astro).
+Four optional fields control automatic sidebar navigation:
 
 ```yaml
 showInNav: true
+navLabel: 'Uses'
+navIcon: 'lucide:laptop'
+navOrder: 50
 ```
 
-This is reserved for future use; navigation is currently driven by the
-`NAV` array in [src/config.ts](src/config.ts).
+- `showInNav`: defaults to `false`. When `true`, `Sidebar.astro` appends
+  the page to the sidebar navigation automatically (unless the route
+  already exists in `NAV`).
+- `navLabel`: optional shorter sidebar label (defaults to `title`).
+- `navIcon`: optional Iconify icon name (defaults to `lucide:file-text`).
+- `navOrder`: ascending sort order after static `NAV` items (defaults to
+  `100`; ties sort alphabetically by `title`).
+
+To hide a utility page from search engines, set `unlistedHideFromSeo: true`
+(or `unlisted: true`, which defaults `unlistedHideFromSeo` to `true`) —
+the dynamic page route passes that flag to `<PageLayout noindex={...} />`
+to emit `<meta name="robots" content="noindex, nofollow">`.
+
+See
+[Dynamic pages, PostEmbed, redirects, and custom CSS](/posts/custom-pages-embeds-and-redirects)
+for full examples.
 
 ## A complete example
 
