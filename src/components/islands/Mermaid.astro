@@ -15,12 +15,17 @@
 
   let renderId = 0;
   let isRendering = false;
+  let pendingRender = false;
 
   async function renderMermaid() {
-    if (isRendering) return;
+    if (isRendering) {
+      pendingRender = true;
+      return;
+    }
 
     const theme = getMermaidTheme();
     isRendering = true;
+    pendingRender = false;
 
     try {
       // Re-initialize config with the current theme
@@ -31,6 +36,10 @@
 
       for (let i = 0; i < wrappers.length; i++) {
         const wrapper = wrappers[i] as HTMLElement;
+
+        // Defer diagrams currently inside hidden containers (e.g. paginated quiz
+        // pages or collapsed explanations) so getBBox() measures real geometry.
+        if (wrapper.offsetParent === null) continue;
 
         // Skip if this wrapper is already rendered with the current theme
         if (wrapper.dataset.renderedTheme === theme) continue;
@@ -51,6 +60,9 @@
       console.error('Mermaid render error:', e);
     } finally {
       isRendering = false;
+      if (pendingRender) {
+        void renderMermaid();
+      }
     }
   }
 
@@ -58,6 +70,8 @@
   document.addEventListener('astro:page-load', renderMermaid);
   // Re-render when the theme changes (triggered by ThemeToggle.astro)
   document.addEventListener('theme-change', renderMermaid);
+  // Re-render when hidden quiz pages/explanations are revealed
+  document.addEventListener('chirpy:reveal', renderMermaid);
 
   // In case astro:page-load doesn't fire if not using ViewTransitions
   if (document.readyState === 'loading') {

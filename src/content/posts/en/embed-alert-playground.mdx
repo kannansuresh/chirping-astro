@@ -27,9 +27,13 @@ Embedding it inside any `.mdx` post takes two lines:
 import AlertPlayground from '../../../components/embeds/AlertPlayground.astro';
 
 <AlertPlayground />
+
+{/* Disable the Focus Mode toggle for a specific instance: */}
+
+<AlertPlayground allowFocusMode={false} />
 ```
 
-Pass `locale="fr"` when embedding inside a French article (`<AlertPlayground locale="fr" />`) so every label, placeholder, and copy button translates cleanly.
+Pass `locale="fr"` when embedding inside a French article (`<AlertPlayground locale="fr" />`) so every label, placeholder, and copy button translates cleanly, and `allowFocusMode={false}` if you want to hide the **Focus mode** toggle on that embed (`true` by default).
 
 ## Implementation highlights
 

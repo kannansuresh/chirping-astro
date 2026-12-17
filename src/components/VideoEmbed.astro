@@ -9,6 +9,7 @@
  * Or use the shorthand `id` prop for YouTube:
  *   <VideoEmbed platform="youtube" id="dQw4w9WgXcQ" title="My video" />
  */
+import EmbedFrame from './EmbedFrame.astro';
 
 interface Props {
   /** Full iframe src URL. Takes priority over platform+id. */
@@ -21,9 +22,11 @@ interface Props {
   title: string;
   /** Optional caption displayed below the video. */
   caption?: string;
+  /** Wrap the video in a frame with Focus Mode toggle (default: true). */
+  allowFocusMode?: boolean;
 }
 
-const { src, platform, id, title, caption } = Astro.props;
+const { src, platform, id, title, caption, allowFocusMode = true } = Astro.props;
 
 function buildSrc(): string {
   if (src) return src;
@@ -39,19 +42,44 @@ function buildSrc(): string {
 const iframeSrc = buildSrc();
 ---
 
-<figure class="video-embed my-6">
-  <div class="video-embed__frame">
-    <iframe
-      src={iframeSrc}
-      title={title}
-      style="border: 0"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allowfullscreen
-      loading="lazy"
-    ></iframe>
-  </div>
-  {caption && (
-    <figcaption class="text-base-content/55 mt-2 text-center text-xs italic">{caption}</figcaption>
-  )}
-</figure>
+{allowFocusMode ? (
+  <EmbedFrame title={title} allowFocusMode={true}>
+    <figure class="video-embed m-0!">
+      <div class="video-embed__frame">
+        <iframe
+          src={iframeSrc}
+          title={title}
+          style="border: 0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+          loading="lazy"
+        />
+      </div>
+      {caption && (
+        <figcaption class="text-base-content/55 mt-2 text-center text-xs italic">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  </EmbedFrame>
+) : (
+  <figure class="video-embed my-6">
+    <div class="video-embed__frame">
+      <iframe
+        src={iframeSrc}
+        title={title}
+        style="border: 0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+        loading="lazy"
+      />
+    </div>
+    {caption && (
+      <figcaption class="text-base-content/55 mt-2 text-center text-xs italic">
+        {caption}
+      </figcaption>
+    )}
+  </figure>
+)}

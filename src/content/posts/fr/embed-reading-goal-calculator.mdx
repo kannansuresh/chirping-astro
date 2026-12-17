@@ -34,13 +34,19 @@ import ReadingGoalWidget from '../../../components/embeds/ReadingGoalWidget.astr
 
 Comme [`ReadingGoalWidget.astro`](src/components/embeds/ReadingGoalWidget.astro) stocke le nombre de mots de chaque instance dans un attribut `data-words` et initialise chaque conteneur séparément, vous pouvez placer plusieurs calculateurs dans le même article avec des props différentes :
 
-### Note courte (600 mots, 180 mots/min par défaut)
+### Note courte (600 mots, 180 mots/min par défaut, mode focus désactivé)
 
-<ReadingGoalWidget words={600} defaultWpm={180} locale="fr" />
+Passez `allowFocusMode={false}` pour désactiver le bouton **Mode focus** sur une instance précise (`true` par défaut) :
 
-### Guide approfondi (2 400 mots, 250 mots/min par défaut)
+```mdx
+<ReadingGoalWidget words={600} defaultWpm={180} locale="fr" allowFocusMode={false} />
+```
 
-<ReadingGoalWidget words={2400} defaultWpm={250} locale="fr" />
+<ReadingGoalWidget words={600} defaultWpm={180} locale="fr" allowFocusMode={false} />
+
+### Guide approfondi (2 400 mots, 250 mots/min par défaut, avec titre)
+
+<ReadingGoalWidget words={2400} defaultWpm={250} locale="fr" title="Estimateur de lecture" />
 
 ## Comment cela fonctionne
 

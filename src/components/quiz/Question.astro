@@ -1,0 +1,85 @@
+---
+import { Icon } from 'astro-icon/components';
+import { detectLocale, useTranslations } from '~/i18n/utils';
+import {
+  encodeQuizPayload,
+  type MultipleScoringMode,
+  type QuestionType,
+  type TextMatchMode,
+} from '~/utils/quiz-engine';
+
+interface Props {
+  id: string;
+  type?: QuestionType;
+  points?: number;
+  multipleScoring?: MultipleScoringMode;
+  accepted?: string[];
+  textMatch?: TextMatchMode;
+  caseSensitive?: boolean;
+  tolerance?: number;
+  placeholder?: string;
+}
+
+const {
+  id,
+  type = 'single',
+  points,
+  multipleScoring,
+  accepted = [],
+  textMatch = 'exact',
+  caseSensitive = false,
+  tolerance = 0,
+  placeholder = '',
+} = Astro.props;
+
+const locale = detectLocale(Astro.url.pathname);
+const t = useTranslations(locale);
+
+const textMetaEncoded =
+  type === 'text'
+    ? encodeQuizPayload({
+        accepted,
+        match: textMatch,
+        caseSensitive,
+        tolerance,
+        placeholder,
+      })
+    : undefined;
+---
+
+<div
+  class="chirpy-quiz-question border-base-300 bg-base-200/30 rounded-xl border p-4 sm:p-5"
+  data-q-id={id}
+  data-q-type={type}
+  data-q-points={points !== undefined ? String(points) : undefined}
+  data-q-multiple-scoring={multipleScoring}
+  data-q-text={textMetaEncoded}
+>
+  <div data-pagefind-ignore class="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <span data-q-num class="badge badge-sm badge-neutral font-mono"></span>
+      <span data-q-pts class="badge badge-sm badge-outline font-mono"></span>
+      <span data-q-status class="badge badge-sm hidden"></span>
+    </div>
+    <button
+      type="button"
+      data-q-flag
+      class="btn btn-ghost btn-xs gap-1"
+      aria-pressed="false"
+      title={t('quiz.flag')}
+    >
+      <Icon name="lucide:flag" width={14} height={14} />
+      <span class="hidden sm:inline">{t('quiz.flag')}</span>
+    </button>
+  </div>
+
+  <div class="chirpy-quiz-body">
+    <slot />
+  </div>
+
+  <div data-pagefind-ignore class="mt-3 flex justify-end">
+    <button type="button" data-q-check class="btn btn-sm btn-primary btn-outline hidden">
+      {t('quiz.checkAnswer')}
+    </button>
+  </div>
+</div>

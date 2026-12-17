@@ -1,4 +1,6 @@
 ---
+import EmbedFrame from '../EmbedFrame.astro';
+
 interface Props {
   /** Word count used to estimate reading time. */
   words?: number;
@@ -6,9 +8,13 @@ interface Props {
   defaultWpm?: number;
   /** Optional UI locale ('en' | 'fr'). */
   locale?: 'en' | 'fr';
+  /** Optional frame title. */
+  title?: string;
+  /** Allow readers to expand the widget into Focus Mode (default: true). */
+  allowFocusMode?: boolean;
 }
 
-const { words = 1200, defaultWpm = 220, locale = 'en' } = Astro.props;
+const { words = 1200, defaultWpm = 220, locale = 'en', title, allowFocusMode = true } = Astro.props;
 
 const copy =
   locale === 'fr'
@@ -28,34 +34,32 @@ const copy =
 const initialMinutes = Math.max(1, Math.ceil(words / defaultWpm));
 ---
 
-<div
-  class="border-base-300 bg-base-200/50 my-6 rounded-lg border p-4 sm:p-5"
-  data-reading-goal
-  data-words={words}
->
-  <label class="flex flex-col gap-2 text-sm font-medium sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-    <span>
-      {copy.speedLabel}: <strong data-wpm-val>{defaultWpm}</strong>
-    </span>
-    <input
-      type="range"
-      min="120"
-      max="400"
-      value={defaultWpm}
-      step="10"
-      class="range range-xs range-primary w-full sm:w-44"
-      data-wpm-input
-    />
-  </label>
-  <p class="text-base-content/80 mt-3 mb-0 text-sm">
-    {copy.estimatePrefix} {words.toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-US')}{' '}
-    {copy.wordsLabel}:{' '}
-    <strong class="text-primary" data-minutes>
-      {initialMinutes}
-    </strong>{' '}
-    {copy.unit}
-  </p>
-</div>
+<EmbedFrame title={title} allowFocusMode={allowFocusMode} locale={locale}>
+  <div data-reading-goal data-words={words}>
+    <label class="flex flex-col gap-2 text-sm font-medium sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <span>
+        {copy.speedLabel}: <strong data-wpm-val>{defaultWpm}</strong>
+      </span>
+      <input
+        type="range"
+        min="120"
+        max="400"
+        value={defaultWpm}
+        step="10"
+        class="range range-xs range-primary w-full sm:w-44"
+        data-wpm-input
+      />
+    </label>
+    <p class="text-base-content/80 mt-3 mb-0 text-sm">
+      {copy.estimatePrefix} {words.toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-US')}{' '}
+      {copy.wordsLabel}:{' '}
+      <strong class="text-primary" data-minutes>
+        {initialMinutes}
+      </strong>{' '}
+      {copy.unit}
+    </p>
+  </div>
+</EmbedFrame>
 
 <script>
   function initReadingGoals() {

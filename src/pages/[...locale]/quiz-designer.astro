@@ -1,0 +1,479 @@
+---
+import { SITE } from '~/config';
+import { useTranslations } from '~/i18n/utils';
+import PageLayout from '~/layouts/PageLayout.astro';
+import type { QuizI18nStrings } from '~/utils/quiz-runner';
+
+export function getStaticPaths() {
+  return SITE.locales.map((l) => ({
+    params: { locale: l === SITE.defaultLocale ? undefined : l },
+    props: { locale: l },
+  }));
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const quizI18n: QuizI18nStrings = {
+  score: t('quiz.score'),
+  pts: t('quiz.pts'),
+  question: t('quiz.question'),
+  of: t('quiz.of'),
+  page: t('quiz.page'),
+  perPage: t('quiz.perPage'),
+  all: t('quiz.all'),
+  previous: t('quiz.previous'),
+  next: t('quiz.next'),
+  checkAnswer: t('quiz.checkAnswer'),
+  submitQuiz: t('quiz.submitQuiz'),
+  pauseTimer: t('quiz.pauseTimer'),
+  resumeTimer: t('quiz.resumeTimer'),
+  pausedTitle: t('quiz.pausedTitle'),
+  pausedBody: t('quiz.pausedBody'),
+  timeRemaining: t('quiz.timeRemaining'),
+  questionTimeLeft: t('quiz.questionTimeLeft'),
+  timesUp: t('quiz.timesUp'),
+  correct: t('quiz.correct'),
+  partial: t('quiz.partial'),
+  incorrect: t('quiz.incorrect'),
+  unanswered: t('quiz.unanswered'),
+  flagged: t('quiz.flagged'),
+  flag: t('quiz.flag'),
+  unflag: t('quiz.unflag'),
+  explanation: t('quiz.explanation'),
+  answerPlaceholder: t('quiz.answerPlaceholder'),
+  selectMatch: t('quiz.selectMatch'),
+  moveUp: t('quiz.moveUp'),
+  moveDown: t('quiz.moveDown'),
+  summaryTitle: t('quiz.summaryTitle'),
+  passed: t('quiz.passed'),
+  needsReview: t('quiz.needsReview'),
+  bestScore: t('quiz.bestScore'),
+  lastScore: t('quiz.lastScore'),
+  attemptsUsed: t('quiz.attemptsUsed'),
+  retakeFull: t('quiz.retakeFull'),
+  practiceMissed: t('quiz.practiceMissed'),
+  practiceFlagged: t('quiz.practiceFlagged'),
+  resetProgress: t('quiz.resetProgress'),
+  resetConfirm: t('quiz.resetConfirm'),
+  submitConfirm: t('quiz.submitConfirm'),
+  cancel: t('quiz.cancel'),
+  confirmSubmitTitle: t('quiz.confirmSubmitTitle'),
+  confirmSubmitAnswered: t('quiz.confirmSubmitAnswered'),
+  confirmResetTitle: t('quiz.confirmResetTitle'),
+  focusMode: t('embed.focusMode'),
+  exitFocus: t('embed.exitFocus'),
+  retriesExhausted: t('quiz.retriesExhausted'),
+  filterAll: t('quiz.filterAll'),
+  filterIncorrect: t('quiz.filterIncorrect'),
+  filterFlagged: t('quiz.filterFlagged'),
+  navigator: t('quiz.navigator'),
+  navigatorHint: t('quiz.navigatorHint'),
+  legendCurrent: t('quiz.legendCurrent'),
+  legendAnswered: t('quiz.legendAnswered'),
+  matchHint: t('quiz.matchHint'),
+  matchSelectLeftFirst: t('quiz.matchSelectLeftFirst'),
+  orderHint: t('quiz.orderHint'),
+  multipleHint: t('quiz.multipleHint'),
+  selectBeforeCheck: t('quiz.selectBeforeCheck'),
+  acceptedAnswers: t('quiz.acceptedAnswers'),
+  correctPairs: t('quiz.correctPairs'),
+  correctOrder: t('quiz.correctOrder'),
+  unpair: t('quiz.unpair'),
+  selecting: t('quiz.selecting'),
+  versionResetNotice: t('quiz.versionResetNotice'),
+  skipBlockedNotice: t('quiz.skipBlockedNotice'),
+  practiceModeBadge: t('quiz.practiceModeBadge'),
+  attemptLabel: t('quiz.attemptLabel'),
+};
+
+const designerLabels = {
+  copied: t('quizDesigner.copied'),
+  copySnippet: t('quizDesigner.copySnippet'),
+  copyPost: t('quizDesigner.copyPost'),
+  duplicateQuestion: t('quizDesigner.duplicateQuestion'),
+  deleteQuestion: t('quizDesigner.deleteQuestion'),
+  importError: 'Could not find a valid <Quiz>...</Quiz> block in the pasted MDX.',
+  importSuccess: 'Imported quiz into the designer!',
+  explanationLabel: t('quiz.explanation'),
+  flagLabel: t('quiz.flag'),
+  checkLabel: t('quiz.checkAnswer'),
+  prevLabel: t('quiz.previous'),
+  nextLabel: t('quiz.next'),
+  resetLabel: t('quiz.resetProgress'),
+  submitLabel: t('quiz.submitQuiz'),
+  pauseLabel: t('quiz.pauseTimer'),
+  resumeLabel: t('quiz.resumeTimer'),
+  pausedTitle: t('quiz.pausedTitle'),
+  pausedBody: t('quiz.pausedBody'),
+  perPageLabel: t('quiz.perPage'),
+  navigatorLabel: t('quiz.navigator'),
+};
+
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<PageLayout
+  title={t('quizDesigner.title')}
+  description={t('quizDesigner.subtitle')}
+  locale={locale}
+  math={true}
+  mermaid={true}
+  noindex={true}
+>
+  <div
+    data-quiz-designer
+    data-pagefind-ignore
+    data-quiz-i18n={JSON.stringify(quizI18n)}
+    data-designer-labels={JSON.stringify(designerLabels)}
+    class="space-y-4"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div role="tablist" class="tabs tabs-boxed bg-base-200">
+        <button type="button" role="tab" class="tab tab-active" data-designer-tab="questions">
+          {t('quizDesigner.questionsTab')}
+        </button>
+        <button type="button" role="tab" class="tab" data-designer-tab="settings">
+          {t('quizDesigner.settingsTab')}
+        </button>
+        <button type="button" role="tab" class="tab" data-designer-tab="preview">
+          {t('quizDesigner.previewTab')}
+        </button>
+        <button type="button" role="tab" class="tab" data-designer-tab="export">
+          {t('quizDesigner.exportTab')}
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-xs btn-outline" data-action="load-sample">
+          {t('quizDesigner.loadSample')}
+        </button>
+        <button type="button" class="btn btn-xs btn-ghost text-error" data-action="reset-blank">
+          {t('quizDesigner.resetBlank')}
+        </button>
+      </div>
+    </div>
+
+    <!-- Questions Tab -->
+    <div data-designer-panel="questions" class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <aside class="border-base-300 bg-base-200/40 rounded-xl border p-3 lg:col-span-4">
+        <div class="mb-3 flex items-center justify-between">
+          <span class="text-xs font-bold tracking-wide uppercase">
+            {t('quizDesigner.questionsTab')}
+          </span>
+          <button type="button" class="btn btn-xs btn-primary" data-action="add-question">
+            + {t('quizDesigner.addQuestion')}
+          </button>
+        </div>
+        <div data-q-list class="max-h-[34rem] space-y-2 overflow-y-auto pr-1"></div>
+      </aside>
+
+      <div
+        data-q-editor
+        class="border-base-300 bg-base-100 rounded-xl border p-4 lg:col-span-8"
+      ></div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div
+      data-designer-panel="settings"
+      class="border-base-300 bg-base-100 hidden rounded-xl border p-4 sm:p-6"
+    >
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Quiz ID (optional)</span>
+          <input type="text" class="input input-bordered input-sm font-mono" data-s="id" />
+        </label>
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Quiz Title</span>
+          <input type="text" class="input input-bordered input-sm" data-s="title" />
+        </label>
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">translationKey (shared score)</span>
+          <input
+            type="text"
+            class="input input-bordered input-sm font-mono"
+            data-s="translationKey"
+          />
+        </label>
+
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Feedback Mode</span>
+          <select class="select select-bordered select-sm" data-s="feedback">
+            <option value="immediate">Immediate (check per question)</option>
+            <option value="submit">Submit at end (exam mode)</option>
+          </select>
+        </label>
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Default Questions / Page</span>
+          <select class="select select-bordered select-sm" data-s="questionsPerPage">
+            <option value="1">1 (Step mode)</option>
+            <option value="2">2</option>
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="all">All</option>
+          </select>
+        </label>
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Per-Page Selector Options</span>
+          <input
+            type="text"
+            class="input input-bordered input-sm font-mono"
+            data-s="perPageOptions"
+          />
+        </label>
+
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Default Points / Question</span>
+          <input
+            type="number"
+            min="0"
+            class="input input-bordered input-sm"
+            data-s="defaultPoints"
+          />
+        </label>
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Passing Score % (0 = none)</span>
+          <input
+            type="number"
+            min="0"
+            max="100"
+            class="input input-bordered input-sm"
+            data-s="passingScore"
+          />
+        </label>
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Multiple-Choice Scoring</span>
+          <select class="select select-bordered select-sm" data-s="multipleScoring">
+            <option value="all-or-nothing">All or nothing</option>
+            <option value="partial">Partial credit</option>
+          </select>
+        </label>
+
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Quiz Timer (seconds, 0 = off)</span>
+          <input type="number" min="0" class="input input-bordered input-sm" data-s="timeLimit" />
+        </label>
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">
+            Per-Question Timer (sec, 0 = off)
+          </span>
+          <input
+            type="number"
+            min="0"
+            class="input input-bordered input-sm"
+            data-s="questionTimeLimit"
+          />
+        </label>
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Timer Mode</span>
+          <select class="select select-bordered select-sm" data-s="timerMode">
+            <option value="pauseable">Pauseable (practice)</option>
+            <option value="strict">Strict wall-clock</option>
+          </select>
+        </label>
+
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">On Timeout</span>
+          <select class="select select-bordered select-sm" data-s="onTimeout">
+            <option value="auto-submit">Auto-submit</option>
+            <option value="lock">Lock</option>
+            <option value="warn-only">Warn only</option>
+          </select>
+        </label>
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Max Retries (blank = unlimited)</span>
+          <input type="number" min="0" class="input input-bordered input-sm" data-s="maxRetries" />
+        </label>
+        <label class="form-control">
+          <span class="label-text mb-1 text-xs font-semibold">Show Explanations</span>
+          <select class="select select-bordered select-sm" data-s="showExplanations">
+            <option value="immediate">When checked / submitted</option>
+            <option value="after-submit">Only after full submit</option>
+            <option value="after-pass">Only after passing</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="border-base-300 mt-5 grid grid-cols-2 gap-3 border-t pt-4 sm:grid-cols-4">
+        <label class="flex cursor-pointer items-center gap-2 text-xs">
+          <input type="checkbox" class="checkbox checkbox-sm" data-s="liveScore" />
+          <span>Show live score</span>
+        </label>
+        <label class="flex cursor-pointer items-center gap-2 text-xs">
+          <input type="checkbox" class="checkbox checkbox-sm" data-s="allowSkip" />
+          <span>Allow skipping questions</span>
+        </label>
+        <label class="flex cursor-pointer items-center gap-2 text-xs">
+          <input type="checkbox" class="checkbox checkbox-sm" data-s="allowFlagging" />
+          <span>Allow flagging</span>
+        </label>
+        <label class="flex cursor-pointer items-center gap-2 text-xs">
+          <input type="checkbox" class="checkbox checkbox-sm" data-s="lockChecked" />
+          <span>Lock after check</span>
+        </label>
+        <label class="flex cursor-pointer items-center gap-2 text-xs">
+          <input type="checkbox" class="checkbox checkbox-sm" data-s="allowReset" />
+          <span>Allow reset progress</span>
+        </label>
+        <label class="flex cursor-pointer items-center gap-2 text-xs">
+          <input type="checkbox" class="checkbox checkbox-sm" data-s="allowFocusMode" />
+          <span>Allow Focus Mode</span>
+        </label>
+        <label class="flex cursor-pointer items-center gap-2 text-xs">
+          <input type="checkbox" class="checkbox checkbox-sm" data-s="shuffleQuestions" />
+          <span>Shuffle questions</span>
+        </label>
+        <label class="flex cursor-pointer items-center gap-2 text-xs">
+          <input type="checkbox" class="checkbox checkbox-sm" data-s="shuffleOptions" />
+          <span>Shuffle options</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Live Preview Tab -->
+    <div data-designer-panel="preview" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-base-content/70 text-xs">
+          Interactive preview (uses the exact QuizRunner engine; state is ephemeral in preview).
+        </span>
+        <button type="button" class="btn btn-xs btn-outline" data-action="refresh-preview">
+          Reset Preview
+        </button>
+      </div>
+      <div data-preview-host></div>
+    </div>
+
+    <!-- Import / Export Tab -->
+    <div data-designer-panel="export" class="hidden space-y-5">
+      <div class="border-base-300 bg-base-100 rounded-xl border p-4 space-y-4">
+        <h3 class="m-0 text-sm font-bold">Full .mdx Post Frontmatter</h3>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <label class="form-control">
+            <span class="label-text mb-1 text-xs font-semibold">Post Title</span>
+            <input
+              type="text"
+              class="input input-bordered input-sm"
+              data-pm="title"
+              placeholder="Practice Quiz"
+            />
+          </label>
+          <label class="form-control">
+            <span class="label-text mb-1 text-xs font-semibold">Description</span>
+            <input
+              type="text"
+              class="input input-bordered input-sm"
+              data-pm="description"
+              placeholder="Interactive quiz post."
+            />
+          </label>
+          <label class="form-control">
+            <span class="label-text mb-1 text-xs font-semibold">pubDate</span>
+            <input
+              type="text"
+              class="input input-bordered input-sm font-mono"
+              data-pm="pubDate"
+              value={today}
+            />
+          </label>
+          <label class="form-control">
+            <span class="label-text mb-1 text-xs font-semibold">Tags (comma-separated)</span>
+            <input type="text" class="input input-bordered input-sm" data-pm="tags" value="quiz" />
+          </label>
+          <label class="form-control">
+            <span class="label-text mb-1 text-xs font-semibold">Categories (comma-separated)</span>
+            <input
+              type="text"
+              class="input input-bordered input-sm"
+              data-pm="categories"
+              value="Tutorials"
+            />
+          </label>
+          <label class="form-control">
+            <span class="label-text mb-1 text-xs font-semibold">translationKey</span>
+            <input
+              type="text"
+              class="input input-bordered input-sm font-mono"
+              data-pm="translationKey"
+              value="practice-quiz"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="border-base-300 bg-base-100 rounded-xl border p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">{t('quizDesigner.copySnippet')}</span>
+            <button type="button" class="btn btn-xs btn-primary" data-action="copy-snippet">
+              {t('quizDesigner.copySnippet')}
+            </button>
+          </div>
+          <textarea
+            data-export-snippet
+            readonly
+            rows={12}
+            class="textarea textarea-bordered w-full font-mono text-xs"
+          ></textarea>
+        </div>
+
+        <div class="border-base-300 bg-base-100 rounded-xl border p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold">{t('quizDesigner.copyPost')}</span>
+            <div class="flex items-center gap-2">
+              <button type="button" class="btn btn-xs btn-outline" data-action="copy-post">
+                {t('quizDesigner.copyPost')}
+              </button>
+              <button type="button" class="btn btn-xs btn-primary" data-action="download-post">
+                {t('quizDesigner.downloadPost')}
+              </button>
+            </div>
+          </div>
+          <textarea
+            data-export-post
+            readonly
+            rows={12}
+            class="textarea textarea-bordered w-full font-mono text-xs"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="border-base-300 bg-base-100 rounded-xl border p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold">{t('quizDesigner.importMdx')}</span>
+          <div class="flex items-center gap-2">
+            <input
+              type="file"
+              accept=".mdx,.md"
+              data-import-file
+              class="file-input file-input-xs file-input-bordered"
+            />
+            <button type="button" class="btn btn-xs btn-secondary" data-action="import-mdx">
+              {t('quizDesigner.importMdx')}
+            </button>
+          </div>
+        </div>
+        <textarea
+          data-import-input
+          rows={6}
+          placeholder="Paste a <Quiz>...</Quiz> block or full .mdx file here to edit it visually..."
+          class="textarea textarea-bordered w-full font-mono text-xs"
+        ></textarea>
+        <div data-import-status class="text-xs"></div>
+      </div>
+    </div>
+  </div>
+</PageLayout>
+
+<script>
+  import { initQuizDesigner } from '~/utils/quiz-designer-client';
+
+  function mountDesigner() {
+    document.querySelectorAll<HTMLElement>('[data-quiz-designer]').forEach(initQuizDesigner);
+  }
+
+  document.addEventListener('astro:page-load', mountDesigner);
+  if (document.readyState !== 'loading') {
+    mountDesigner();
+  }
+</script>

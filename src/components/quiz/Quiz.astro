@@ -1,0 +1,398 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Locale } from '~/config';
+import { detectLocale, stripLocale, useTranslations } from '~/i18n/utils';
+import {
+  encodeQuizPayload,
+  type FeedbackMode,
+  type MultipleScoringMode,
+  type PerPageOption,
+  type QuizConfig,
+  type ShowExplanationsMode,
+  type TimeoutAction,
+  type TimerMode,
+} from '~/utils/quiz-engine';
+import type { QuizI18nStrings } from '~/utils/quiz-runner';
+
+interface Props {
+  id?: string;
+  title?: string;
+  translationKey?: string;
+  feedback?: FeedbackMode;
+  questionsPerPage?: PerPageOption;
+  perPageOptions?: PerPageOption[];
+  allowSkip?: boolean;
+  allowFlagging?: boolean;
+  lockChecked?: boolean;
+  timeLimit?: number;
+  questionTimeLimit?: number;
+  timerMode?: TimerMode;
+  onTimeout?: TimeoutAction;
+  maxRetries?: number;
+  allowReset?: boolean;
+  allowFocusMode?: boolean;
+  shuffleQuestions?: boolean;
+  shuffleOptions?: boolean;
+  defaultPoints?: number;
+  passingScore?: number;
+  liveScore?: boolean;
+  showExplanations?: ShowExplanationsMode;
+  multipleScoring?: MultipleScoringMode;
+  locale?: Locale;
+  ephemeral?: boolean;
+}
+
+const {
+  id = '',
+  title = '',
+  translationKey = '',
+  feedback = 'immediate',
+  questionsPerPage = 5,
+  perPageOptions = [1, 5, 10, 'all'],
+  allowSkip = true,
+  allowFlagging = true,
+  lockChecked = true,
+  timeLimit = 0,
+  questionTimeLimit = 0,
+  timerMode = 'pauseable',
+  onTimeout = 'auto-submit',
+  maxRetries,
+  allowReset = true,
+  allowFocusMode = true,
+  shuffleQuestions = false,
+  shuffleOptions = false,
+  defaultPoints = 10,
+  passingScore = 0,
+  liveScore = true,
+  showExplanations = 'immediate',
+  multipleScoring = 'all-or-nothing',
+  locale,
+  ephemeral = false,
+} = Astro.props;
+
+const activeLocale = locale ?? detectLocale(Astro.url.pathname);
+const t = useTranslations(activeLocale);
+
+const baseKey =
+  translationKey.trim() || stripLocale(Astro.url.pathname).replace(/\/+$/, '') || 'quiz';
+const storageKey = id.trim() ? `${baseKey}::${id.trim()}` : baseKey;
+
+const rawConfig: QuizConfig = {
+  storageKey,
+  version: '0',
+  title,
+  feedback,
+  questionsPerPage,
+  perPageOptions,
+  allowSkip,
+  allowFlagging,
+  lockChecked,
+  timeLimit,
+  questionTimeLimit,
+  timerMode,
+  onTimeout,
+  maxRetries: typeof maxRetries === 'number' ? maxRetries : Infinity,
+  allowReset,
+  allowFocusMode,
+  shuffleQuestions,
+  shuffleOptions,
+  defaultPoints,
+  passingScore,
+  liveScore,
+  showExplanations,
+  multipleScoring,
+};
+
+const i18n: QuizI18nStrings = {
+  score: t('quiz.score'),
+  pts: t('quiz.pts'),
+  question: t('quiz.question'),
+  of: t('quiz.of'),
+  page: t('quiz.page'),
+  perPage: t('quiz.perPage'),
+  all: t('quiz.all'),
+  previous: t('quiz.previous'),
+  next: t('quiz.next'),
+  checkAnswer: t('quiz.checkAnswer'),
+  submitQuiz: t('quiz.submitQuiz'),
+  pauseTimer: t('quiz.pauseTimer'),
+  resumeTimer: t('quiz.resumeTimer'),
+  pausedTitle: t('quiz.pausedTitle'),
+  pausedBody: t('quiz.pausedBody'),
+  timeRemaining: t('quiz.timeRemaining'),
+  questionTimeLeft: t('quiz.questionTimeLeft'),
+  timesUp: t('quiz.timesUp'),
+  correct: t('quiz.correct'),
+  partial: t('quiz.partial'),
+  incorrect: t('quiz.incorrect'),
+  unanswered: t('quiz.unanswered'),
+  flagged: t('quiz.flagged'),
+  flag: t('quiz.flag'),
+  unflag: t('quiz.unflag'),
+  explanation: t('quiz.explanation'),
+  answerPlaceholder: t('quiz.answerPlaceholder'),
+  selectMatch: t('quiz.selectMatch'),
+  moveUp: t('quiz.moveUp'),
+  moveDown: t('quiz.moveDown'),
+  summaryTitle: t('quiz.summaryTitle'),
+  passed: t('quiz.passed'),
+  needsReview: t('quiz.needsReview'),
+  bestScore: t('quiz.bestScore'),
+  lastScore: t('quiz.lastScore'),
+  attemptsUsed: t('quiz.attemptsUsed'),
+  retakeFull: t('quiz.retakeFull'),
+  practiceMissed: t('quiz.practiceMissed'),
+  practiceFlagged: t('quiz.practiceFlagged'),
+  resetProgress: t('quiz.resetProgress'),
+  resetConfirm: t('quiz.resetConfirm'),
+  submitConfirm: t('quiz.submitConfirm'),
+  cancel: t('quiz.cancel'),
+  confirmSubmitTitle: t('quiz.confirmSubmitTitle'),
+  confirmSubmitAnswered: t('quiz.confirmSubmitAnswered'),
+  confirmResetTitle: t('quiz.confirmResetTitle'),
+  focusMode: t('embed.focusMode'),
+  exitFocus: t('embed.exitFocus'),
+  retriesExhausted: t('quiz.retriesExhausted'),
+  filterAll: t('quiz.filterAll'),
+  filterIncorrect: t('quiz.filterIncorrect'),
+  filterFlagged: t('quiz.filterFlagged'),
+  navigator: t('quiz.navigator'),
+  navigatorHint: t('quiz.navigatorHint'),
+  legendCurrent: t('quiz.legendCurrent'),
+  legendAnswered: t('quiz.legendAnswered'),
+  matchHint: t('quiz.matchHint'),
+  matchSelectLeftFirst: t('quiz.matchSelectLeftFirst'),
+  orderHint: t('quiz.orderHint'),
+  multipleHint: t('quiz.multipleHint'),
+  selectBeforeCheck: t('quiz.selectBeforeCheck'),
+  acceptedAnswers: t('quiz.acceptedAnswers'),
+  correctPairs: t('quiz.correctPairs'),
+  correctOrder: t('quiz.correctOrder'),
+  unpair: t('quiz.unpair'),
+  selecting: t('quiz.selecting'),
+  versionResetNotice: t('quiz.versionResetNotice'),
+  skipBlockedNotice: t('quiz.skipBlockedNotice'),
+  practiceModeBadge: t('quiz.practiceModeBadge'),
+  attemptLabel: t('quiz.attemptLabel'),
+};
+---
+
+<section
+  class="chirpy-quiz border-base-300 bg-base-100 my-8 rounded-xl border p-4 shadow-sm sm:p-6"
+  data-quiz-root
+  data-quiz-config={encodeQuizPayload(rawConfig)}
+  data-quiz-i18n={JSON.stringify(i18n)}
+  data-quiz-ephemeral={ephemeral ? 'true' : undefined}
+>
+  <div class="chirpy-embed-focus-inner">
+    <div
+      data-quiz-history-banner
+      data-pagefind-ignore
+      class="border-base-300 bg-base-200/70 mb-4 hidden rounded-lg border px-3 py-2"
+    ></div>
+
+    <header data-pagefind-ignore class="border-base-300 mb-4 flex flex-col gap-3 border-b pb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          {title && (
+            <h2 class="text-base-content m-0! flex items-center gap-2 text-lg font-bold">
+              <Icon
+                name="lucide:circle-help"
+                width={20}
+                height={20}
+                class="text-primary shrink-0"
+              />
+              <span>{title}</span>
+            </h2>
+          )}
+          <span data-quiz-attempt-badge class="badge badge-sm badge-ghost font-mono"></span>
+          <span data-quiz-practice-badge class="badge badge-sm badge-warning hidden"></span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            data-quiz-live-score
+            aria-live="polite"
+            class="badge badge-primary badge-soft font-semibold"
+          ></span>
+
+          <div data-quiz-timer-box class="badge badge-outline hidden gap-1.5 font-mono">
+            <Icon name="lucide:clock" width={14} height={14} />
+            <span data-quiz-timer-text></span>
+            <button
+              type="button"
+              data-quiz-pause
+              class="btn btn-ghost btn-xs ml-1 hidden h-5 min-h-0 px-1.5 text-xs"
+            >
+              {t('quiz.pauseTimer')}
+            </button>
+          </div>
+
+          <label class="flex items-center gap-1.5 text-xs">
+            <span class="text-base-content/70">{t('quiz.perPage')}:</span>
+            <select
+              name="quiz-per-page"
+              data-quiz-per-page
+              aria-label={t('quiz.perPage')}
+              class="select select-bordered select-xs w-auto"
+            ></select>
+          </label>
+
+          {allowFocusMode && (
+            <button
+              type="button"
+              data-quiz-focus-toggle
+              data-enter-label={t('embed.focusMode')}
+              data-exit-label={t('embed.exitFocus')}
+              class="btn btn-xs btn-ghost border-base-300 gap-1 border"
+              aria-pressed="false"
+              title={t('embed.focusMode')}
+            >
+              <Icon name="lucide:maximize-2" width={13} height={13} data-embed-focus-enter />
+              <Icon
+                name="lucide:minimize-2"
+                width={13}
+                height={13}
+                data-embed-focus-exit
+                class="hidden"
+              />
+              <span data-embed-focus-label>{t('embed.focusMode')}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      <progress
+        data-quiz-progress
+        class="progress progress-primary h-1.5 w-full"
+        value="0"
+        max="1"
+      ></progress>
+
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-base-content/70 text-xs font-medium">{t('quiz.navigatorHint')}</span>
+          <div
+            class="flex flex-wrap items-center gap-1.5"
+            data-quiz-nav-pills
+            aria-label={t('quiz.navigator')}
+          ></div>
+        </div>
+        <div class="text-base-content/60 flex flex-wrap items-center gap-3 text-[11px]">
+          <span class="inline-flex items-center gap-1">
+            <span class="ring-primary inline-block h-2.5 w-2.5 rounded-sm ring-2"></span>
+            {t('quiz.legendCurrent')}
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="bg-info inline-block h-2.5 w-2.5 rounded-sm"></span>
+            {t('quiz.legendAnswered')}
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="bg-success inline-block h-2.5 w-2.5 rounded-sm"></span>
+            {t('quiz.correct')}
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="bg-error inline-block h-2.5 w-2.5 rounded-sm"></span>
+            {t('quiz.incorrect')}
+          </span>
+          {allowFlagging && (
+            <span class="inline-flex items-center gap-1">
+              <span class="bg-warning inline-block h-2 w-2 rounded-full" />
+              {t('quiz.flagged')}
+            </span>
+          )}
+        </div>
+      </div>
+    </header>
+
+    <div data-quiz-notice data-pagefind-ignore class="hidden" role="status"></div>
+
+    <div
+      data-quiz-paused-overlay
+      data-pagefind-ignore
+      class="border-base-300 bg-base-200/60 my-4 hidden rounded-xl border p-8 text-center"
+    >
+      <p class="text-base-content mb-1 text-lg font-bold">{t('quiz.pausedTitle')}</p>
+      <p class="text-base-content/70 mb-4 text-sm">{t('quiz.pausedBody')}</p>
+      <button type="button" data-quiz-resume class="btn btn-primary btn-sm">
+        {t('quiz.resumeTimer')}
+      </button>
+    </div>
+
+    <div data-quiz-questions class="space-y-4">
+      <slot />
+    </div>
+
+    <footer
+      data-quiz-footer
+      data-pagefind-ignore
+      class="border-base-300 mt-5 space-y-3 border-t pt-4"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" data-quiz-prev class="btn btn-sm btn-outline">
+          ← {t('quiz.previous')}
+        </button>
+        <span data-quiz-page-info class="text-base-content/70 font-mono text-xs"></span>
+        <button type="button" data-quiz-next class="btn btn-sm btn-primary">
+          {t('quiz.next')} →
+        </button>
+      </div>
+
+      <div class="border-base-300/70 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+        <button type="button" data-quiz-reset class="btn btn-xs btn-ghost text-error">
+          {t('quiz.resetProgress')}
+        </button>
+        <button type="button" data-quiz-submit class="btn btn-sm btn-outline">
+          {t('quiz.submitQuiz')}
+        </button>
+      </div>
+    </footer>
+
+    <dialog
+      data-quiz-dialog
+      data-pagefind-ignore
+      closedby="any"
+      aria-labelledby={`quiz-dialog-title-${storageKey.replace(/[^a-zA-Z0-9_-]/g, '-')}`}
+      class="chirpy-quiz-dialog border-base-300 bg-base-100 text-base-content m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border p-0 shadow-xl"
+    >
+      <form method="dialog" class="space-y-4 p-5">
+        <h1
+          id={`quiz-dialog-title-${storageKey.replace(/[^a-zA-Z0-9_-]/g, '-')}`}
+          data-quiz-dialog-title
+          class="m-0! text-lg font-bold"
+        ></h1>
+        <p data-quiz-dialog-body class="text-base-content/80 m-0 text-sm leading-relaxed"></p>
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <button
+            type="submit"
+            value="cancel"
+            data-quiz-dialog-cancel
+            autofocus
+            class="btn btn-sm btn-ghost"
+          >
+            {t('quiz.cancel')}
+          </button>
+          <button
+            type="submit"
+            value="confirm"
+            data-quiz-dialog-confirm
+            class="btn btn-sm btn-primary"
+          >
+            {t('quiz.submitQuiz')}
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <div data-quiz-summary data-pagefind-ignore class="mt-5 hidden"></div>
+  </div>
+</section>
+
+<script>
+  import { initQuizRunners } from '~/utils/quiz-runner';
+
+  document.addEventListener('astro:page-load', () => initQuizRunners());
+  if (document.readyState !== 'loading') {
+    initQuizRunners();
+  }
+</script>

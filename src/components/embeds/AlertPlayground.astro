@@ -1,12 +1,15 @@
 ---
 import { Icon } from 'astro-icon/components';
+import EmbedFrame from '../EmbedFrame.astro';
 
 interface Props {
   /** Optional UI locale ('en' | 'fr'). */
   locale?: 'en' | 'fr';
+  /** Allow readers to expand the playground into Focus Mode (default: true). */
+  allowFocusMode?: boolean;
 }
 
-const { locale = 'en' } = Astro.props;
+const { locale = 'en', allowFocusMode = true } = Astro.props;
 
 const copy =
   locale === 'fr'
@@ -62,130 +65,123 @@ const copy =
       };
 ---
 
-<section
-  class="border-base-300 bg-base-200/50 my-6 rounded-lg border p-4 sm:p-5"
-  data-alert-playground
-  data-copy-label={copy.copyBtn}
-  data-copied-label={copy.copiedBtn}
->
-  <div class="mb-4 flex items-center justify-between gap-2">
-    <span class="text-base-content text-sm font-bold tracking-wide uppercase">{copy.heading}</span>
-  </div>
+<EmbedFrame title={copy.heading} allowFocusMode={allowFocusMode} locale={locale}>
+  <div data-alert-playground data-copy-label={copy.copyBtn} data-copied-label={copy.copiedBtn}>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <label class="flex flex-col gap-1 text-xs font-semibold">
+        <span class="text-base-content/75">{copy.typeLabel}</span>
+        <select class="select select-bordered select-sm w-full" data-ap-type>
+          <option value="info" selected>
+            info
+          </option>
+          <option value="success">success</option>
+          <option value="warning">warning</option>
+          <option value="error">error</option>
+        </select>
+      </label>
 
-  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-    <label class="flex flex-col gap-1 text-xs font-semibold">
-      <span class="text-base-content/75">{copy.typeLabel}</span>
-      <select class="select select-bordered select-sm w-full" data-ap-type>
-        <option value="info" selected>
-          info
-        </option>
-        <option value="success">success</option>
-        <option value="warning">warning</option>
-        <option value="error">error</option>
-      </select>
-    </label>
+      <label class="flex flex-col gap-1 text-xs font-semibold">
+        <span class="text-base-content/75">{copy.styleLabel}</span>
+        <select class="select select-bordered select-sm w-full" data-ap-style>
+          <option value="">{copy.styles.default}</option>
+          <option value="soft" selected>
+            {copy.styles.soft}
+          </option>
+          <option value="outline">{copy.styles.outline}</option>
+          <option value="dash">{copy.styles.dash}</option>
+        </select>
+      </label>
 
-    <label class="flex flex-col gap-1 text-xs font-semibold">
-      <span class="text-base-content/75">{copy.styleLabel}</span>
-      <select class="select select-bordered select-sm w-full" data-ap-style>
-        <option value="">{copy.styles.default}</option>
-        <option value="soft" selected>
-          {copy.styles.soft}
-        </option>
-        <option value="outline">{copy.styles.outline}</option>
-        <option value="dash">{copy.styles.dash}</option>
-      </select>
-    </label>
+      <label class="flex flex-col gap-1 text-xs font-semibold">
+        <span class="text-base-content/75">{copy.directionLabel}</span>
+        <select class="select select-bordered select-sm w-full" data-ap-direction>
+          <option value="">{copy.directions.auto}</option>
+          <option value="responsive">{copy.directions.responsive}</option>
+          <option value="vertical">{copy.directions.vertical}</option>
+          <option value="horizontal">{copy.directions.horizontal}</option>
+        </select>
+      </label>
 
-    <label class="flex flex-col gap-1 text-xs font-semibold">
-      <span class="text-base-content/75">{copy.directionLabel}</span>
-      <select class="select select-bordered select-sm w-full" data-ap-direction>
-        <option value="">{copy.directions.auto}</option>
-        <option value="responsive">{copy.directions.responsive}</option>
-        <option value="vertical">{copy.directions.vertical}</option>
-        <option value="horizontal">{copy.directions.horizontal}</option>
-      </select>
-    </label>
+      <label class="flex flex-col gap-1 text-xs font-semibold">
+        <span class="text-base-content/75">{copy.iconLabel}</span>
+        <select class="select select-bordered select-sm w-full" data-ap-icon>
+          <option value="auto" selected>
+            {copy.icons.auto}
+          </option>
+          <option value="none">{copy.icons.none}</option>
+        </select>
+      </label>
+    </div>
 
-    <label class="flex flex-col gap-1 text-xs font-semibold">
-      <span class="text-base-content/75">{copy.iconLabel}</span>
-      <select class="select select-bordered select-sm w-full" data-ap-icon>
-        <option value="auto" selected>
-          {copy.icons.auto}
-        </option>
-        <option value="none">{copy.icons.none}</option>
-      </select>
-    </label>
-  </div>
+    <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <label class="flex flex-col gap-1 text-xs font-semibold">
+        <span class="text-base-content/75">{copy.titleLabel}</span>
+        <input
+          type="text"
+          class="input input-bordered input-sm w-full"
+          value={copy.defaultTitle}
+          placeholder={copy.titlePlaceholder}
+          data-ap-title
+        />
+      </label>
 
-  <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-    <label class="flex flex-col gap-1 text-xs font-semibold">
-      <span class="text-base-content/75">{copy.titleLabel}</span>
-      <input
-        type="text"
-        class="input input-bordered input-sm w-full"
-        value={copy.defaultTitle}
-        placeholder={copy.titlePlaceholder}
-        data-ap-title
-      />
-    </label>
+      <label class="flex flex-col gap-1 text-xs font-semibold">
+        <span class="text-base-content/75">{copy.descLabel}</span>
+        <input
+          type="text"
+          class="input input-bordered input-sm w-full"
+          value={copy.defaultDesc}
+          placeholder={copy.descPlaceholder}
+          data-ap-desc
+        />
+      </label>
+    </div>
 
-    <label class="flex flex-col gap-1 text-xs font-semibold">
-      <span class="text-base-content/75">{copy.descLabel}</span>
-      <input
-        type="text"
-        class="input input-bordered input-sm w-full"
-        value={copy.defaultDesc}
-        placeholder={copy.descPlaceholder}
-        data-ap-desc
-      />
-    </label>
-  </div>
-
-  <div class="mt-5">
-    <p class="text-base-content/70 mt-0 mb-2 text-xs font-semibold tracking-wide uppercase">
-      {copy.previewLabel}
-    </p>
-    <div
-      role="alert"
-      class="alert alert-info alert-soft alert-vertical sm:alert-horizontal"
-      data-ap-preview
-    >
-      <span class="contents" data-ap-icon-slot="info">
-        <Icon name="lucide:info" class="h-6 w-6 shrink-0" aria-hidden="true" />
-      </span>
-      <span class="hidden" data-ap-icon-slot="success">
-        <Icon name="lucide:check-circle" class="h-6 w-6 shrink-0" aria-hidden="true" />
-      </span>
-      <span class="hidden" data-ap-icon-slot="warning">
-        <Icon name="lucide:triangle-alert" class="h-6 w-6 shrink-0" aria-hidden="true" />
-      </span>
-      <span class="hidden" data-ap-icon-slot="error">
-        <Icon name="lucide:x-circle" class="h-6 w-6 shrink-0" aria-hidden="true" />
-      </span>
-      <div data-ap-content>
-        <div class="font-bold leading-snug" data-ap-preview-title>
-          {copy.defaultTitle}
-        </div>
-        <div class="text-xs" data-ap-preview-desc>
-          {copy.defaultDesc}
+    <div class="mt-5">
+      <p class="text-base-content/70 mt-0 mb-2 text-xs font-semibold tracking-wide uppercase">
+        {copy.previewLabel}
+      </p>
+      <div
+        role="alert"
+        class="alert alert-info alert-soft alert-vertical sm:alert-horizontal"
+        data-ap-preview
+      >
+        <span class="contents" data-ap-icon-slot="info">
+          <Icon name="lucide:info" class="h-6 w-6 shrink-0" aria-hidden="true" />
+        </span>
+        <span class="hidden" data-ap-icon-slot="success">
+          <Icon name="lucide:check-circle" class="h-6 w-6 shrink-0" aria-hidden="true" />
+        </span>
+        <span class="hidden" data-ap-icon-slot="warning">
+          <Icon name="lucide:triangle-alert" class="h-6 w-6 shrink-0" aria-hidden="true" />
+        </span>
+        <span class="hidden" data-ap-icon-slot="error">
+          <Icon name="lucide:x-circle" class="h-6 w-6 shrink-0" aria-hidden="true" />
+        </span>
+        <div data-ap-content>
+          <div class="font-bold leading-snug" data-ap-preview-title>
+            {copy.defaultTitle}
+          </div>
+          <div class="text-xs" data-ap-preview-desc>
+            {copy.defaultDesc}
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="mt-4">
-    <div class="mb-2 flex items-center justify-between gap-2">
-      <span class="text-base-content/70 text-xs font-semibold tracking-wide uppercase">
-        {copy.outputLabel}
-      </span>
-      <button type="button" class="btn btn-xs btn-outline" data-ap-copy>
-        {copy.copyBtn}
-      </button>
+    <div class="mt-4">
+      <div class="mb-2 flex items-center justify-between gap-2">
+        <span class="text-base-content/70 text-xs font-semibold tracking-wide uppercase">
+          {copy.outputLabel}
+        </span>
+        <button type="button" class="btn btn-xs btn-outline" data-ap-copy>
+          {copy.copyBtn}
+        </button>
+      </div>
+      <pre class="bg-base-300/60 text-base-content m-0 overflow-x-auto rounded-md p-3 font-mono text-xs leading-relaxed"><code data-ap-code></code></pre>
     </div>
-    <pre class="bg-base-300/60 text-base-content m-0 overflow-x-auto rounded-md p-3 font-mono text-xs leading-relaxed"><code data-ap-code></code></pre>
   </div>
-</section>
+</EmbedFrame>
 
 <script>
   function initAlertPlaygrounds() {

@@ -57,9 +57,12 @@ Markdown authoring also includes two custom Sätteri code-block transforms:
     ├── env.d.ts               # Astro env type shim
     ├── components/
     │   ├── AdSense.astro      # Responsive Google AdSense unit
+    │   ├── EmbedFrame.astro   # Reusable embed frame with configurable Focus Mode
     │   ├── PostEmbed.astro    # Inline <PostCard> embed for MDX
     │   ├── SupportCTA.astro   # Multi-provider tip/sponsor banner
+    │   ├── VideoEmbed.astro   # Responsive YouTube/Vimeo/iframe embed (allowFocusMode on by default)
     │   ├── embeds/            # Site-specific interactive MDX embed components
+    │   ├── quiz/              # Interactive MDX quiz components (<Quiz>, <Question>, etc.)
     │   └── islands/           # Client-hydrated Astro islands
     │       ├── ThemeToggle.astro
     │       ├── LanguageSwitcher.astro

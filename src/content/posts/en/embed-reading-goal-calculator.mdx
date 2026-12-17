@@ -35,13 +35,19 @@ import ReadingGoalWidget from '../../../components/embeds/ReadingGoalWidget.astr
 
 Because [`ReadingGoalWidget.astro`](src/components/embeds/ReadingGoalWidget.astro) stores each instance's word count in a `data-words` attribute and binds each DOM root individually, you can drop multiple instances onto the same article with different props:
 
-### Short note (600 words, 180 WPM default)
+### Short note (600 words, 180 WPM default, Focus Mode disabled)
 
-<ReadingGoalWidget words={600} defaultWpm={180} />
+Pass `allowFocusMode={false}` to turn off the **Focus mode** toggle on a specific embed (`true` by default):
 
-### Deep-dive guide (2,400 words, 250 WPM default)
+```mdx
+<ReadingGoalWidget words={600} defaultWpm={180} allowFocusMode={false} />
+```
 
-<ReadingGoalWidget words={2400} defaultWpm={250} />
+<ReadingGoalWidget words={600} defaultWpm={180} allowFocusMode={false} />
+
+### Deep-dive guide (2,400 words, 250 WPM default, titled Focus Mode frame)
+
+<ReadingGoalWidget words={2400} defaultWpm={250} title="Deep-dive Reading Estimator" />
 
 ## How it works under the hood
 

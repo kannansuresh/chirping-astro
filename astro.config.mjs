@@ -268,6 +268,7 @@ export default defineConfig({
             filter: (page) => {
               if (page.includes('/draft/') || page.endsWith('/404/')) return false;
               if (page.includes('/tag/') || page.includes('/category/')) return false;
+              if (page.includes('/quiz-designer')) return false;
               const pathname = new URL(page).pathname;
               if (legacyRedirectPaths.has(pathname)) return false;
               // Exclude unlisted posts from the sitemap.

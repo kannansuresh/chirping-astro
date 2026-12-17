@@ -1,0 +1,239 @@
+---
+title: 'Interactive Quizzes: Rich MDX Questions, Scoring, Timers & Designer'
+description: 'How to author interactive quizzes inside posts or standalone quiz articles with code, Mermaid diagrams, KaTeX math, timers, IndexedDB persistence, and the visual Quiz Designer.'
+pubDate: 2026-12-17
+tags: [mdx, quiz, mermaid, katex, tutorial]
+categories: [Tutorials]
+translationKey: interactive-quizzes-guide
+math: true
+mermaid: true
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+import { Quiz, Question, Option, MatchPair, Explanation } from '../../../components/quiz';
+
+Chirping Astro supports **interactive, author-built quizzes** written directly in **MDX**—either embedded inside a tutorial post or published as a standalone quiz article. Because questions, options, match pairs, and explanations use Astro slots, they inherit the full build-time Markdown pipeline: **Expressive Code**, **Mermaid diagrams**, **KaTeX math**, **alerts**, and optimized images.
+
+<Callout type="info" title="Zero-JS guarantee">
+  Quiz scripts and IndexedDB persistence are bundled **only** on posts and pages that render
+  `&lt;Quiz&gt;`. Standard posts continue to ship zero quiz JavaScript.
+</Callout>
+
+## Live Demo Quiz
+
+Try the interactive quiz below—including switching the **Per page** selector (`1`, `2`, `5`, `All`), pausing the timer, flagging questions, checking answers, and testing **Practice missed** after completion. Progress is saved in **IndexedDB** and shared across English and French translations via `translationKey`.
+
+<Quiz
+  id="demo-showcase"
+  title="Chirping Astro Quiz Showcase"
+  translationKey="interactive-quizzes-guide"
+  feedback="immediate"
+  questionsPerPage={2}
+  perPageOptions={[1, 2, 5, 'all']}
+  timeLimit={300}
+  timerMode="pauseable"
+  defaultPoints={10}
+  passingScore={60}
+  shuffleOptions
+  multipleScoring="partial"
+>
+  <Question id="q-code" type="single" points={10}>
+    What does `localizedPath('/about', 'fr')` return when `defaultLocale` is `'en'`?
+
+    ```ts
+    import { localizedPath } from '~/i18n/utils';
+
+    const target = localizedPath('/about', 'fr');
+    ```
+
+    <Option id="a" correct>
+      `'/fr/about'` (prefixed because `'fr'` is a non-default locale)
+    </Option>
+    <Option id="b">
+      `'/about'` — identical to the default locale
+    </Option>
+    <Option id="c">
+      ```ts
+      '/en/fr/about'
+      ```
+    </Option>
+
+    <Explanation>
+      Chirping Astro keeps the default locale at the root (`/about`) and prefixes non-default locales (`/fr/about`).
+    </Explanation>
+
+  </Question>
+
+  <Question id="q-math" type="multiple" points={10} multipleScoring="partial">
+    Which statements hold for time complexity and static rendering? *(Partial credit enabled)*
+
+    <Option id="a" correct>
+      Binary search on a sorted array runs in $O(\log n)$ time.
+    </Option>
+    <Option id="b" correct>
+      KaTeX math like $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$ renders to HTML at build time.
+    </Option>
+    <Option id="c">
+      Matrix multiplication of two $n \times n$ matrices naively runs in $O(n)$ time.
+    </Option>
+
+    <Explanation>
+      Binary search is $O(\log n)$ and KaTeX compiles math at build time when `math: true` is set in frontmatter.
+    </Explanation>
+
+  </Question>
+
+  <Question id="q-match" type="match" points={15}>
+    Match each architecture diagram with the corresponding feature:
+
+    <MatchPair id="p1">
+      <Fragment slot="left">
+        ```mermaid
+        flowchart LR
+          MDX[".mdx Post"] --> Satteri["Build Pipeline"] --> HTML["Static HTML"]
+        ```
+      </Fragment>
+      <Fragment slot="right">
+        Build-time static rendering
+      </Fragment>
+    </MatchPair>
+
+    <MatchPair id="p2">
+      <Fragment slot="left">
+        ```mermaid
+        flowchart LR
+          Quiz["QuizRunner"] --> IDB[("IndexedDB")]
+        ```
+      </Fragment>
+      <Fragment slot="right">
+        Local-first attempt & score persistence
+      </Fragment>
+    </MatchPair>
+
+    <Explanation>
+      Content renders at build time via Sätteri + MDX, while learner attempts and timers persist locally in IndexedDB.
+    </Explanation>
+
+  </Question>
+
+  <Question id="q-order" type="order" points={10}>
+    Arrange the lifecycle of a timed practice quiz from start to finish:
+
+    <Option id="step-1" order={1}>Create attempt & save initial order in IndexedDB</Option>
+    <Option id="step-2" order={2}>Answer questions (or pause the timer anytime)</Option>
+    <Option id="step-3" order={3}>Review explanations and drill missed questions</Option>
+
+    <Explanation>
+      Every answer and pause delta is saved incrementally so refreshing the page preserves your session.
+    </Explanation>
+
+  </Question>
+
+  <Question
+    id="q-text"
+    type="text"
+    points={10}
+    accepted={['IndexedDB', 'indexeddb']}
+    placeholder="Browser storage API..."
+  >
+    Which browser storage API does the quiz engine use to persist attempts and retake history locally?
+
+    <Explanation>
+      `IndexedDB` stores structured attempt records, timers, and best-score summaries in the `chirpy-quiz-db` database.
+    </Explanation>
+
+  </Question>
+
+  <Question id="q-bool" type="boolean" points={5}>
+    True or False: Switching from the English post to its French translation shares the same quiz progress when `translationKey` matches.
+
+    <Option id="true" correct>True</Option>
+    <Option id="false">False</Option>
+
+    <Explanation>
+      Yes! By keying IndexedDB records by `translationKey` (plus optional quiz `id`), progress and scores stay unified across translations.
+    </Explanation>
+
+  </Question>
+</Quiz>
+
+---
+
+## Visual Quiz Designer (Unlisted Page)
+
+Writing large 20–100 question practice dumps by hand in JSX can be tedious. You can open the built-in, unlisted **Quiz Designer** directly on your site:
+
+- English: [`/quiz-designer/`](/quiz-designer/)
+- French: [`/fr/quiz-designer/`](/fr/quiz-designer/)
+
+The designer stays **unlisted** (`noindex, nofollow`, excluded from the sitemap and Pagefind search index) and gives you:
+
+1. **Visual question & option editors** with one-click insert buttons for Code blocks, Mermaid diagrams, KaTeX math, Images, and Alerts.
+2. **All quiz settings** (timers, pause mode, retries, randomization, pagination defaults, passing score).
+3. **Interactive Live Preview** powered by the exact same `QuizRunner` engine used in posts.
+4. **Round-trip Import / Export**: copy a `<Quiz>` MDX snippet, download a complete `.mdx` post (auto-adding `mermaid: true` and `math: true` frontmatter when needed), or paste an existing `.mdx` quiz back in to edit it visually.
+
+---
+
+## Authoring Reference
+
+### 1. Imports & Frontmatter
+
+Import the components from `src/components/quiz/` inside any `.mdx` post:
+
+````mdx title="src/content/posts/en/my-quiz.mdx"
+---
+title: 'My Practice Quiz'
+description: 'Test your knowledge.'
+pubDate: 2026-12-17
+tags: [quiz]
+translationKey: my-practice-quiz
+mermaid: true # Add if any question/option/explanation uses ```mermaid
+math: true # Add if any question/option/explanation uses $...$ or $$...$$
+---
+
+import { Quiz, Question, Option, MatchPair, Explanation } from '../../../components/quiz';
+````
+
+### 2. `<Quiz>` Configuration Props
+
+| Prop                | Default             | Description                                                         |
+| ------------------- | ------------------- | ------------------------------------------------------------------- |
+| `id`                | `""`                | Optional sub-ID when placing multiple quizzes in one post           |
+| `title`             | `""`                | Heading shown in the quiz toolbar                                   |
+| `translationKey`    | URL path            | Overrides the shared cross-locale IndexedDB storage key             |
+| `feedback`          | `'immediate'`       | `'immediate'` (check per question) or `'submit'` (grade all at end) |
+| `questionsPerPage`  | `5`                 | Default visible questions per page (`number` or `'all'`)            |
+| `perPageOptions`    | `[1, 5, 10, 'all']` | Options shown in the reader's per-page selector                     |
+| `allowSkip`         | `true`              | Allow advancing without answering the current page                  |
+| `allowFlagging`     | `true`              | Show Flag buttons & "Practice flagged" retake option                |
+| `lockChecked`       | `true`              | Lock a question once checked in `immediate` mode                    |
+| `timeLimit`         | `0`                 | Quiz countdown in seconds (`0` disables)                            |
+| `questionTimeLimit` | `0`                 | Per-question timer in seconds (locks view to 1 question/page)       |
+| `timerMode`         | `'pauseable'`       | `'pauseable'` (pause button + blur overlay) or `'strict'`           |
+| `onTimeout`         | `'auto-submit'`     | `'auto-submit'`, `'lock'`, or `'warn-only'`                         |
+| `maxRetries`        | `Infinity`          | Maximum full attempts (`0` = single attempt)                        |
+| `allowReset`        | `true`              | Show **Reset progress** button                                      |
+| `allowFocusMode`    | `true`              | Allow readers to open the quiz in distraction-free Focus Mode       |
+| `shuffleQuestions`  | `false`             | Randomize question order per attempt                                |
+| `shuffleOptions`    | `false`             | Randomize option order per attempt                                  |
+| `defaultPoints`     | `10`                | Default point value per question                                    |
+| `passingScore`      | `0`                 | Percentage threshold (`0` disables pass/fail badge)                 |
+| `liveScore`         | `true`              | Display running earned/possible points badge                        |
+| `showExplanations`  | `'immediate'`       | `'immediate'`, `'after-submit'`, or `'after-pass'`                  |
+| `multipleScoring`   | `'all-or-nothing'`  | `'all-or-nothing'` or `'partial'` for `multiple` questions          |
+
+### 3. Supported Question Types
+
+- **`single`** & **`boolean`**: `<Option id="a" correct>...</Option>`
+- **`multiple`**: Mark multiple `<Option correct>` items; inherits or overrides `multipleScoring`.
+- **`text`**: `<Question id="q" type="text" accepted={['foo', 'bar']} textMatch="exact | regex | numeric" caseSensitive={false} tolerance={0.01}>`
+- **`order`**: `<Option id="1" order={1}>...</Option>` (items are shuffled on start and reordered via ↑/↓ controls).
+- **`match`**: `<MatchPair id="p1">` with `<Fragment slot="left">` and `<Fragment slot="right">` for rich content on both sides.
+
+```alert
+type: tip
+title: Keeping cross-locale progress in sync
+When translating a quiz post into another language, keep the same `translationKey`, `<Question id="...">`, and `<Option id="...">` values across both `.mdx` files so readers can switch languages mid-quiz without losing answers or scores.
+```

@@ -847,3 +847,96 @@
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* ---------- Interactive MDX Quizzes ---------- */
+.chirpy-quiz-prompt > :first-child,
+.chirpy-quiz-option-content > :first-child,
+.chirpy-quiz-explanation-content > :first-child,
+.chirpy-quiz-match-left > :first-child,
+.chirpy-quiz-match-right > :first-child {
+  margin-top: 0;
+}
+
+.chirpy-quiz-prompt > :last-child,
+.chirpy-quiz-option-content > :last-child,
+.chirpy-quiz-explanation-content > :last-child,
+.chirpy-quiz-match-left > :last-child,
+.chirpy-quiz-match-right > :last-child {
+  margin-bottom: 0;
+}
+
+dialog.chirpy-quiz-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.chirpy-quiz-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.chirpy-quiz {
+  scroll-margin-top: 4.5rem;
+}
+
+.chirpy-embed-focus[data-embed-focused='true'],
+.chirpy-quiz[data-embed-focused='true'] {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  margin: 0;
+  max-width: none;
+  border-radius: 0;
+  border-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--color-base-200);
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .chirpy-embed-focus[data-embed-focused='true'],
+  .chirpy-quiz[data-embed-focused='true'] {
+    padding: 2rem;
+  }
+}
+
+.chirpy-embed-focus[data-embed-focused='true'] > .chirpy-embed-focus-inner,
+.chirpy-quiz[data-embed-focused='true'] > .chirpy-embed-focus-inner {
+  margin-inline: auto;
+  max-width: 56rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-base-300);
+  background-color: var(--color-base-100);
+  padding: 1rem;
+  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.12);
+}
+
+@media (min-width: 640px) {
+  .chirpy-embed-focus[data-embed-focused='true'] > .chirpy-embed-focus-inner,
+  .chirpy-quiz[data-embed-focused='true'] > .chirpy-embed-focus-inner {
+    padding: 1.5rem 2rem;
+  }
+}
+
+@keyframes quiz-page-enter {
+  from {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chirpy-quiz-questions-animate {
+  animation: quiz-page-enter 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chirpy-quiz-questions-animate {
+    animation: none;
+  }
+}

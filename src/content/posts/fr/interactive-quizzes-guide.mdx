@@ -1,0 +1,183 @@
+---
+title: 'Quiz interactifs : questions MDX riches, barème, minuteurs et concepteur'
+description: 'Comment créer des quiz interactifs dans vos articles ou en tant qu’articles autonomes avec code, diagrammes Mermaid, maths KaTeX, minuteurs, persistance IndexedDB et concepteur visuel.'
+pubDate: 2026-12-17
+tags: [mdx, quiz, mermaid, katex, tutorial]
+categories: [Tutoriels]
+translationKey: interactive-quizzes-guide
+math: true
+mermaid: true
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+import { Quiz, Question, Option, MatchPair, Explanation } from '../../../components/quiz';
+
+Chirping Astro intègre un système complet de **quiz interactifs en MDX**, utilisable aussi bien au cœur d’un tutoriel que dans un article dédié. Grâce aux slots Astro, les énoncés, les options, les paires d’association et les explications profitent de tout le pipeline de compilation Markdown : **Expressive Code**, **diagrammes Mermaid**, **maths KaTeX**, **alertes** et images optimisées.
+
+<Callout type="info" title="Garantie zéro JS">
+  Les scripts de quiz et la base IndexedDB ne sont chargés **que** sur les pages utilisant
+  `&lt;Quiz&gt;`. Les autres articles restent sans JavaScript supplémentaire.
+</Callout>
+
+## Démonstration interactive
+
+Testez le quiz ci-dessous : changez le nombre de questions **Par page** (`1`, `2`, `5`, `Tout`), mettez le minuteur en pause, marquez une question, vérifiez vos réponses et essayez **Réviser les erreurs** à la fin. Votre progression est sauvegardée dans **IndexedDB** et partagée avec la version anglaise grâce à `translationKey`.
+
+<Quiz
+  id="demo-showcase"
+  title="Vitrine des quiz Chirping Astro"
+  translationKey="interactive-quizzes-guide"
+  feedback="immediate"
+  questionsPerPage={2}
+  perPageOptions={[1, 2, 5, 'all']}
+  timeLimit={300}
+  timerMode="pauseable"
+  defaultPoints={10}
+  passingScore={60}
+  shuffleOptions
+  multipleScoring="partial"
+>
+  <Question id="q-code" type="single" points={10}>
+    Que retourne `localizedPath('/about', 'fr')` lorsque `defaultLocale` vaut `'en'` ?
+
+    ```ts
+    import { localizedPath } from '~/i18n/utils';
+
+    const target = localizedPath('/about', 'fr');
+    ```
+
+    <Option id="a" correct>
+      `'/fr/about'` (préfixé car `'fr'` n’est pas la langue par défaut)
+    </Option>
+    <Option id="b">
+      `'/about'` — identique à la langue par défaut
+    </Option>
+    <Option id="c">
+      ```ts
+      '/en/fr/about'
+      ```
+    </Option>
+
+    <Explanation>
+      Chirping Astro sert la langue par défaut à la racine (`/about`) et préfixe les autres langues (`/fr/about`).
+    </Explanation>
+
+  </Question>
+
+  <Question id="q-math" type="multiple" points={10} multipleScoring="partial">
+    Quelles affirmations sont vraies concernant la complexité et le rendu statique ? *(Crédit partiel activé)*
+
+    <Option id="a" correct>
+      La recherche binaire sur un tableau trié s’exécute en $O(\log n)$.
+    </Option>
+    <Option id="b" correct>
+      Les formules KaTeX comme $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$ sont compilées en HTML au build.
+    </Option>
+    <Option id="c">
+      La multiplication naïve de deux matrices $n \times n$ est en $O(n)$.
+    </Option>
+
+    <Explanation>
+      La recherche binaire est en $O(\log n)$ et KaTeX compile les formules à la construction dès que `math: true` est activé.
+    </Explanation>
+
+  </Question>
+
+  <Question id="q-match" type="match" points={15}>
+    Associez chaque diagramme d’architecture à sa fonctionnalité :
+
+    <MatchPair id="p1">
+      <Fragment slot="left">
+        ```mermaid
+        flowchart LR
+          MDX["Article .mdx"] --> Satteri["Pipeline Build"] --> HTML["HTML Statique"]
+        ```
+      </Fragment>
+      <Fragment slot="right">
+        Rendu statique à la compilation
+      </Fragment>
+    </MatchPair>
+
+    <MatchPair id="p2">
+      <Fragment slot="left">
+        ```mermaid
+        flowchart LR
+          Quiz["QuizRunner"] --> IDB[("IndexedDB")]
+        ```
+      </Fragment>
+      <Fragment slot="right">
+        Persistance locale des tentatives et scores
+      </Fragment>
+    </MatchPair>
+
+    <Explanation>
+      Le contenu riche est rendu au build via Sätteri + MDX, tandis que les tentatives et minuteurs sont stockés localement dans IndexedDB.
+    </Explanation>
+
+  </Question>
+
+  <Question id="q-order" type="order" points={10}>
+    Ordonnez le cycle de vie d’un quiz chronométré :
+
+    <Option id="step-1" order={1}>Créer la tentative et enregistrer l’ordre dans IndexedDB</Option>
+    <Option id="step-2" order={2}>Répondre aux questions (ou mettre le minuteur en pause)</Option>
+    <Option id="step-3" order={3}>Consulter les explications et réviser les erreurs</Option>
+
+    <Explanation>
+      Chaque réponse et durée de pause est enregistrée en continu pour résister au rechargement de la page.
+    </Explanation>
+
+  </Question>
+
+  <Question
+    id="q-text"
+    type="text"
+    points={10}
+    accepted={['IndexedDB', 'indexeddb']}
+    placeholder="API de stockage navigateur..."
+  >
+    Quelle API de stockage navigateur le moteur utilise-t-il pour conserver les tentatives et l’historique ?
+
+    <Explanation>
+      `IndexedDB` stocke les tentatives structurées, les minuteurs et les meilleurs scores dans la base `chirpy-quiz-db`.
+    </Explanation>
+
+  </Question>
+
+  <Question id="q-bool" type="boolean" points={5}>
+    Vrai ou faux : passer de la version anglaise à la version française partage la même progression lorsque `translationKey` est identique.
+
+    <Option id="true" correct>Vrai</Option>
+    <Option id="false">Faux</Option>
+
+    <Explanation>
+      Oui ! Les enregistrements IndexedDB étant indexés par `translationKey`, le score est partagé entre toutes les traductions.
+    </Explanation>
+
+  </Question>
+</Quiz>
+
+---
+
+## Concepteur visuel de quiz (page non répertoriée)
+
+Pour créer rapidement des quiz complets sans écrire de JSX à la main, utilisez le **Concepteur de Quiz** intégré :
+
+- Anglais : [`/quiz-designer/`](/quiz-designer/)
+- Français : [`/fr/quiz-designer/`](/fr/quiz-designer/)
+
+Cette page reste **non répertoriée** (`noindex, nofollow`, exclue du sitemap et de Pagefind) et propose :
+
+1. **Éditeurs visuels** pour questions et options avec boutons d’insertion rapide (Code, Mermaid, Maths, Image, Alerte).
+2. **Configuration complète** (minuteurs, mode pause, tentatives, mélange, pagination par défaut, note de passage).
+3. **Aperçu en direct interactif** utilisant exactement le même moteur `QuizRunner`.
+4. **Import / Export MDX bidirectionnel** : copiez le bloc `<Quiz>`, téléchargez un article `.mdx` complet (avec détection automatique de `mermaid: true` et `math: true`), ou réimportez un fichier existant pour le modifier.
+
+Vous pouvez également contrôler le mode focus sur chaque quiz via `allowFocusMode={true}` (par défaut) ou `allowFocusMode={false}` (et pour tout autre embed MDX via [`<EmbedFrame>`](/fr/posts/custom-pages-embeds-and-redirects)).
+
+```alert
+type: tip
+title: Partage de progression multilingue
+Lors de la traduction d’un quiz, conservez les mêmes valeurs pour `translationKey`, `<Question id="...">` et `<Option id="...">` afin que les lecteurs puissent changer de langue en cours de quiz sans perdre leurs réponses.
+```

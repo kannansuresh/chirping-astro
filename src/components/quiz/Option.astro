@@ -1,0 +1,23 @@
+---
+import { encodeQuizPayload } from '~/utils/quiz-engine';
+
+interface Props {
+  id: string;
+  correct?: boolean;
+  order?: number;
+}
+
+const { id, correct = false, order = 0 } = Astro.props;
+const encodedKey = encodeQuizPayload({ c: Boolean(correct), o: order });
+---
+
+<div
+  class="chirpy-quiz-option border-base-300 bg-base-100 hover:border-primary/60 flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition"
+  data-opt-id={id}
+  data-opt-key={encodedKey}
+>
+  <div data-opt-control class="mt-0.5 flex shrink-0 items-center gap-1"></div>
+  <div class="chirpy-quiz-option-content min-w-0 flex-1">
+    <slot />
+  </div>
+</div>

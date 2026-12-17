@@ -27,7 +27,13 @@ L'inclusion dans n'importe quel fichier `.mdx` tient en deux lignes :
 import AlertPlayground from '../../../components/embeds/AlertPlayground.astro';
 
 <AlertPlayground locale="fr" />
+
+{/* Masquer le bouton Mode focus sur une instance précise : */}
+
+<AlertPlayground locale="fr" allowFocusMode={false} />
 ```
+
+Passez `allowFocusMode={false}` pour masquer le bouton **Mode focus** sur une instance donnée (`true` par défaut).
 
 ## Points clés de l'implémentation
 

@@ -109,9 +109,16 @@ composants du thème et d'éviter tout conflit lors des mises à jour
 amont :
 
 ```mdx title="src/content/posts/fr/article-interactif.mdx"
+import EmbedFrame from '../../../components/EmbedFrame.astro';
 import MonWidget from '../../../components/embeds/MonWidget.astro';
 
 <MonWidget initialValue={42} />
+
+{/* Ou enveloppez n'importe quel bloc MDX avec Mode focus configurable */}
+
+<EmbedFrame title="Démo interactive" allowFocusMode>
+  Votre diagramme, tableau ou widget ici.
+</EmbedFrame>
 ```
 
 Voir

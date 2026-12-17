@@ -1,0 +1,20 @@
+---
+import { Icon } from 'astro-icon/components';
+import { detectLocale, useTranslations } from '~/i18n/utils';
+
+const locale = detectLocale(Astro.url.pathname);
+const t = useTranslations(locale);
+---
+
+<div
+  class="chirpy-quiz-explanation border-info/30 bg-info/10 mt-4 hidden rounded-lg border p-3.5 text-sm"
+  data-pagefind-ignore
+>
+  <div class="text-info mb-1.5 flex items-center gap-1.5 font-semibold">
+    <Icon name="lucide:lightbulb" width={16} height={16} />
+    <span>{t('quiz.explanation')}</span>
+  </div>
+  <div class="chirpy-quiz-explanation-content">
+    <slot />
+  </div>
+</div>

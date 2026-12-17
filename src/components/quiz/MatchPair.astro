@@ -1,0 +1,21 @@
+---
+import { encodeQuizPayload } from '~/utils/quiz-engine';
+
+interface Props {
+  id: string;
+  left?: string;
+  right?: string;
+}
+
+const { id, left, right } = Astro.props;
+const encodedKey = encodeQuizPayload({ r: id });
+---
+
+<div class="chirpy-quiz-match-pair" data-pair-id={id} data-pair-key={encodedKey}>
+  <div class="chirpy-quiz-match-left min-w-0">
+    <slot name="left">{left}</slot>
+  </div>
+  <div class="chirpy-quiz-match-right min-w-0">
+    <slot name="right">{right}</slot>
+  </div>
+</div>

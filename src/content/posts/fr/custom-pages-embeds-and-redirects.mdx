@@ -171,6 +171,24 @@ Voici ce même widget issu de [`src/components/embeds/ReadingGoalWidget.astro`](
 
 <ReadingGoalWidget words={1800} locale="fr" />
 
+### Mode focus configurable pour tout embed (`<EmbedFrame />`)
+
+Chaque embed interactif — `<Quiz />`, `<AlertPlayground />`, `<ReadingGoalWidget />`, `<VideoEmbed />`, ou tout contenu MDX libre enveloppé dans [`src/components/EmbedFrame.astro`](src/components/EmbedFrame.astro) — active le **Mode focus** **par défaut** (`Échap` ou **Quitter le focus** pour revenir). Vous pouvez le désactiver par instance avec `allowFocusMode={false}` :
+
+```mdx title="src/content/posts/fr/mon-article.mdx"
+import EmbedFrame from '../../../components/EmbedFrame.astro';
+import VideoEmbed from '../../../components/VideoEmbed.astro';
+
+{/* Envelopper un diagramme, un tableau ou un widget personnalisé (Mode focus actif par défaut) */}
+
+<EmbedFrame title="Architecture">...votre contenu MDX, diagramme Mermaid ou widget...</EmbedFrame>
+
+{/* Désactiver le Mode focus sur une instance précise */}
+
+<ReadingGoalWidget words={600} locale="fr" allowFocusMode={false} />
+<VideoEmbed platform="youtube" id="dQw4w9WgXcQ" title="Démo" allowFocusMode={false} />
+```
+
 Nous proposons également deux articles dédiés illustrant des composants réels dans `src/components/embeds/` :
 
 - [Exemple d’embed interactif : calculateur de temps de lecture](/fr/posts/embed-reading-goal-calculator) (`<ReadingGoalWidget />`)

@@ -1,0 +1,85 @@
+---
+/**
+ * Reusable frame wrapper for MDX embeds with configurable Focus Mode.
+ *
+ * Usage in MDX or custom embed components:
+ *   <EmbedFrame title="Interactive Demo" allowFocusMode>
+ *     ...
+ *   </EmbedFrame>
+ */
+import { Icon } from 'astro-icon/components';
+import type { Locale } from '~/config';
+import { detectLocale, useTranslations } from '~/i18n/utils';
+
+interface Props {
+  /** Optional header title shown above the embedded content. */
+  title?: string;
+  /** Allow readers to expand this embed into distraction-free Focus Mode (default: true). */
+  allowFocusMode?: boolean;
+  /** Optional UI locale override ('en' | 'fr'). */
+  locale?: Locale;
+  /** Extra utility classes appended to the outer container. */
+  class?: string;
+}
+
+const { title, allowFocusMode = true, locale, class: extraClass = '' } = Astro.props;
+
+const activeLocale = locale ?? detectLocale(Astro.url.pathname);
+const t = useTranslations(activeLocale);
+---
+
+<div
+  class:list={[
+    'chirpy-embed-focus border-base-300 bg-base-200/50 my-6 rounded-lg border p-4 sm:p-5',
+    extraClass,
+  ]}
+  data-embed-focus-root={allowFocusMode ? 'true' : undefined}
+>
+  <div class="chirpy-embed-focus-inner">
+    {(title || allowFocusMode) && (
+      <div
+        class:list={[
+          'flex flex-wrap items-center gap-2',
+          title ? 'justify-between' : 'justify-end',
+          'mb-3',
+        ]}
+      >
+        {title && (
+          <span class="text-base-content text-sm font-bold tracking-wide uppercase">{title}</span>
+        )}
+        {allowFocusMode && (
+          <button
+            type="button"
+            data-embed-focus-toggle
+            data-pagefind-ignore
+            data-enter-label={t('embed.focusMode')}
+            data-exit-label={t('embed.exitFocus')}
+            class="btn btn-xs btn-ghost border-base-300 gap-1 border"
+            aria-pressed="false"
+            title={t('embed.focusMode')}
+          >
+            <Icon name="lucide:maximize-2" width={13} height={13} data-embed-focus-enter />
+            <Icon
+              name="lucide:minimize-2"
+              width={13}
+              height={13}
+              data-embed-focus-exit
+              class="hidden"
+            />
+            <span data-embed-focus-label>{t('embed.focusMode')}</span>
+          </button>
+        )}
+      </div>
+    )}
+    <slot />
+  </div>
+</div>
+
+<script>
+  import { initFocusModeFrames } from '~/utils/focus-mode';
+
+  document.addEventListener('astro:page-load', () => initFocusModeFrames());
+  if (document.readyState !== 'loading') {
+    initFocusModeFrames();
+  }
+</script>

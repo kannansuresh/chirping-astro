@@ -105,9 +105,16 @@ MDX articles, place your Astro components inside
 components. That keeps upstream theme updates conflict-free:
 
 ```mdx title="src/content/posts/en/interactive-post.mdx"
+import EmbedFrame from '../../../components/EmbedFrame.astro';
 import MyWidget from '../../../components/embeds/MyWidget.astro';
 
 <MyWidget initialValue={42} />
+
+{/* Or wrap any ad-hoc MDX block with configurable Focus Mode */}
+
+<EmbedFrame title="Interactive Demo" allowFocusMode>
+  Your diagram, table, or widget here.
+</EmbedFrame>
 ```
 
 See
