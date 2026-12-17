@@ -18,6 +18,10 @@ export interface SiteConfig {
   dynamicPostCardHeight: boolean;
   autoOgImage: boolean;
   showPrivacyPolicy: boolean;
+  /** Emit optional PNG / Apple Touch / webmanifest favicon links in <head>. */
+  pwaIcons?: boolean;
+  /** Generate legacy `/tag/*` and `/category/*` redirect pages (e.g. for Hugo migrations). */
+  legacyTaxonomyRedirects?: boolean;
   footer: {
     /** Optional full override for the left footer line. Supports {year} and {author}. */
     leftText?: string;
@@ -39,11 +43,13 @@ export interface SiteConfig {
 }
 
 export interface NavItem {
-  /** Unique key matching i18n.ts entries. */
+  /** Unique key matching i18n.ts entries (`nav.<key>`). Optional when `label` is provided. */
   key: string;
-  /** Path WITHOUT leading locale prefix. The renderer adds it. */
+  /** Optional plain label override (skips i18n lookup). */
+  label?: string;
+  /** Path WITHOUT leading locale prefix (or full external URL). */
   href: string;
-  /** Optional icon name (e.g. "home", "tags"). */
+  /** Optional icon name (e.g. "lucide:home"). */
   icon?: string;
 }
 
@@ -76,4 +82,36 @@ export interface GiscusConfig {
   inputPosition: 'top' | 'bottom';
   /** Lazy load. */
   loading: 'lazy' | 'eager';
+}
+
+export interface AnalyticsConfig {
+  /** Google Analytics 4 measurement ID (e.g. G-XXXXXXXXXX). */
+  googleAnalyticsId?: string;
+}
+
+export interface AdSenseConfig {
+  /** Master switch for Google AdSense. */
+  enabled: boolean;
+  /** AdSense publisher client ID (e.g. ca-pub-...). */
+  client: string;
+  /** Responsive content ad slot ID. */
+  slot: string;
+}
+
+export interface SupportLink {
+  /** Button label (e.g. "Buy me a coffee", "GitHub Sponsors"). */
+  label: string;
+  /** Full target URL. */
+  url: string;
+  /** Optional icon name (e.g. "lucide:coffee", "lucide:heart", "simple-icons:kofi"). */
+  icon?: string;
+}
+
+export interface SupportConfig {
+  /** Show the site-wide Support CTA on every post unless opted out (`support: false`). */
+  showOnAllPosts: boolean;
+  /** Default CTA message when a post sets `support: true` without `supportText`. */
+  defaultMessage: string;
+  /** Site-wide default support links/providers. */
+  links: SupportLink[];
 }

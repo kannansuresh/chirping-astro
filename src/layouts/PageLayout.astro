@@ -10,9 +10,19 @@ interface Props {
   /** Load KaTeX CSS for this page only (no global load). */
   math?: boolean;
   mermaid?: boolean;
+  availableLocales?: readonly Locale[];
+  noindex?: boolean;
 }
 
-const { title, description, crumbs, math = false, mermaid = false } = Astro.props;
+const {
+  title,
+  description,
+  crumbs,
+  math = false,
+  mermaid = false,
+  availableLocales,
+  noindex,
+} = Astro.props;
 
 let MathStylesComponent;
 if (math) {
@@ -29,7 +39,13 @@ const articleClass = SITE.boxedArticles
   : 'px-1 py-6 sm:px-2 sm:py-8';
 ---
 
-<BaseLayout title={title} description={description} crumbs={crumbs ?? [{ label: title }]}>
+<BaseLayout
+  title={title}
+  description={description}
+  crumbs={crumbs ?? [{ label: title }]}
+  availableLocales={availableLocales}
+  noindex={noindex}
+>
   {math && MathStylesComponent && <MathStylesComponent />}
   {mermaid && MermaidComponent && <MermaidComponent />}
   <article class={articleClass}>

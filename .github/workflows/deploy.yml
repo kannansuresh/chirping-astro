@@ -110,7 +110,22 @@ jobs:
           PUBLIC_GITHUB_HANDLE: ${{ vars.PUBLIC_GITHUB_HANDLE || github.repository_owner }}
           PUBLIC_GITHUB_REPO: ${{ vars.PUBLIC_GITHUB_REPO || github.event.repository.name }}
           PUBLIC_TWITTER_HANDLE: ${{ vars.PUBLIC_TWITTER_HANDLE }}
+          PUBLIC_LINKEDIN_HANDLE: ${{ vars.PUBLIC_LINKEDIN_HANDLE }}
           PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
+          # --- Analytics & Monetization (all optional) ---
+          PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
+          PUBLIC_ADSENSE_ENABLED: ${{ vars.PUBLIC_ADSENSE_ENABLED }}
+          PUBLIC_ADSENSE_CLIENT: ${{ vars.PUBLIC_ADSENSE_CLIENT }}
+          PUBLIC_ADSENSE_SLOT: ${{ vars.PUBLIC_ADSENSE_SLOT }}
+          # --- Support / Sponsor CTA (all optional) ---
+          PUBLIC_SUPPORT_SHOW_ALL: ${{ vars.PUBLIC_SUPPORT_SHOW_ALL }}
+          PUBLIC_SUPPORT_MESSAGE: ${{ vars.PUBLIC_SUPPORT_MESSAGE }}
+          PUBLIC_SUPPORT_LINKS: ${{ vars.PUBLIC_SUPPORT_LINKS }}
+          PUBLIC_SUPPORT_URL: ${{ vars.PUBLIC_SUPPORT_URL }}
+          PUBLIC_SUPPORT_LABEL: ${{ vars.PUBLIC_SUPPORT_LABEL }}
+          PUBLIC_BUYCOFFEE_HANDLE: ${{ vars.PUBLIC_BUYCOFFEE_HANDLE }}
+          PUBLIC_KOFI_HANDLE: ${{ vars.PUBLIC_KOFI_HANDLE }}
+          PUBLIC_GITHUB_SPONSORS_HANDLE: ${{ vars.PUBLIC_GITHUB_SPONSORS_HANDLE }}
           # --- Giscus (all optional) ---
           PUBLIC_GISCUS_ENABLED: ${{ vars.PUBLIC_GISCUS_ENABLED }}
           PUBLIC_GISCUS_REPO: ${{ vars.PUBLIC_GISCUS_REPO }}

@@ -118,7 +118,7 @@ export function formatDate(
   const d = typeof date === 'string' ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return '';
   if (SITE.isoDates) return d.toISOString().slice(0, 10);
-  const lang = locale === 'fr' ? 'fr-FR' : 'en-US';
+  const lang = htmlLang(locale);
   return new Intl.DateTimeFormat(lang, options).format(d);
 }
 
@@ -167,7 +167,7 @@ export function canonicalUrl(pathname: string): string {
 
 /** Pretty label for the language switcher. */
 export function localeLabel(locale: Locale): string {
-  switch (locale) {
+  switch (locale as string) {
     case 'fr':
       return 'Français';
     case 'en':
@@ -178,7 +178,7 @@ export function localeLabel(locale: Locale): string {
 
 /** ISO BCP 47 language tag for `<html lang>` and date formatters. */
 export function htmlLang(locale: Locale): string {
-  switch (locale) {
+  switch (locale as string) {
     case 'fr':
       return 'fr-FR';
     case 'en':

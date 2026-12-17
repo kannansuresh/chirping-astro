@@ -9,7 +9,7 @@ import { defineConfig, fontProviders, svgoOptimizer } from 'astro/config';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 import satteriExternalLinks from 'satteri-external-links';
 import { katex } from '@nullpinter/satteri-katex';
 import { satteriAlert } from './src/plugins/satteri-alert';
@@ -20,10 +20,21 @@ import { satteriMermaid } from './src/plugins/satteri-mermaid.ts';
 
 import { SITE } from './src/config';
 
-const rawBase = (process.env.BASE_PATH ?? '/').replace(/\/$/, '');
-const BASE = rawBase.startsWith('/') ? rawBase : `/${rawBase}`;
+const rawBase = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
+const BASE = rawBase ? (rawBase.startsWith('/') ? rawBase : `/${rawBase}`) : '';
 const SITEMAP_XSL_HREF = `${BASE}/sitemap/styles.xsl`;
 const SKIP_RSS_SITEMAP = process.env.CI_SKIP_RSS_SITEMAP === 'true';
+
+/** Load optional legacy redirect slugs so the sitemap integration excludes them. */
+const legacyRedirectPaths = new Set();
+try {
+  const redirectsMap = JSON.parse(readFileSync('./src/data/redirects.json', 'utf8'));
+  for (const key of Object.keys(redirectsMap)) {
+    legacyRedirectPaths.add(`/${key}/`);
+  }
+} catch {
+  /* ignore */
+}
 
 /**
  * Set of URL path segments that belong to unlisted posts/pages.
@@ -256,6 +267,9 @@ export default defineConfig({
             xslURL: SITEMAP_XSL_HREF,
             filter: (page) => {
               if (page.includes('/draft/') || page.endsWith('/404/')) return false;
+              if (page.includes('/tag/') || page.includes('/category/')) return false;
+              const pathname = new URL(page).pathname;
+              if (legacyRedirectPaths.has(pathname)) return false;
               // Exclude unlisted posts from the sitemap.
               for (const seg of unlistedPathSegments) {
                 if (page.includes(String(seg))) return false;

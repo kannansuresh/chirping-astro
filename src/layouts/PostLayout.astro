@@ -4,8 +4,10 @@ import PostNav from '../components/PostNav.astro';
 import SmartImage from '../components/SmartImage.astro';
 import TableOfContents from '../components/islands/TableOfContents.astro';
 import Giscus from '../components/islands/Giscus.astro';
+import SupportCTA from '../components/SupportCTA.astro';
+import AdSense from '../components/AdSense.astro';
 import { Icon } from 'astro-icon/components';
-import { GISCUS, SITE, type Locale } from '../config';
+import { GISCUS, SITE, SUPPORT, type Locale } from '../config';
 import { useTranslations, stripLocale, formatDate, isoDate, localizedPath } from '../i18n/utils';
 import { readingTime } from '../utils/reading-time';
 import {
@@ -47,6 +49,14 @@ for (const [lang, p] of Object.entries(translations)) {
 const availableLocales = (Object.keys(translationLinks) as Locale[]).sort();
 
 const commentsEnabled = post.data.comments !== false && GISCUS.enabled;
+const explicitSupportOff = post.data.support === false || post.data.buycoffee === false;
+const explicitSupportOn = Boolean(
+  post.data.support ||
+  post.data.buycoffee ||
+  (post.data.supportLinks && post.data.supportLinks.length > 0),
+);
+const supportEnabled = !explicitSupportOff && (explicitSupportOn || SUPPORT.showOnAllPosts);
+const supportMessage = post.data.supportText ?? post.data.buycoffeetext;
 const pathWithoutLocale = stripLocale(Astro.url.pathname);
 
 const heroSrc = heroImageSrc(post);
@@ -179,6 +189,10 @@ if (post.data.mermaid) {
     <div class="prose-chirpy max-w-none">
       <slot />
     </div>
+
+    {supportEnabled && <SupportCTA message={supportMessage} links={post.data.supportLinks} />}
+
+    <AdSense />
 
     {post.data.tags.length > 0 && (
       <footer class="border-base-300 mt-10 flex flex-wrap items-center gap-2 border-t pt-6">

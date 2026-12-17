@@ -1,7 +1,16 @@
 import process from 'node:process';
 import avatarImg from './assets/images/site/avatar.svg';
 import ogDefaultImg from './assets/images/site/og-default.svg';
-import type { GiscusConfig, NavItem, SiteConfig, SocialLink } from './types/config';
+import type {
+  AdSenseConfig,
+  AnalyticsConfig,
+  GiscusConfig,
+  NavItem,
+  SiteConfig,
+  SocialLink,
+  SupportConfig,
+  SupportLink,
+} from './types/config';
 
 /**
  * Global site + theme configuration.
@@ -29,6 +38,7 @@ export type Locale = (typeof locales)[number];
 const GITHUB_HANDLE = import.meta.env.PUBLIC_GITHUB_HANDLE ?? '';
 const GITHUB_REPO = import.meta.env.PUBLIC_GITHUB_REPO ?? 'chirping-astro';
 const TWITTER_HANDLE = import.meta.env.PUBLIC_TWITTER_HANDLE ?? '';
+const LINKEDIN_HANDLE = import.meta.env.PUBLIC_LINKEDIN_HANDLE ?? '';
 const CONTACT_EMAIL = import.meta.env.PUBLIC_CONTACT_EMAIL ?? '';
 const THEME_REPO_URL = 'https://github.com/kannansuresh/chirping-astro';
 
@@ -77,6 +87,10 @@ export const SITE: SiteConfig = {
   autoOgImage: true,
   /** Show a link to the Privacy Policy page in the footer. */
   showPrivacyPolicy: true,
+  /** Emit PNG / Apple Touch / webmanifest favicon links in <head>. */
+  pwaIcons: false,
+  /** Generate legacy `/tag/*` and `/category/*` redirect pages (e.g. for Hugo migrations). */
+  legacyTaxonomyRedirects: false,
   /** Footer text/link controls. */
   footer: {
     /**
@@ -143,6 +157,11 @@ export const SOCIALS: readonly SocialLink[] = [
     href: `https://x.com/${TWITTER_HANDLE}`,
     icon: 'simple-icons:x',
   },
+  LINKEDIN_HANDLE && {
+    label: 'LinkedIn',
+    href: `https://www.linkedin.com/in/${LINKEDIN_HANDLE}`,
+    icon: 'simple-icons:linkedin',
+  },
   CONTACT_EMAIL && {
     label: 'Email',
     href: `mailto:${CONTACT_EMAIL}`,
@@ -170,6 +189,90 @@ export const GISCUS: GiscusConfig = {
   emitMetadata: '0',
   inputPosition: 'bottom',
   loading: 'lazy',
+};
+
+/**
+ * Optional Google Analytics 4 measurement ID (`PUBLIC_GA_ID`).
+ * Loaded only in production builds when set.
+ */
+export const ANALYTICS: AnalyticsConfig = {
+  googleAnalyticsId: import.meta.env.PUBLIC_GA_ID || undefined,
+};
+
+/**
+ * Optional Google AdSense integration. Disabled by default.
+ */
+export const ADSENSE: AdSenseConfig = {
+  enabled: (import.meta.env.PUBLIC_ADSENSE_ENABLED ?? 'false') === 'true',
+  client: import.meta.env.PUBLIC_ADSENSE_CLIENT ?? '',
+  slot: import.meta.env.PUBLIC_ADSENSE_SLOT ?? '',
+};
+
+/**
+ * Build default Support CTA links from env vars (or edit `SUPPORT.links`
+ * directly below for full control over labels, icons, and order).
+ */
+function parseEnvSupportLinks(): SupportLink[] {
+  const raw = import.meta.env.PUBLIC_SUPPORT_LINKS;
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        return parsed.filter((item): item is SupportLink =>
+          Boolean(item && typeof item.label === 'string' && typeof item.url === 'string'),
+        );
+      }
+    } catch {
+      /* ignore malformed JSON */
+    }
+  }
+
+  const out: SupportLink[] = [];
+  const buyCoffeeHandle = import.meta.env.PUBLIC_BUYCOFFEE_HANDLE?.trim();
+  const kofiHandle = import.meta.env.PUBLIC_KOFI_HANDLE?.trim();
+  const ghSponsorsHandle = import.meta.env.PUBLIC_GITHUB_SPONSORS_HANDLE?.trim();
+  const customUrl = import.meta.env.PUBLIC_SUPPORT_URL?.trim();
+
+  if (buyCoffeeHandle) {
+    out.push({
+      label: 'Buy me a coffee',
+      url: `https://www.buymeacoffee.com/${buyCoffeeHandle}`,
+      icon: 'lucide:coffee',
+    });
+  }
+  if (kofiHandle) {
+    out.push({
+      label: 'Support on Ko-fi',
+      url: `https://ko-fi.com/${kofiHandle}`,
+      icon: 'simple-icons:kofi',
+    });
+  }
+  if (ghSponsorsHandle) {
+    out.push({
+      label: 'GitHub Sponsors',
+      url: `https://github.com/sponsors/${ghSponsorsHandle}`,
+      icon: 'lucide:heart',
+    });
+  }
+  if (customUrl) {
+    out.push({
+      label: import.meta.env.PUBLIC_SUPPORT_LABEL?.trim() || 'Support my work',
+      url: customUrl,
+      icon: 'lucide:heart',
+    });
+  }
+  return out;
+}
+
+/**
+ * Multi-provider Support / Tip CTA. Off by default unless a post sets
+ * `support: true` (or `buycoffee: true`), or `showOnAllPosts` is enabled.
+ */
+export const SUPPORT: SupportConfig = {
+  showOnAllPosts: (import.meta.env.PUBLIC_SUPPORT_SHOW_ALL ?? 'false') === 'true',
+  defaultMessage:
+    import.meta.env.PUBLIC_SUPPORT_MESSAGE || 'If you like my work, consider supporting it.',
+  links: parseEnvSupportLinks(),
 };
 
 /**

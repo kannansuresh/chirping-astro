@@ -5,6 +5,7 @@
  * pinned to the bottom.
  */
 
+import { getCollection } from 'astro:content';
 import { SITE, NAV, SOCIALS, type Locale } from '../config';
 import { useTranslations, localizedPath, withBase } from '../i18n/utils';
 import type { UIKey } from '../i18n/ui';
@@ -23,11 +24,54 @@ const avatar = SITE.author.avatar;
 const isStringAvatar = typeof avatar === 'string';
 const avatarSrc = isStringAvatar ? avatar.trim() : '';
 
-const navItems = NAV.map((item) => ({
-  ...item,
-  href: localizedPath(item.href, locale),
-  label: t(`nav.${item.key}` as UIKey),
+const isExternal = (href: string) => /^https?:\/\//i.test(href);
+
+const staticNavItems = NAV.map((item) => ({
+  href: isExternal(item.href) ? item.href : localizedPath(item.href, locale),
+  label: item.label ?? t(`nav.${item.key}` as UIKey),
+  icon: item.icon ?? 'lucide:home',
+  external: isExternal(item.href),
 }));
+
+const existingRoutes = new Set(
+  NAV.filter((item) => !isExternal(item.href)).map((item) => item.href.replace(/\/+$/, '') || '/'),
+);
+
+const allPages = await getCollection('pages');
+const dynamicNavPages = allPages
+  .filter((entry) => {
+    if (import.meta.env.PROD && entry.data.draft) return false;
+    const segs = entry.id.split(/[\\/]/);
+    const entryLocale =
+      segs[0] && (SITE.locales as readonly string[]).includes(segs[0])
+        ? (segs[0] as Locale)
+        : SITE.defaultLocale;
+    const slug = segs
+      .slice(1)
+      .join('/')
+      .replace(/\.(md|mdx)$/i, '');
+    const route = `/${slug}`.replace(/\/+$/, '') || '/';
+    return entryLocale === locale && entry.data.showInNav === true && !existingRoutes.has(route);
+  })
+  .sort((a, b) => {
+    const orderDiff = (a.data.navOrder ?? 100) - (b.data.navOrder ?? 100);
+    return orderDiff !== 0 ? orderDiff : a.data.title.localeCompare(b.data.title);
+  })
+  .map((entry) => {
+    const slug = entry.id
+      .split(/[\\/]/)
+      .slice(1)
+      .join('/')
+      .replace(/\.(md|mdx)$/i, '');
+    return {
+      href: localizedPath(`/${slug}`, locale),
+      label: entry.data.navLabel ?? entry.data.title,
+      icon: entry.data.navIcon ?? 'lucide:file-text',
+      external: false,
+    };
+  });
+
+const navItems = [...staticNavItems, ...dynamicNavPages];
 ---
 
 <aside id="sidebar" class="chirpy-sidebar" aria-label="Sidebar">
@@ -82,14 +126,17 @@ const navItems = NAV.map((item) => ({
         const stripped = item.href.replace(/\/+$/, '') || '/';
         const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
         const isActive =
-          stripped === current ||
-          (stripped !== home.replace(/\/+$/, '') && current.startsWith(stripped + '/'));
+          !item.external &&
+          (stripped === current ||
+            (stripped !== home.replace(/\/+$/, '') && current.startsWith(stripped + '/')));
         return (
           <li>
             <a
               href={item.href}
               aria-current={isActive ? 'page' : undefined}
               class="chirpy-nav-link"
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
             >
               <Icon name={item.icon ?? 'lucide:home'} width={16} height={16} />
               <span>{item.label}</span>

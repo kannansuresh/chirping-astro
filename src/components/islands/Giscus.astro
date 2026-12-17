@@ -83,7 +83,7 @@ const setupSteps = [
       data-emit-metadata={GISCUS.emitMetadata}
       data-input-position={GISCUS.inputPosition}
       data-loading={GISCUS.loading}
-      data-locale={locale === 'fr' ? 'fr' : 'en'}
+      data-locale={(locale as string) === 'fr' ? 'fr' : 'en'}
     />
   )}
 

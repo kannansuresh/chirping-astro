@@ -1,0 +1,37 @@
+---
+import { ADSENSE } from '../config';
+
+const showAd =
+  import.meta.env.PROD && ADSENSE.enabled && Boolean(ADSENSE.client) && Boolean(ADSENSE.slot);
+---
+
+{showAd && (
+  <div class="my-8 text-center" data-adsense-slot>
+    <ins
+      class="adsbygoogle"
+      style="display:block"
+      data-ad-client={ADSENSE.client}
+      data-ad-slot={ADSENSE.slot}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+    />
+  </div>
+)}
+
+{showAd && <script is:inline>
+  (function () {
+    function pushAds() {
+      document.querySelectorAll('[data-adsense-slot] ins.adsbygoogle').forEach(function (el) {
+        if (el.getAttribute('data-adsbygoogle-status') || el.dataset.pushed === 'true') return;
+        el.dataset.pushed = 'true';
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch {
+          /* ignore adblock or uninitialized script */
+        }
+      });
+    }
+    pushAds();
+    document.addEventListener('astro:page-load', pushAds);
+  })();
+</script>}

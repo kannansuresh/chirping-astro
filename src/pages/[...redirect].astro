@@ -1,0 +1,83 @@
+---
+import redirects from '../data/redirects.json';
+import { SITE } from '../config';
+import { withBase } from '../i18n/utils';
+import { getCategoriesWithCount, getTagsWithCount, slugify } from '../utils/posts';
+
+interface Props {
+  target: string;
+}
+
+export async function getStaticPaths() {
+  const paths: Array<{ params: { redirect: string }; props: { target: string } }> = [];
+  const redirectEntries = Object.entries(redirects as Record<string, string>);
+
+  // 1. Legacy post & page URLs from src/data/redirects.json
+  for (const [legacyPath, target] of redirectEntries) {
+    paths.push({
+      params: { redirect: legacyPath },
+      props: { target },
+    });
+  }
+
+  // 2. Optional legacy taxonomy redirects (e.g. Hugo /tag/ -> /tags/, /category/ -> /categories/)
+  if (SITE.legacyTaxonomyRedirects) {
+    paths.push({ params: { redirect: 'tag' }, props: { target: '/tags/' } });
+    paths.push({ params: { redirect: 'category' }, props: { target: '/categories/' } });
+
+    const tags = await getTagsWithCount(SITE.defaultLocale);
+    const seenTagRedirects = new Set<string>();
+    for (const { name } of tags) {
+      const astroSlug = slugify(name);
+      const target = `/tags/${astroSlug}/`;
+      const slugVariant = name
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9.-]+/g, '')
+        .replace(/--+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+      for (const candidate of [astroSlug, slugVariant]) {
+        if (candidate && !seenTagRedirects.has(candidate)) {
+          seenTagRedirects.add(candidate);
+          paths.push({ params: { redirect: `tag/${candidate}` }, props: { target } });
+        }
+      }
+    }
+
+    const categories = await getCategoriesWithCount(SITE.defaultLocale);
+    for (const { name } of categories) {
+      const astroSlug = slugify(name);
+      paths.push({
+        params: { redirect: `category/${astroSlug}` },
+        props: { target: `/categories/${astroSlug}/` },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const { target } = Astro.props;
+const targetPath = withBase(target);
+const canonicalUrl = new URL(targetPath, SITE.url).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Redirecting to {targetPath}</title>
+    <link rel="canonical" href={canonicalUrl} />
+    <meta http-equiv="refresh" content={`0; url=${targetPath}`} />
+    <script is:inline define:vars={{ targetPath }}>
+      window.location.replace(targetPath + window.location.search + window.location.hash);
+    </script>
+  </head>
+  <body data-pagefind-ignore="all">
+    <p>
+      Redirecting to <a href={targetPath}>{canonicalUrl}</a>...
+    </p>
+  </body>
+</html>

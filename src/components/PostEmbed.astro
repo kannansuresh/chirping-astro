@@ -1,0 +1,19 @@
+---
+import { SITE, type Locale } from '../config';
+import { getPostBySlug } from '../utils/posts';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  slug: string;
+  locale?: Locale;
+}
+
+const { slug, locale = SITE.defaultLocale } = Astro.props;
+const post = (await getPostBySlug(locale, slug)) ?? (await getPostBySlug(SITE.defaultLocale, slug));
+---
+
+{post && (
+  <div class="not-prose my-6">
+    <PostCard post={post} locale={post.data.lang} />
+  </div>
+)}

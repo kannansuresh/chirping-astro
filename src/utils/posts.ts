@@ -125,7 +125,7 @@ export async function getPostBySlug(locale: Locale, slug: string): Promise<Post 
 
 /** All translation siblings of a post (other locales sharing translationKey). */
 export async function getTranslations(entry: Post): Promise<Record<Locale, Post | undefined>> {
-  const out: Partial<Record<Locale, Post | undefined>> = {};
+  const out: Record<string, Post | undefined> = {};
   for (const locale of SITE.locales) {
     if (locale === entry.data.lang) {
       out[locale] = entry;
@@ -184,7 +184,7 @@ export function groupByYearMonth(
     if (!months.has(m)) months.set(m, []);
     months.get(m)!.push(post);
   }
-  const lang = locale === 'fr' ? 'fr-FR' : 'en-US';
+  const lang = (locale as string) === 'fr' ? 'fr-FR' : 'en-US';
   const fmt = new Intl.DateTimeFormat(lang, { month: 'long' });
   return Array.from(buckets.entries())
     .sort((a, b) => b[0] - a[0])

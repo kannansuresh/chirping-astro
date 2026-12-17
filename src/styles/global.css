@@ -839,6 +839,8 @@
   font-weight: 600;
 }
 
+@import './custom.css';
+
 /* Hide the native clear (×) the browser adds to <input type="search">. */
 [data-search-input]::-webkit-search-cancel-button,
 [data-search-input]::-webkit-search-decoration {

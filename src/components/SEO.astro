@@ -15,14 +15,14 @@ const { meta } = Astro.props;
 // locale's feed too.
 const primaryFeed = {
   href: localizedPath('/rss.xml', meta.locale),
-  title: `${SITE.title}${meta.locale === 'fr' ? ' (FR)' : ''} — RSS`,
+  title: `${SITE.title}${(meta.locale as string) === 'fr' ? ' (FR)' : ''} — RSS`,
 };
 const otherFeeds = SITE.multilingual
   ? SITE.locales
       .filter((l) => l !== meta.locale)
       .map((l) => ({
         href: localizedPath('/rss.xml', l),
-        title: `${SITE.title}${l === 'fr' ? ' (FR)' : ''} — RSS`,
+        title: `${SITE.title}${(l as string) === 'fr' ? ' (FR)' : ''} — RSS`,
       }))
   : [];
 const sitemapHref = withBase('/sitemap-index.xml');
@@ -52,7 +52,7 @@ const sitemapHref = withBase('/sitemap-index.xml');
 <meta property="og:type" content={meta.type} />
 <meta property="og:url" content={meta.canonical} />
 <meta property="og:image" content={meta.ogImage} />
-<meta property="og:locale" content={meta.locale === 'fr' ? 'fr_FR' : 'en_US'} />
+<meta property="og:locale" content={(meta.locale as string) === 'fr' ? 'fr_FR' : 'en_US'} />
 
 {/* Twitter */}
 <meta name="twitter:card" content="summary_large_image" />

@@ -10,7 +10,7 @@ import SEO from '../components/SEO.astro';
 import BackToTop from '../components/islands/BackToTop.astro';
 import { ClientRouter } from 'astro:transitions';
 import faviconImg from '../assets/images/site/favicon.svg';
-import { SITE, type Locale } from '../config';
+import { ADSENSE, ANALYTICS, SITE, type Locale } from '../config';
 import { detectLocale, htmlLang, useTranslations, stripLocale, withBase } from '../i18n/utils';
 import { buildSeo, type SeoMeta } from '../utils/seo';
 
@@ -38,6 +38,8 @@ interface Props {
    * to scope hreflang alternates. Defaults to all `SITE.locales`.
    */
   availableLocales?: readonly Locale[];
+  /** Emit `<meta name="robots" content="noindex, nofollow">`. */
+  noindex?: boolean;
 }
 
 const {
@@ -53,6 +55,7 @@ const {
   crumbs = [],
   seo,
   availableLocales,
+  noindex,
 } = Astro.props;
 
 const locale: Locale = detectLocale(Astro.url.pathname);
@@ -74,7 +77,11 @@ const meta: SeoMeta =
     modifiedTime,
     tags,
     availableLocales,
+    noindex,
   });
+const gaId = import.meta.env.PROD ? ANALYTICS.googleAnalyticsId : undefined;
+const adsenseClient =
+  import.meta.env.PROD && ADSENSE.enabled && ADSENSE.client ? ADSENSE.client : undefined;
 ---
 
 <!doctype html>
@@ -86,19 +93,47 @@ const meta: SeoMeta =
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f8" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1b1e" />
     <link rel="icon" type="image/svg+xml" href={withBase(faviconImg.src)} />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={`${SITE.title} (EN)`}
-      href={withBase('/rss.xml')}
-    />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={`${SITE.title} (FR)`}
-      href={withBase('/fr/rss.xml')}
-    />
+    {SITE.pwaIcons && (
+      <>
+        <link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon-32x32.png')} />
+        <link rel="icon" type="image/png" sizes="16x16" href={withBase('/favicon-16x16.png')} />
+        <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')} />
+        <link rel="manifest" href={withBase('/site.webmanifest')} />
+        <link rel="mask-icon" href={withBase('/safari-pinned-tab.svg')} color="#2a408e" />
+      </>
+    )}
     <SEO meta={meta} />
+    {gaId && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
+        <script is:inline define:vars={{ gaId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+          window.gtag = gtag;
+          gtag('js', new Date());
+          gtag('config', gaId);
+          document.addEventListener('astro:page-load', function () {
+            if (typeof window.gtag === 'function') {
+              window.gtag('event', 'page_view', {
+                page_location: window.location.href,
+                page_path: window.location.pathname,
+                page_title: document.title,
+              });
+            }
+          });
+        </script>
+      </>
+    )}
+    {adsenseClient && (
+      <script
+        is:inline
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+        crossorigin="anonymous"
+      />
+    )}
     {/* Custom fonts configured via Astro Fonts API */}
     <Font cssVariable="--font-source-sans-3" />
     <Font cssVariable="--font-lato" />

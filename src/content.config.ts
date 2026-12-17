@@ -48,6 +48,23 @@ const baseFrontmatter = ({ image }: SchemaContext) =>
     showFeaturedImage: z.boolean().optional(),
     /** Per-post override of SITE.dynamicPostCardHeight on listing cards. */
     dynamicPostCardHeight: z.boolean().optional(),
+    /** Opt in/out of the Support CTA on this post (defaults to SUPPORT.showOnAllPosts). */
+    support: z.boolean().optional(),
+    /** Custom Support CTA message for this post. */
+    supportText: z.string().optional(),
+    /** Per-post/project support links (overrides site-wide SUPPORT.links). */
+    supportLinks: z
+      .array(
+        z.object({
+          label: z.string().min(1),
+          url: z.url(),
+          icon: z.string().optional(),
+        }),
+      )
+      .optional(),
+    /** Backward-compatible aliases for `support` / `supportText`. */
+    buycoffee: z.boolean().optional(),
+    buycoffeetext: z.string().optional(),
     canonicalURL: z.url().optional(),
     comments: z.boolean().optional(),
     toc: z.boolean().default(true),
@@ -117,6 +134,12 @@ const pages = defineCollection({
       .extend({
         /** Pages don't paginate or appear in archives. */
         showInNav: z.boolean().default(false),
+        /** Optional sidebar label override (defaults to page title). */
+        navLabel: z.string().optional(),
+        /** Optional sidebar icon name (defaults to `lucide:file-text`). */
+        navIcon: z.string().optional(),
+        /** Optional sort order for auto-added nav pages (ascending, default 100). */
+        navOrder: z.number().optional(),
       }),
 });
 

@@ -28,7 +28,7 @@ export interface Props {
 const { locale, availableLocales } = Astro.props;
 const t = useTranslations(locale);
 const allowed = new Set<Locale>([locale, ...((availableLocales ?? SITE.locales) as Locale[])]);
-const otherLocales = SITE.locales.filter((l) => l !== locale && allowed.has(l));
+const otherLocales: readonly Locale[] = SITE.locales.filter((l) => l !== locale && allowed.has(l));
 const fallbackBase = stripLocale(Astro.url.pathname);
 ---
 
