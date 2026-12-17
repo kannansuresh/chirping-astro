@@ -171,7 +171,17 @@ const setupSteps = [
     );
   }
 
-  mountGiscus();
+  function scheduleMount() {
+    // Wait until after the current frame / View Transition swap settles so
+    // Chromium composites the cross-origin Giscus iframe cleanly.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(mountGiscus);
+    });
+  }
+
   document.addEventListener('theme-change', syncTheme);
-  document.addEventListener('astro:page-load', mountGiscus);
+  document.addEventListener('astro:page-load', scheduleMount);
+  if (document.readyState === 'complete') {
+    scheduleMount();
+  }
 </script>
