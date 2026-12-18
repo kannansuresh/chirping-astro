@@ -3,8 +3,10 @@ import { markdownToHtml, mdxToJs } from 'satteri';
 import { satteriAlert } from './satteri-alert';
 import { satteriAsHTML } from './satteri-ashtml';
 import { satteriMermaid } from './satteri-mermaid';
+import { satteriResponsiveTables } from './satteri-responsive-tables';
 
 const mdastPlugins = [satteriAlert(), satteriAsHTML(), satteriMermaid()];
+const hastPlugins = [satteriResponsiveTables()];
 
 describe('satteri plugins in Markdown (.md)', () => {
   test('renders alert blocks to daisyUI HTML', () => {
@@ -36,6 +38,14 @@ describe('satteri plugins in Markdown (.md)', () => {
     expect(html).toContain('<div class="chirpy-mermaid-wrapper" data-mermaid-src="flowchart TD');
     expect(html).toContain('<div class="chirpy-mermaid">flowchart TD');
     expect(html).toContain('A[Start] --&gt; B{Decision}');
+  });
+
+  test('wraps markdown tables in chirpy-table-wrapper div', () => {
+    const src = ['| Prop | Default |', '| ---- | ------- |', '| `id` | `""`    |'].join('\n');
+
+    const { html } = markdownToHtml(src, { mdastPlugins, hastPlugins });
+    expect(html).toContain('<div class="chirpy-table-wrapper"><table>');
+    expect(html).toContain('</table></div>');
   });
 });
 
@@ -72,5 +82,13 @@ describe('satteri plugins in MDX (.mdx)', () => {
     expect(code).toContain('data-mermaid-src="flowchart TD');
     expect(code).toContain('class="chirpy-mermaid"');
     expect(code).toContain('{"{"}{"Decision"}{"}"}');
+  });
+
+  test('wraps markdown tables in chirpy-table-wrapper in MDX', () => {
+    const src = ['| Prop | Default |', '| ---- | ------- |', '| `id` | `""`    |'].join('\n');
+
+    const { code } = mdxToJs(src, { mdastPlugins, hastPlugins, jsx: true });
+    expect(code).toContain('className="chirpy-table-wrapper"');
+    expect(code).toContain('<_components.table>');
   });
 });

@@ -79,8 +79,9 @@ Markdown authoring also includes two custom Sätteri code-block transforms:
     │   └── index.ts           # Re-exports
     ├── icons/                 # Optional custom local SVGs for astro-icon (kept via .gitkeep)
     ├── plugins/
-    │   ├── satteri-ashtml.ts   # `ashtml` fenced code block -> raw HTML (Sätteri mdast)
-    │   └── satteri-alert.ts    # `alert` fenced code block -> daisyUI alert HTML (Sätteri mdast)
+    │   ├── satteri-ashtml.ts             # `ashtml` fenced code block -> raw HTML (Sätteri mdast)
+    │   ├── satteri-alert.ts              # `alert` fenced code block -> daisyUI alert HTML (Sätteri mdast)
+    │   └── satteri-responsive-tables.ts  # Wraps Markdown `<table>` in `.chirpy-table-wrapper` (Sätteri hast)
     ├── layouts/
     │   ├── BaseLayout.astro   # Shell: topbar, sidebar, footer, no-FOUC script
     │   ├── PageLayout.astro   # Wrapper for static pages
@@ -829,4 +830,4 @@ conventions:
 
 ---
 
-*This file was last updated on 2026-12-17.*
+*This file was last updated on 2026-12-18.*

@@ -248,9 +248,9 @@ class QuizInstance {
 
       const bodyEl = qEl.querySelector('.chirpy-quiz-body') as HTMLElement;
       const promptEl = document.createElement('div');
-      promptEl.className = 'chirpy-quiz-prompt space-y-2 mb-4';
+      promptEl.className = 'chirpy-quiz-prompt space-y-2 mb-4 min-w-0';
       const interactiveEl = document.createElement('div');
-      interactiveEl.className = 'chirpy-quiz-interactive space-y-2.5';
+      interactiveEl.className = 'chirpy-quiz-interactive space-y-2.5 min-w-0';
 
       let explanationEl: HTMLElement | null = null;
       const optionEls = new Map<string, HTMLElement>();
@@ -662,9 +662,9 @@ class QuizInstance {
     grid.className = 'grid grid-cols-1 gap-3 md:grid-cols-2';
 
     const leftCol = document.createElement('div');
-    leftCol.className = 'space-y-2';
+    leftCol.className = 'min-w-0 space-y-2';
     const rightCol = document.createElement('div');
-    rightCol.className = 'space-y-2';
+    rightCol.className = 'min-w-0 space-y-2';
 
     const currentMap =
       (this.attempt.answers[q.meta.id] as Record<string, string> | undefined) ?? {};
@@ -680,7 +680,7 @@ class QuizInstance {
       const assignedIndex = assignedRight ? rightOrder.indexOf(assignedRight) : -1;
 
       card.className = [
-        'chirpy-quiz-match-card border-base-300 bg-base-100 rounded-lg border p-3 transition',
+        'chirpy-quiz-match-card border-base-300 bg-base-100 min-w-0 rounded-lg border p-3 transition',
         locked ? 'opacity-90' : 'cursor-pointer',
         isSelected
           ? 'ring-2 ring-primary border-primary bg-primary/5'
@@ -771,7 +771,7 @@ class QuizInstance {
       const pairedLeftIdx = leftEntries.findIndex(([pairId]) => currentMap[pairId] === rightId);
       const card = document.createElement('div');
       card.className = [
-        'chirpy-quiz-match-card border-base-300 bg-base-100 rounded-lg border p-3 transition',
+        'chirpy-quiz-match-card border-base-300 bg-base-100 min-w-0 rounded-lg border p-3 transition',
         locked ? 'opacity-90' : 'cursor-pointer',
         pairedLeftIdx >= 0 ? 'border-primary/60 bg-primary/5' : 'hover:border-primary/60',
       ].join(' ');

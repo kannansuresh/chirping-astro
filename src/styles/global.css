@@ -441,6 +441,7 @@
     @apply text-base-content;
     line-height: 1.75;
     font-size: 1.0625rem;
+    overflow-wrap: break-word;
   }
 
   .prose-chirpy h1,
@@ -543,8 +544,25 @@
     height: auto;
     object-fit: cover;
   }
+  .chirpy-table-wrapper {
+    @apply my-6 max-w-full overflow-x-auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .prose-chirpy .chirpy-table-wrapper > table {
+    @apply my-0;
+  }
   .prose-chirpy table {
     @apply my-6 w-full border-collapse text-left text-sm;
+    overflow-wrap: normal;
+  }
+  @media (max-width: 1023px) {
+    .prose-chirpy > table,
+    .prose-chirpy :not(.chirpy-table-wrapper) > table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
   }
   .prose-chirpy table th,
   .prose-chirpy table td {
@@ -554,9 +572,42 @@
     @apply bg-base-200;
   }
 
+  .prose-chirpy iframe,
+  .prose-chirpy video {
+    max-width: 100%;
+  }
+
+  .prose-chirpy .katex-display {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chirpy-mermaid-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .prose-chirpy .chirpy-mermaid-wrapper {
+    @apply my-6;
+  }
+  .chirpy-mermaid {
+    max-width: 100%;
+  }
+  .chirpy-mermaid svg {
+    max-width: 100%;
+    height: auto;
+  }
+
   /* Callouts (.callout.callout-info / -success / -warning / -error) */
   .callout {
     @apply my-6 rounded-md border-l-4 px-4 py-3;
+  }
+  .prose-chirpy .callout,
+  .prose-chirpy [role='alert'] > * {
+    min-width: 0;
   }
   .callout-info {
     @apply border-info bg-info/10;

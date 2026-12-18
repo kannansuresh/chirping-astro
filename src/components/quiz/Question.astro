@@ -48,7 +48,7 @@ const textMetaEncoded =
 ---
 
 <div
-  class="chirpy-quiz-question border-base-300 bg-base-200/30 rounded-xl border p-4 sm:p-5"
+  class="chirpy-quiz-question border-base-300 bg-base-200/30 min-w-0 rounded-xl border p-4 sm:p-5"
   data-q-id={id}
   data-q-type={type}
   data-q-points={points !== undefined ? String(points) : undefined}
@@ -73,7 +73,7 @@ const textMetaEncoded =
     </button>
   </div>
 
-  <div class="chirpy-quiz-body">
+  <div class="chirpy-quiz-body min-w-0">
     <slot />
   </div>
 

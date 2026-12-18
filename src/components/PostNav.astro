@@ -22,9 +22,9 @@ const t = useTranslations(locale);
     <a
       href={postPath(prev)}
       rel="prev"
-      class="card bg-base-200 hover:bg-base-300 transition-colors"
+      class="card bg-base-200 hover:bg-base-300 min-w-0 transition-colors"
     >
-      <div class="card-body">
+      <div class="card-body min-w-0">
         <p class="text-base-content/70 text-xs tracking-wide uppercase">
           <Icon
             name="lucide:arrow-up"
@@ -45,9 +45,9 @@ const t = useTranslations(locale);
     <a
       href={postPath(next)}
       rel="next"
-      class="card bg-base-200 hover:bg-base-300 transition-colors sm:text-right"
+      class="card bg-base-200 hover:bg-base-300 min-w-0 transition-colors sm:text-right"
     >
-      <div class="card-body">
+      <div class="card-body min-w-0">
         <p class="text-base-content/70 text-xs tracking-wide uppercase">
           {t('post.next')}
           <Icon

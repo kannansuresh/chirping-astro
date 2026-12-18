@@ -17,6 +17,7 @@ import { satteriAsHTML } from './src/plugins/satteri-ashtml';
 import { satteriBaseLinks } from './src/plugins/satteri-base-links';
 import { satteriAutolinkHeadings } from './src/plugins/satteri-autolink-headings.ts';
 import { satteriMermaid } from './src/plugins/satteri-mermaid.ts';
+import { satteriResponsiveTables } from './src/plugins/satteri-responsive-tables.ts';
 
 import { SITE } from './src/config';
 
@@ -207,6 +208,7 @@ export default defineConfig({
           rel: ['nofollow', 'noopener', 'noreferrer'],
         }),
         satteriBaseLinks({ base: BASE }),
+        satteriResponsiveTables(),
       ],
     }),
   },

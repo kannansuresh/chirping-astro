@@ -184,7 +184,7 @@ const i18n: QuizI18nStrings = {
   data-quiz-i18n={JSON.stringify(i18n)}
   data-quiz-ephemeral={ephemeral ? 'true' : undefined}
 >
-  <div class="chirpy-embed-focus-inner">
+  <div class="chirpy-embed-focus-inner min-w-0">
     <div
       data-quiz-history-banner
       data-pagefind-ignore
@@ -193,7 +193,7 @@ const i18n: QuizI18nStrings = {
 
     <header data-pagefind-ignore class="border-base-300 mb-4 flex flex-col gap-3 border-b pb-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
           {title && (
             <h2 class="text-base-content m-0! flex items-center gap-2 text-lg font-bold">
               <Icon
@@ -319,7 +319,7 @@ const i18n: QuizI18nStrings = {
       </button>
     </div>
 
-    <div data-quiz-questions class="space-y-4">
+    <div data-quiz-questions class="min-w-0 space-y-4">
       <slot />
     </div>
 
