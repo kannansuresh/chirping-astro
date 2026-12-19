@@ -444,57 +444,54 @@
     overflow-wrap: break-word;
   }
 
-  .prose-chirpy h1,
-  .prose-chirpy h2,
-  .prose-chirpy h3,
-  .prose-chirpy h4 {
+  .prose-chirpy :where(h1, h2, h3, h4):not(.not-prose, .not-prose *) {
     @apply text-base-content scroll-mt-24 font-semibold tracking-tight;
   }
-  .prose-chirpy h1 {
+  .prose-chirpy :where(h1):not(.not-prose, .not-prose *) {
     @apply mt-8 mb-4 text-3xl;
   }
-  .prose-chirpy h2 {
+  .prose-chirpy :where(h2):not(.not-prose, .not-prose *) {
     @apply border-base-300 mt-10 mb-4 border-b pb-2 text-2xl;
   }
-  .prose-chirpy h3 {
+  .prose-chirpy :where(h3):not(.not-prose, .not-prose *) {
     @apply mt-8 mb-3 text-xl;
   }
-  .prose-chirpy h4 {
+  .prose-chirpy :where(h4):not(.not-prose, .not-prose *) {
     @apply mt-6 mb-2 text-lg;
   }
-  .prose-chirpy p {
+  .prose-chirpy :where(p):not(.not-prose, .not-prose *) {
     @apply my-4;
   }
-  .prose-chirpy a:not(.heading-anchor) {
+  .prose-chirpy :where(a):not(.heading-anchor, .not-prose, .not-prose *) {
     @apply text-primary decoration-primary/30 hover:decoration-primary underline underline-offset-2;
   }
   .prose-chirpy a.heading-anchor {
     @apply text-inherit no-underline;
   }
-  .prose-chirpy ul {
+  .prose-chirpy :where(ul):not(.not-prose, .not-prose *) {
     @apply my-4 list-disc pl-6;
   }
-  .prose-chirpy ol {
+  .prose-chirpy :where(ol):not(.not-prose, .not-prose *) {
     @apply my-4 list-decimal pl-6;
   }
-  .prose-chirpy blockquote {
+  .prose-chirpy :where(blockquote):not(.not-prose, .not-prose *) {
     @apply border-primary/50 bg-base-200 text-base-content/80 my-6 rounded-r-sm border-l-4 px-4 py-2 italic;
   }
-  .prose-chirpy hr {
+  .prose-chirpy :where(hr):not(.not-prose, .not-prose *) {
     @apply border-base-300 my-10;
   }
-  .prose-chirpy code:not(pre code) {
+  .prose-chirpy :where(code):not(pre code, .not-prose, .not-prose *) {
     @apply bg-base-200 text-accent rounded px-1.5 py-0.5 font-mono text-[0.92em];
     font-family: var(--font-mono);
   }
-  .prose-chirpy pre {
+  .prose-chirpy :where(pre):not(.not-prose, .not-prose *) {
     @apply border-base-300 relative my-6 overflow-x-auto rounded-md border p-4 text-sm leading-relaxed;
     font-family: var(--font-mono);
   }
-  .prose-chirpy pre code {
+  .prose-chirpy :where(pre code):not(.not-prose, .not-prose *) {
     @apply bg-transparent p-0;
   }
-  .prose-chirpy img {
+  .prose-chirpy :where(img):not(.not-prose, .not-prose *) {
     @apply border-base-300 mx-auto my-6 rounded-md border;
     max-width: 100%;
     height: auto;
@@ -625,6 +622,153 @@
   /* Alert plugin: only add space when alerts are stacked together. */
   .prose-chirpy div[role='alert'] + div[role='alert'] {
     @apply mt-4;
+  }
+  /* PostCard legacy/list styles above; inline <PostEmbed /> bookmark card below */
+  .chirpy-post-embed {
+    container-type: inline-size;
+    container-name: post-embed;
+  }
+
+  .chirpy-post-embed__link {
+    @apply border-base-300 bg-base-100 text-base-content block overflow-hidden rounded-xl border no-underline transition duration-200;
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--color-base-content) 4%, transparent);
+  }
+
+  .chirpy-post-embed__link:hover {
+    border-color: color-mix(in oklab, var(--color-primary) 45%, var(--color-base-300));
+    transform: translateY(-1px);
+    box-shadow:
+      0 4px 12px -2px color-mix(in oklab, var(--color-base-content) 8%, transparent),
+      0 2px 4px -1px color-mix(in oklab, var(--color-base-content) 4%, transparent);
+  }
+
+  .chirpy-post-embed__link:focus-visible {
+    @apply outline-primary outline-2 outline-offset-2;
+  }
+
+  .chirpy-post-embed__card {
+    @apply relative grid grid-cols-1;
+  }
+
+  .chirpy-post-embed__card::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
+    background: color-mix(in oklab, var(--color-primary) 60%, transparent);
+    transition: background-color 0.2s ease;
+    z-index: 1;
+  }
+
+  .chirpy-post-embed__link:hover .chirpy-post-embed__card::before {
+    background: var(--color-primary);
+  }
+
+  .chirpy-post-embed__body {
+    @apply flex min-w-0 flex-col gap-2 p-4 pl-5 sm:p-5 sm:pl-6;
+  }
+
+  .chirpy-post-embed__eyebrow {
+    @apply flex flex-wrap items-center gap-x-2 gap-y-1 text-xs;
+  }
+
+  .chirpy-post-embed__badge {
+    @apply text-primary inline-flex items-center gap-1.5 font-semibold tracking-wider uppercase;
+    font-size: 0.7rem;
+  }
+
+  .chirpy-post-embed__readtime {
+    @apply text-base-content/55 inline-flex items-center gap-1;
+  }
+
+  .chirpy-post-embed__title {
+    @apply text-base-content m-0 text-[1.0625rem] leading-snug font-bold tracking-tight transition-colors sm:text-[1.125rem];
+    text-wrap: balance;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .chirpy-post-embed__link:hover .chirpy-post-embed__title {
+    @apply text-primary;
+  }
+
+  .chirpy-post-embed__desc {
+    @apply text-base-content/70 m-0 text-sm leading-relaxed;
+    text-wrap: pretty;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .chirpy-post-embed__footer {
+    @apply text-base-content/60 mt-auto flex items-center justify-between gap-3 pt-2 text-xs;
+  }
+
+  .chirpy-post-embed__meta {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1;
+  }
+
+  .chirpy-post-embed__cta {
+    @apply text-primary/85 inline-flex shrink-0 items-center gap-1 font-medium transition-colors;
+  }
+
+  .chirpy-post-embed__link:hover .chirpy-post-embed__cta {
+    @apply text-primary;
+  }
+
+  .chirpy-post-embed__cta-icon {
+    @apply transition-transform duration-200;
+  }
+
+  .chirpy-post-embed__link:hover .chirpy-post-embed__cta-icon {
+    transform: translateX(2px);
+  }
+
+  .chirpy-post-embed__media {
+    @apply border-base-300 bg-base-200 relative overflow-hidden border-t;
+  }
+
+  .chirpy-post-embed__img {
+    @apply m-0 block border-0 object-cover transition-transform duration-300;
+  }
+
+  .chirpy-post-embed__link:hover .chirpy-post-embed__img {
+    transform: scale(1.03);
+  }
+
+  @container post-embed (min-width: 30rem) {
+    .chirpy-post-embed__card:has(> .chirpy-post-embed__media) {
+      grid-template-columns: minmax(0, 1fr) 11.75rem;
+    }
+
+    .chirpy-post-embed__card:has(> .chirpy-post-embed__media) > .chirpy-post-embed__media {
+      @apply border-t-0 border-l;
+      min-height: 100%;
+    }
+  }
+}
+
+/* Unlayered so PostEmbed image sizing overrides Astro's `@layer astro.images`
+   `:where([data-astro-image]) { height: auto }` rule injected later in <head>. */
+.chirpy-post-embed__img {
+  width: 100%;
+  height: 10rem;
+  max-width: none;
+  object-fit: cover;
+}
+
+@container post-embed (min-width: 30rem) {
+  .chirpy-post-embed__card:has(> .chirpy-post-embed__media) .chirpy-post-embed__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
 }
 

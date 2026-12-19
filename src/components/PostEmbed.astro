@@ -1,7 +1,10 @@
 ---
 import { SITE, type Locale } from '../config';
-import { getPostBySlug } from '../utils/posts';
-import PostCard from './PostCard.astro';
+import { formatDate, isoDate, useTranslations } from '../i18n/utils';
+import { getPostBySlug, heroImage, postPath, shouldShowCardHero } from '../utils/posts';
+import { readingTime } from '../utils/reading-time';
+import SmartImage from './SmartImage.astro';
+import { Icon } from 'astro-icon/components';
 
 interface Props {
   slug: string;
@@ -12,10 +15,86 @@ interface Props {
 
 const { slug, locale = SITE.defaultLocale, showFeaturedImage } = Astro.props;
 const post = (await getPostBySlug(locale, slug)) ?? (await getPostBySlug(SITE.defaultLocale, slug));
+
+const postLocale = post?.data.lang ?? locale;
+const t = useTranslations(postLocale);
+const href = post ? postPath(post) : '';
+const heroAsset = post ? heroImage(post) : undefined;
+const hasImage = post
+  ? Boolean(heroAsset) && (showFeaturedImage ?? shouldShowCardHero(post))
+  : false;
+const heroAlt = post?.data.heroImageAlt ?? '';
+const minutes = post ? readingTime(post.body ?? '').minutes : 1;
+const primaryCategory = post?.data.categories[0];
 ---
 
 {post && (
-  <div class="not-prose my-6">
-    <PostCard post={post} locale={post.data.lang} showFeaturedImage={showFeaturedImage} />
-  </div>
+  <aside class="chirpy-post-embed not-prose my-6" aria-label={post.data.title}>
+    <a href={href} class="chirpy-post-embed__link group">
+      <article class="chirpy-post-embed__card">
+        <div class="chirpy-post-embed__body">
+          <div class="chirpy-post-embed__eyebrow">
+            <span class="chirpy-post-embed__badge">
+              <Icon name="lucide:bookmark" width={12} height={12} />
+              <span>{primaryCategory ?? t('embed.article')}</span>
+            </span>
+            <span class="text-base-content/35" aria-hidden="true">
+              ·
+            </span>
+            <span class="chirpy-post-embed__readtime">
+              {minutes} {t('post.readingTime')}
+            </span>
+          </div>
+
+          <div class="chirpy-post-embed__title">{post.data.title}</div>
+
+          {post.data.description && <p class="chirpy-post-embed__desc">{post.data.description}</p>}
+
+          <div class="chirpy-post-embed__footer">
+            <div class="chirpy-post-embed__meta">
+              <span class="inline-flex items-center gap-1">
+                <Icon name="lucide:calendar-days" width={12} height={12} />
+                <time datetime={isoDate(post.data.pubDate)}>
+                  {formatDate(post.data.pubDate, postLocale, {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </time>
+              </span>
+              {post.data.pinned && (
+                <span class="text-primary inline-flex items-center gap-1" title="Pinned">
+                  <Icon name="lucide:pin" width={12} height={12} />
+                </span>
+              )}
+            </div>
+
+            <span class="chirpy-post-embed__cta">
+              <span>{t('embed.readArticle')}</span>
+              <Icon
+                name="lucide:arrow-right"
+                width={13}
+                height={13}
+                class="chirpy-post-embed__cta-icon"
+              />
+            </span>
+          </div>
+        </div>
+
+        {hasImage && heroAsset && (
+          <div class="chirpy-post-embed__media">
+            <SmartImage
+              src={heroAsset}
+              alt={heroAlt}
+              class="chirpy-post-embed__img"
+              loading="lazy"
+              widths={[320, 640]}
+              sizes="(max-width: 639px) 100vw, 192px"
+              quality={75}
+            />
+          </div>
+        )}
+      </article>
+    </a>
+  </aside>
 )}
