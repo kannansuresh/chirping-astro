@@ -15,7 +15,7 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 const posts = await getPosts(locale);
 const groups = groupByYearMonth(posts, locale);
-const showRailAd = ADSENSE.showInRail && groups.length > 0;
+const showRailAd = Boolean(ADSENSE.showInRail) && groups.length > 0;
 ---
 
 <BaseLayout

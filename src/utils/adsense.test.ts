@@ -104,6 +104,22 @@ describe('resolvePostAdPolicy', () => {
       midArticleCount: 2,
     });
   });
+
+  test('supports minimal legacy AdSenseConfig without optional fields', () => {
+    const legacyConfig: AdSenseConfig = {
+      enabled: true,
+      client: 'ca-pub-1234567890123456',
+      slot: '1111111111',
+    };
+    expect(resolvePostAdPolicy({}, legacyConfig, 700, true)).toEqual({
+      enabled: true,
+      showEndAd: true,
+      midArticleCount: 1,
+    });
+    expect(buildAdsTxtContent(legacyConfig)).toBe(
+      'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n',
+    );
+  });
 });
 
 describe('buildAdSlotHtml', () => {

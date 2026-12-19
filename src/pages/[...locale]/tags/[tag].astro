@@ -29,7 +29,7 @@ const { tagName, locale } = Astro.props as Props;
 const { tag } = Astro.params;
 const t = useTranslations(locale);
 const posts = (await getPosts(locale)).filter((p) => p.data.tags.some((tg) => slugify(tg) === tag));
-const showRailAd = ADSENSE.showInRail && posts.length >= 2;
+const showRailAd = Boolean(ADSENSE.showInRail) && posts.length >= 2;
 ---
 
 <BaseLayout

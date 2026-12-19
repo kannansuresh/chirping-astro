@@ -80,8 +80,11 @@ export function resolvePostAdPolicy(
   }
 
   const showEndAd = hasDisplaySlot;
+  const midArticleEnabled = config.midArticle?.enabled ?? true;
+  const minWordsForOne = config.midArticle?.minWordsForOne ?? 600;
+  const minWordsForTwo = config.midArticle?.minWordsForTwo ?? 1600;
 
-  if (postData.adPlacement === 'end-only' || !config.midArticle.enabled || !hasMidSlot) {
+  if (postData.adPlacement === 'end-only' || !midArticleEnabled || !hasMidSlot) {
     return {
       enabled: showEndAd,
       showEndAd,
@@ -90,9 +93,9 @@ export function resolvePostAdPolicy(
   }
 
   let midArticleCount: 0 | 1 | 2 = 0;
-  if (proseWords >= config.midArticle.minWordsForTwo) {
+  if (proseWords >= minWordsForTwo) {
     midArticleCount = 2;
-  } else if (proseWords >= config.midArticle.minWordsForOne) {
+  } else if (proseWords >= minWordsForOne) {
     midArticleCount = 1;
   }
 

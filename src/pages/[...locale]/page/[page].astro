@@ -38,7 +38,7 @@ const start = (current - 1) * pageSize;
 const pagePosts = allPosts.slice(start, start + pageSize);
 
 const hrefForPage = (n: number) => localizedPath(n === 1 ? '/' : `/page/${n}/`, locale);
-const showRailAd = ADSENSE.showInRail && pagePosts.length > 0;
+const showRailAd = Boolean(ADSENSE.showInRail) && pagePosts.length > 0;
 ---
 
 <BaseLayout

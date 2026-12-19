@@ -99,11 +99,11 @@ export interface AnalyticsConfig {
 
 export interface AdSenseMidArticleConfig {
   /** Enable automatic word-count-based mid-article ad injection on posts. Default: `true`. */
-  enabled: boolean;
+  enabled?: boolean;
   /** Minimum code-stripped prose words required to inject 1 mid-article ad. Default: `600`. */
-  minWordsForOne: number;
+  minWordsForOne?: number;
   /** Minimum code-stripped prose words required to inject 2 mid-article ads. Default: `1600`. */
-  minWordsForTwo: number;
+  minWordsForTwo?: number;
 }
 
 export interface AdSenseConfig {
@@ -121,11 +121,11 @@ export interface AdSenseConfig {
    * Show one subtle sticky ad below the right-hand Panel on listing/archive pages (`xl` screens).
    * Defaults to `true` when `sidebarSlot` is configured, otherwise `false`.
    */
-  showInRail: boolean;
+  showInRail?: boolean;
   /** Automatic mid-article injection thresholds (prose words excluding code blocks). */
-  midArticle: AdSenseMidArticleConfig;
+  midArticle?: AdSenseMidArticleConfig;
   /** Optional extra lines appended to `/ads.txt` (e.g. other authorized sellers). */
-  adsTxtExtra: string[];
+  adsTxtExtra?: string[];
 }
 
 export interface SupportLink {

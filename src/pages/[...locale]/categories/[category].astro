@@ -31,7 +31,7 @@ const t = useTranslations(locale);
 const posts = (await getPosts(locale)).filter(
   (p) => p.data.categories && p.data.categories.some((c) => slugify(c) === category),
 );
-const showRailAd = ADSENSE.showInRail && posts.length >= 2;
+const showRailAd = Boolean(ADSENSE.showInRail) && posts.length >= 2;
 ---
 
 <BaseLayout
