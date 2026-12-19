@@ -19,6 +19,11 @@ interface ImportMetaEnv {
   readonly PUBLIC_ADSENSE_ENABLED?: string;
   readonly PUBLIC_ADSENSE_CLIENT?: string;
   readonly PUBLIC_ADSENSE_SLOT?: string;
+  readonly PUBLIC_ADSENSE_IN_ARTICLE_SLOT?: string;
+  readonly PUBLIC_ADSENSE_SIDEBAR_SLOT?: string;
+  readonly PUBLIC_ADSENSE_SHOW_IN_RAIL?: string;
+  readonly PUBLIC_ADSENSE_MID_ARTICLE?: string;
+  readonly PUBLIC_ADSENSE_ADS_TXT_EXTRA?: string;
   readonly PUBLIC_SUPPORT_SHOW_ALL?: string;
   readonly PUBLIC_SUPPORT_MESSAGE?: string;
   readonly PUBLIC_SUPPORT_LINKS?: string;

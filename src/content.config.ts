@@ -76,6 +76,18 @@ const baseFrontmatter = ({ image }: SchemaContext) =>
     buycoffeetext: z.string().optional(),
     canonicalURL: z.url().optional(),
     comments: z.boolean().optional(),
+    /**
+     * Per-post/page toggle for Google AdSense.
+     * Defaults to `false` on `unlisted: true` posts unless explicitly set to `true`.
+     */
+    ads: z.boolean().optional(),
+    /**
+     * Fine-grained per-post ad placement mode:
+     *  - `'auto'` (default): word-count mid-article injection + end-of-post slot
+     *  - `'end-only'`: end-of-post slot only (no mid-article injection)
+     *  - `'none'`: disable all ads on this post
+     */
+    adPlacement: z.enum(['auto', 'end-only', 'none']).optional(),
     toc: z.boolean().default(true),
     /** Pin to top of listings. */
     pinned: z.boolean().default(false),

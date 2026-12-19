@@ -1,0 +1,226 @@
+---
+title: 'How to Set Up Google AdSense Properly in Chirping Astro'
+description: 'A complete, reading-first guide to configuring Google AdSense: creating manual ad units, avoiding Auto Ads pitfalls, setting up ads.txt, GDPR consent (CMP), word-count mid-article injection, and per-post frontmatter overrides.'
+pubDate: 2026-12-20
+tags: [adsense, monetization, ads-txt, gdpr, configuration]
+categories: [Configuration]
+translationKey: adsense-setup-guide
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+
+Chirping Astro takes a **reading-first, granular approach** to Google AdSense. Everything is **disabled by default** (`ADSENSE.enabled = false`), never renders during `bun run dev`, and gives you deterministic control over where ads appear so your typography, code blocks, and View Transitions stay crisp.
+
+<Callout type="info" title="Why granular placements instead of Auto Ads?">
+  Google AdSense Auto Ads can inject banners into narrow sidebars, sticky headers, or right beside
+  code blocks and quizzes—and once `adsbygoogle.js` loads globally, Astro's `<ClientRouter />` keeps
+  it alive across soft navigations. Chirping Astro uses **code-placed units** instead so your layout
+  remains predictable and respectful to readers.
+</Callout>
+
+---
+
+## Step 1: Prepare your AdSense account & Ad Units
+
+Before touching any environment variables, set up your site and ad units inside the [Google AdSense console](https://www.google.com/adsense/):
+
+1. **Add your site** (`https://yourdomain.com`) in **Sites → Add site**.
+2. **Disable Auto Ads (recommended):** Under **Ads → By site → Edit (pencil icon)**, keep **Auto ads** turned **Off**. This prevents Google from injecting unexpected anchor bars, side rails (which collide with the left sidebar), or top banners.
+3. **Create your manual Ad Units** under **Ads → By ad unit**:
+   - **Display ad (Required fallback):** Create one **Responsive Display** unit. Copy its **data-ad-slot** number for `PUBLIC_ADSENSE_SLOT`. This powers the end-of-post slot (between prev/next navigation and comments) and acts as a fallback if specialized slots are omitted.
+   - **In-article ad (Recommended):** Create one **In-article** unit (`fluid`). Copy its slot ID for `PUBLIC_ADSENSE_IN_ARTICLE_SLOT`. Google styles In-article units with softer spacing and typography that blend naturally inside prose columns.
+   - **Desktop Right-Rail Display ad (Optional):** If you want a single sticky unit below _Recently Updated_ / _Trending Tags_ on listing pages (`index`, `/page/[n]`, `/tags/[tag]`, `/categories/[category]`, `/archives`) on `xl` (`>= 1280px`) screens, create a **Display** unit for `PUBLIC_ADSENSE_SIDEBAR_SLOT`.
+
+<Callout type="warning" title="Do not use an In-article slot ID for Display slots (or vice versa)">
+  AdSense ties each slot ID to its unit type. Chirping Astro automatically emits
+  `data-ad-layout="in-article"` + `data-ad-format="fluid"` **only** when
+  `PUBLIC_ADSENSE_IN_ARTICLE_SLOT` is set. If you only provide `PUBLIC_ADSENSE_SLOT`, mid-article
+  placements safely fall back to responsive `auto` formatting.
+</Callout>
+
+---
+
+## Step 2: Configure `.env` or `src/config.ts`
+
+### Option A — Environment variables (`.env` / CI build variables)
+
+Add your values to `.env` locally (never commit secrets, though `PUBLIC_*` AdSense IDs are public by design) or your hosting provider's build environment (Cloudflare Pages, Vercel, Netlify, GitHub Actions Variables):
+
+```env title=".env"
+# Master switch (must be "true" to emit AdSense scripts, slots, and ads.txt record)
+PUBLIC_ADSENSE_ENABLED=true
+
+# Your Publisher ID from AdSense (ca-pub-xxxxxxxxxxxxxxxx)
+PUBLIC_ADSENSE_CLIENT=ca-pub-1234567890123456
+
+# Required default responsive Display unit (end-of-post + fallback)
+PUBLIC_ADSENSE_SLOT=1234567890
+
+# Optional dedicated In-Article unit (recommended for mid-post prose)
+PUBLIC_ADSENSE_IN_ARTICLE_SLOT=2345678901
+
+# Optional desktop right-rail unit on listing/archive pages (xl+ screens)
+PUBLIC_ADSENSE_SIDEBAR_SLOT=3456789012
+PUBLIC_ADSENSE_SHOW_IN_RAIL=true
+
+# Automatic word-count-based mid-article injection (default: true)
+PUBLIC_ADSENSE_MID_ARTICLE=true
+
+# Optional extra lines for /ads.txt (semicolon-separated)
+# PUBLIC_ADSENSE_ADS_TXT_EXTRA=example.com, 12345, RESELLER, abc123
+```
+
+### Option B — Direct TypeScript config (`src/config.ts`)
+
+For full control—including custom word-count thresholds—edit `ADSENSE` in [`src/config.ts`](src/config.ts):
+
+```ts title="src/config.ts"
+export const ADSENSE: AdSenseConfig = {
+  enabled: (import.meta.env.PUBLIC_ADSENSE_ENABLED ?? 'false') === 'true',
+  client: (import.meta.env.PUBLIC_ADSENSE_CLIENT ?? '').trim(),
+  slot: (import.meta.env.PUBLIC_ADSENSE_SLOT ?? '').trim(),
+  inArticleSlot: import.meta.env.PUBLIC_ADSENSE_IN_ARTICLE_SLOT?.trim() || undefined,
+  sidebarSlot: adsenseSidebarSlot,
+  showInRail:
+    (import.meta.env.PUBLIC_ADSENSE_SHOW_IN_RAIL ?? (adsenseSidebarSlot ? 'true' : 'false')) ===
+    'true',
+  midArticle: {
+    enabled: (import.meta.env.PUBLIC_ADSENSE_MID_ARTICLE ?? 'true') === 'true',
+    minWordsForOne: 600,
+    minWordsForTwo: 1600,
+  },
+  adsTxtExtra: adsenseAdsTxtExtra,
+};
+```
+
+---
+
+## Step 3: How placements & word-count injection work
+
+Chirping Astro enforces strict rules to protect reading flow and Core Web Vitals (LCP and CLS):
+
+### Where ads appear (and where they do not)
+
+- **Inside blog posts ([`src/layouts/PostLayout.astro`](src/layouts/PostLayout.astro)):**
+  - **Mid-article:** Injected automatically at build time based on **code-stripped prose word count** (`countProseWords()` ignores fenced code blocks, MDX imports, and HTML tags so short posts with large config snippets aren't stuffed with ads):
+    - **`< 600` prose words:** `0` mid-article ads (end-of-post only).
+    - **`600 – 1,599` prose words:** `1` mid-article ad (~45% down the article).
+    - **`>= 1,600` prose words:** `2` mid-article ads (~35% and ~70% down the article, with enforced minimum spacing).
+  - **End-of-post:** One responsive display unit rendered **between `<PostNav />` and `<Giscus />`** so it never competes directly with `<SupportCTA />` or post tags.
+  - **Right rail on posts:** Left **ad-free** so the sticky Table of Contents stays unobstructed.
+- **Listing & archive pages (`/` home, `/page/[n]`, `/tags/[tag]`, `/categories/[category]`, `/archives`):**
+  - Post cards stay untouched (no jarring in-feed interrupts).
+  - When `showInRail` is enabled (`PUBLIC_ADSENSE_SIDEBAR_SLOT` set or `PUBLIC_ADSENSE_SHOW_IN_RAIL=true`), a single sticky right-rail unit renders below `<Panel />` on `xl` (`>= 1280px`) screens.
+- **Utility & static pages (`404`, `search`, `about`, `privacy`, `tags/index`, `categories/index`):**
+  - Completely ad-free (`adsbygoogle.js` is not even loaded), keeping your site compliant with Google's _"ads on screens without publisher content"_ policy.
+
+### Safe anchor rules for mid-article injection
+
+The injector (`injectMidArticleAds()` in [`src/utils/adsense.ts`](src/utils/adsense.ts)) snaps placements to **natural `<h2>` section breaks** (skipping the first `<h2>` so an ad never appears before section 1), or safe top-level `</p>` breaks if a long essay has no `<h2>` headings. It **never** injects inside `<pre>`, `<blockquote>`, `<ul>`/`<ol>`, `<table>`, `<figure>`, callouts, alerts, or `<Quiz />` blocks.
+
+<Callout type="info" title="CLS & Dark Mode protection">
+  Every ad unit renders inside a `.chirpy-ad-slot` container with a localized `Advertisement` /
+  `Publicité` label, theme-matched borders (`chirpy-light` and `chirpy-dark`), and reserved
+  `min-height` to minimize Cumulative Layout Shift (CLS) while creatives load.
+</Callout>
+
+---
+
+## Step 4: Per-post & manual overrides
+
+You can override ad behavior per post in YAML frontmatter (validated by [`src/content.config.ts`](src/content.config.ts)):
+
+| Frontmatter field | Values                               | Effect                                                                                                                                 |
+| :---------------- | :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
+| `ads`             | `true` \| `false`                    | `false` disables all ads and omits `adsbygoogle.js` on that post. `unlisted: true` posts default to `false` unless `ads: true` is set. |
+| `adPlacement`     | `'auto'` \| `'end-only'` \| `'none'` | `'end-only'` skips mid-article injection while keeping the bottom unit; `'none'` disables all ads on that post.                        |
+
+### Examples
+
+Disable ads completely on a sponsored announcement or release note:
+
+```yaml title="src/content/posts/en/release-notes.md"
+---
+title: 'Chirping Astro v2.0 Release Notes'
+description: 'What changed in this release.'
+pubDate: 2026-12-20
+ads: false
+---
+```
+
+Keep only the end-of-post unit on a long tutorial where mid-article breaks would interrupt flow:
+
+```yaml title="src/content/posts/en/focused-walkthrough.md"
+---
+title: 'Step-by-step Architecture Walkthrough'
+description: 'An uninterrupted deep dive.'
+pubDate: 2026-12-20
+adPlacement: 'end-only'
+---
+```
+
+### Manual placement in `.mdx`
+
+If you import `<AdSense />` manually inside an `.mdx` file, the automatic mid-article injector detects `data-adsense-slot` and **steps aside** so you never get double ads:
+
+```mdx title="src/content/posts/en/custom-layout.mdx"
+import AdSense from '../../../components/AdSense.astro';
+
+## Custom Placement Section
+
+<AdSense variant="in-article" />
+```
+
+---
+
+## Step 5: Verify `/ads.txt`
+
+Google AdSense requires an `ads.txt` file at the **root** of your domain (`https://yourdomain.com/ads.txt`). Chirping Astro generates this automatically via [`src/pages/ads.txt.ts`](src/pages/ads.txt.ts):
+
+- When `ADSENSE.enabled` is `true` and `ADSENSE.client` is a valid `ca-pub-...` (or `pub-...`) ID, building the site emits `dist/ads.txt`:
+
+  ```txt title="dist/ads.txt"
+  google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0
+  ```
+
+- When AdSense is disabled (`ADSENSE.enabled = false`), `/ads.txt` emits an IAB-compliant comment with no seller entries.
+- If you also authorize resellers or secondary networks, add them via `PUBLIC_ADSENSE_ADS_TXT_EXTRA` (semicolon-separated) or `ADSENSE.adsTxtExtra` in `src/config.ts`.
+
+<Callout type="warning" title="Subpath deployments (GitHub Pages project URLs)">
+  AdSense crawlers always fetch `ads.txt` from the **domain root** (`https://example.com/ads.txt`),
+  not from a subpath like `https://user.github.io/chirping-astro/ads.txt`. Use a custom domain (or
+  root-domain hosting) for live AdSense monetization.
+</Callout>
+
+---
+
+## Step 6: GDPR / Consent (CMP) & Privacy Policy
+
+Do **not** build a custom cookie banner from scratch for AdSense. For visitors in the EEA, UK, and Switzerland, Google requires a **Google-certified CMP** supporting **IAB TCF v2.2**:
+
+1. **Enable Google's built-in CMP:** In the AdSense console, open **Privacy & messaging → European regulations (GDPR)** and publish your consent message. `adsbygoogle.js` automatically displays it **only** to visitors in regulated regions—with zero extra JavaScript bundle cost in your theme.
+2. **Update your Privacy Policy:** Edit [`src/content/pages/en/privacy.md`](src/content/pages/en/privacy.md) and [`src/content/pages/fr/privacy.md`](src/content/pages/fr/privacy.md) to disclose Google AdSense cookies and link visitors to [Google Ads Settings](https://adssettings.google.com/).
+
+---
+
+## Step 7: Build, preview & troubleshoot
+
+1. Run a production build and preview locally:
+
+   ```bash
+   bun run build
+   bun run preview
+   ```
+
+   Remember: AdSense **intentionally renders nothing** during `bun run dev` (`import.meta.env.PROD` is `false`). Inspect the built HTML in `dist/` or `bun run preview` to verify `<script src="...adsbygoogle.js...">`, `<aside data-adsense-slot>`, and `/ads.txt`.
+
+2. **Blank ad boxes right after setup?** New sites and newly created ad slots typically take a few hours (or until site review approval completes) before Google starts serving live creatives.
+3. **Ad blockers during testing:** Browser ad blockers block `adsbygoogle.js`. The inline initializer catches errors silently so navigation and View Transitions continue working normally.
+
+---
+
+## Related references
+
+- [Support CTAs, Google Analytics 4, and AdSense](/posts/support-analytics-and-adsense) — overview of monetization and analytics options
+- [Frontmatter reference](/posts/frontmatter-reference) — full post and page Zod schema

@@ -54,6 +54,9 @@ export const messages = {
     'post.copied': 'Copied!',
     'post.author': 'Author',
 
+    'ads.label': 'Advertisement',
+    'ads.regionLabel': 'Sponsored advertisement',
+
     'list.allPosts': 'All posts',
     'list.empty': 'No posts found.',
     'list.tagPosts': 'Posts tagged',
@@ -244,6 +247,9 @@ export const messages = {
     'post.copyLink': 'Copier le lien',
     'post.copied': 'Copié !',
     'post.author': 'Auteur',
+
+    'ads.label': 'Publicité',
+    'ads.regionLabel': 'Annonce publicitaire',
 
     'list.allPosts': 'Tous les articles',
     'list.empty': 'Aucun article.',

@@ -204,12 +204,33 @@ export const ANALYTICS: AnalyticsConfig = {
 };
 
 /**
- * Optional Google AdSense integration. Disabled by default.
+ * Optional Google AdSense integration. Disabled by default (`enabled: false`).
+ *
+ * Uses granular, code-controlled placements (mid-article based on prose word count,
+ * end-of-post before comments, and optional desktop right-rail on listing pages)
+ * rather than unpredictable Auto Ads.
  */
+const adsenseSidebarSlot = import.meta.env.PUBLIC_ADSENSE_SIDEBAR_SLOT?.trim() || undefined;
+const adsenseAdsTxtExtra = (import.meta.env.PUBLIC_ADSENSE_ADS_TXT_EXTRA ?? '')
+  .split(/[\n;]+/)
+  .map((line) => line.trim())
+  .filter(Boolean);
+
 export const ADSENSE: AdSenseConfig = {
   enabled: (import.meta.env.PUBLIC_ADSENSE_ENABLED ?? 'false') === 'true',
-  client: import.meta.env.PUBLIC_ADSENSE_CLIENT ?? '',
-  slot: import.meta.env.PUBLIC_ADSENSE_SLOT ?? '',
+  client: (import.meta.env.PUBLIC_ADSENSE_CLIENT ?? '').trim(),
+  slot: (import.meta.env.PUBLIC_ADSENSE_SLOT ?? '').trim(),
+  inArticleSlot: import.meta.env.PUBLIC_ADSENSE_IN_ARTICLE_SLOT?.trim() || undefined,
+  sidebarSlot: adsenseSidebarSlot,
+  showInRail:
+    (import.meta.env.PUBLIC_ADSENSE_SHOW_IN_RAIL ?? (adsenseSidebarSlot ? 'true' : 'false')) ===
+    'true',
+  midArticle: {
+    enabled: (import.meta.env.PUBLIC_ADSENSE_MID_ARTICLE ?? 'true') === 'true',
+    minWordsForOne: 600,
+    minWordsForTwo: 1600,
+  },
+  adsTxtExtra: adsenseAdsTxtExtra,
 };
 
 /**

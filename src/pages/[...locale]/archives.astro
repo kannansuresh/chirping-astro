@@ -1,5 +1,5 @@
 ---
-import { SITE } from '~/config';
+import { ADSENSE, SITE } from '~/config';
 
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { useTranslations, formatDate } from '~/i18n/utils';
@@ -15,12 +15,15 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 const posts = await getPosts(locale);
 const groups = groupByYearMonth(posts, locale);
+const showRailAd = ADSENSE.showInRail && groups.length > 0;
 ---
 
 <BaseLayout
   title={t('archives.title')}
   pathWithoutLocale="/archives/"
   crumbs={[{ label: t('archives.title') }]}
+  enableAds={showRailAd}
+  showRailAd={showRailAd}
 >
   <header class="mb-6">
     <h1 class="text-3xl font-bold tracking-tight">{t('archives.title')}</h1>

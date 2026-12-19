@@ -174,47 +174,34 @@ Fonctionnement dans [`src/layouts/BaseLayout.astro`](src/layouts/BaseLayout.astr
 
 ---
 
-## Google AdSense (`ADSENSE` & `AdSense.astro`)
+## Google AdSense (`ADSENSE`, `AdSense.astro` & `/ads.txt`)
 
-Google AdSense est désactivé par défaut (`ADSENSE.enabled = false`) et demande trois paramètres :
+Google AdSense est **désactivé par défaut** (`ADSENSE.enabled = false`) et repose sur des **emplacements granulaires respectueux de la lecture** (sans Auto Ads imprévisibles) :
 
 ```env title=".env"
 PUBLIC_ADSENSE_ENABLED=true
 PUBLIC_ADSENSE_CLIENT=ca-pub-xxxxxxxxxxxxxxxx
 PUBLIC_ADSENSE_SLOT=1234567890
+# Emplacements spécialisés et options facultatives :
+# PUBLIC_ADSENSE_IN_ARTICLE_SLOT=2345678901
+# PUBLIC_ADSENSE_SIDEBAR_SLOT=3456789012
+# PUBLIC_ADSENSE_SHOW_IN_RAIL=false
+# PUBLIC_ADSENSE_MID_ARTICLE=true
 ```
 
-Ou dans [`src/config.ts`](src/config.ts) :
+Fonctionnement :
 
-```ts title="src/config.ts"
-export const ADSENSE: AdSenseConfig = {
-  enabled: (import.meta.env.PUBLIC_ADSENSE_ENABLED ?? 'false') === 'true',
-  client: import.meta.env.PUBLIC_ADSENSE_CLIENT ?? '',
-  slot: import.meta.env.PUBLIC_ADSENSE_SLOT ?? '',
-};
-```
+1. **Chargement ciblé du script (`BaseLayout.astro`) :** `adsbygoogle.js` n'est chargé que sur les pages où la publicité est active en production (`import.meta.env.PROD`), gardant `404`, `search`, les pages statiques et les articles `ads: false` totalement propres.
+2. **Injection mi-article selon le nombre de mots (`PostLayout.astro` + `src/utils/adsense.ts`) :** À la compilation, le nombre de mots de prose (hors blocs de code) insère automatiquement 1 ou 2 emplacements avant des titres `<h2>` naturels (`>= 600` mots pour 1, `>= 1600` mots pour 2), plus un bloc de fin entre `<PostNav />` et `<Giscus />`.
+3. **Contrôle par article & `/ads.txt` :** Utilisez `ads: false` ou `adPlacement: 'end-only' | 'none'` dans le frontmatter, et générez `/ads.txt` automatiquement depuis `ADSENSE.client` via [`src/pages/ads.txt.ts`](src/pages/ads.txt.ts).
 
-Voici comment l'intégration sépare proprement les responsabilités :
-
-1. **Script global dans `<head>` (`BaseLayout.astro`) :** Lorsque `import.meta.env.PROD && ADSENSE.enabled && ADSENSE.client` est vrai, `BaseLayout.astro` injecte une seule fois le script `adsbygoogle.js`.
-2. **Bloc responsive dans les articles ([`src/components/AdSense.astro`](src/components/AdSense.astro)) :** `PostLayout.astro` rend `<AdSense />` en bas d'article (après `<SupportCTA />` et avant les tags).
-3. **Garde-fous stricts :** `<AdSense />` n'émet rien à moins que les **quatre** conditions soient réunies : `import.meta.env.PROD`, `ADSENSE.enabled === true`, `ADSENSE.client` non vide et `ADSENSE.slot` non vide.
-4. **Compatibilité View Transitions :** Un script en ligne marque chaque balise `<ins class="adsbygoogle">` initialisée avec `data-pushed="true"` et écoute `astro:page-load`, évitant les doubles appels `adsbygoogle.push({})` lors des navigations côté client.
-
-Si vous souhaitez aussi insérer un bloc publicitaire en milieu d'article dans un long fichier `.mdx`, importez directement `AdSense` :
-
-```mdx title="src/content/posts/fr/long-guide.mdx"
-import AdSense from '../../../components/AdSense.astro';
-
-## Section intermédiaire
-
-<AdSense />
-```
+Pour le guide étape par étape — création des blocs AdSense, gestion des Auto Ads, CMP RGPD et surcharges `.mdx` — consultez l'article dédié **[Configurer Google AdSense proprement](/fr/posts/adsense-setup-guide)**.
 
 ---
 
 ## Références associées
 
+- [Configurer Google AdSense proprement](/fr/posts/adsense-setup-guide) — guide complet AdSense, `ads.txt`, CMP et emplacements
 - [Référence du frontmatter](/fr/posts/frontmatter-reference) — schéma Zod complet des articles et des pages
 - [Composants MDX & callouts](/fr/posts/mdx-components-and-callouts) — `<Callout>`, `<PostEmbed />` et widgets personnalisés
 - [Pages dynamiques, embeds, redirections et CSS](/fr/posts/custom-pages-embeds-and-redirects) — pages dynamiques, redirections et `custom.css`

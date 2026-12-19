@@ -6,6 +6,7 @@ import Sidebar from '../components/Sidebar.astro';
 import Topbar from '../components/Topbar.astro';
 import Footer from '../components/Footer.astro';
 import Panel from '../components/Panel.astro';
+import AdSense from '../components/AdSense.astro';
 import SEO from '../components/SEO.astro';
 import BackToTop from '../components/islands/BackToTop.astro';
 import { ClientRouter } from 'astro:transitions';
@@ -40,6 +41,10 @@ interface Props {
   availableLocales?: readonly Locale[];
   /** Emit `<meta name="robots" content="noindex, nofollow">`. */
   noindex?: boolean;
+  /** Load Google AdSense on this page when globally enabled. Default: `false`. */
+  enableAds?: boolean;
+  /** Render a subtle sticky AdSense unit below the right-hand Panel (`xl` screens). Default: `false`. */
+  showRailAd?: boolean;
 }
 
 const {
@@ -56,6 +61,8 @@ const {
   seo,
   availableLocales,
   noindex,
+  enableAds = false,
+  showRailAd = false,
 } = Astro.props;
 
 const locale: Locale = detectLocale(Astro.url.pathname);
@@ -80,8 +87,9 @@ const meta: SeoMeta =
     noindex,
   });
 const gaId = import.meta.env.PROD ? ANALYTICS.googleAnalyticsId : undefined;
-const adsenseClient =
+const adsenseGlobalClient =
   import.meta.env.PROD && ADSENSE.enabled && ADSENSE.client ? ADSENSE.client : undefined;
+const adsensePageClient = enableAds || showRailAd ? adsenseGlobalClient : undefined;
 ---
 
 <!doctype html>
@@ -126,14 +134,59 @@ const adsenseClient =
         </script>
       </>
     )}
-    {adsenseClient && (
+    {adsensePageClient && (
       <script
         is:inline
         async
-        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsensePageClient}`}
         crossorigin="anonymous"
       />
     )}
+    {adsenseGlobalClient && <script is:inline define:vars={{ adsenseGlobalClient }}>
+      (function () {
+        if (window.__chirpyAdSenseBound) return;
+        window.__chirpyAdSenseBound = true;
+
+        function ensureScript() {
+          if (
+            document.querySelector(
+              'script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]',
+            )
+          ) {
+            return;
+          }
+          var s = document.createElement('script');
+          s.async = true;
+          s.crossOrigin = 'anonymous';
+          s.src =
+            'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' +
+            encodeURIComponent(adsenseGlobalClient);
+          document.head.appendChild(s);
+        }
+
+        function pushAds() {
+          var slots = document.querySelectorAll('[data-adsense-slot] ins.adsbygoogle');
+          if (!slots.length) return;
+          ensureScript();
+          slots.forEach(function (el) {
+            if (el.getAttribute('data-adsbygoogle-status') || el.dataset.pushed === 'true') {
+              return;
+            }
+            el.dataset.pushed = 'true';
+            try {
+              (window.adsbygoogle = window.adsbygoogle || []).push({});
+            } catch {
+              /* ignore adblock or uninitialized script */
+            }
+          });
+        }
+
+        document.addEventListener('astro:page-load', pushAds);
+        if (document.readyState !== 'loading') {
+          pushAds();
+        }
+      })();
+    </script>}
     {/* Custom fonts configured via Astro Fonts API */}
     <Font cssVariable="--font-source-sans-3" />
     <Font cssVariable="--font-lato" />
@@ -191,6 +244,11 @@ const adsenseClient =
           {!hidePanel && (
             <aside class="chirpy-panel-rail" aria-label="Sidebar widgets">
               <Panel locale={locale} />
+              {showRailAd && (
+                <div class="sticky top-20">
+                  <AdSense variant="sidebar" locale={locale} />
+                </div>
+              )}
               <slot name="aside-bottom" />
             </aside>
           )}

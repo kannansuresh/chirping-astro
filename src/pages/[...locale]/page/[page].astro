@@ -2,7 +2,7 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import PostList from '~/components/PostList.astro';
 import Pagination from '~/components/Pagination.astro';
-import { SITE } from '~/config';
+import { ADSENSE, SITE } from '~/config';
 import { localizedPath, useTranslations } from '~/i18n/utils';
 import { getPosts } from '~/utils/posts';
 
@@ -38,11 +38,14 @@ const start = (current - 1) * pageSize;
 const pagePosts = allPosts.slice(start, start + pageSize);
 
 const hrefForPage = (n: number) => localizedPath(n === 1 ? '/' : `/page/${n}/`, locale);
+const showRailAd = ADSENSE.showInRail && pagePosts.length > 0;
 ---
 
 <BaseLayout
   title={`${t('list.allPosts')} — ${t('pagination.page')} ${current}`}
   pathWithoutLocale={`/page/${current}/`}
+  enableAds={showRailAd}
+  showRailAd={showRailAd}
 >
   <header class="mb-6">
     <h1 class="text-3xl font-bold tracking-tight">{t('list.allPosts')}</h1>

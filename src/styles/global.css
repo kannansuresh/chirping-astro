@@ -1135,3 +1135,25 @@ dialog.chirpy-quiz-dialog::backdrop {
     animation: none;
   }
 }
+
+/* ---------- AdSense containers (CLS-safe, theme-aware) ---------- */
+@layer components {
+  .chirpy-ad-slot {
+    @apply border-base-300/80 bg-base-200/45 w-full max-w-full overflow-hidden rounded-lg border px-3 py-3 text-center;
+  }
+  .chirpy-ad-slot__label {
+    @apply text-base-content/50 m-0 mb-2 text-[0.6875rem] leading-none font-semibold tracking-widest uppercase;
+  }
+  .chirpy-ad-slot__frame {
+    @apply flex min-h-[100px] w-full items-center justify-center overflow-hidden;
+  }
+  .chirpy-ad-slot--in-article .chirpy-ad-slot__frame {
+    min-height: 120px;
+  }
+  .chirpy-ad-slot--display .chirpy-ad-slot__frame {
+    min-height: 100px;
+  }
+  .chirpy-ad-slot--sidebar .chirpy-ad-slot__frame {
+    min-height: 250px;
+  }
+}

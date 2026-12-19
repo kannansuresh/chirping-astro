@@ -1,37 +1,50 @@
 ---
-import { ADSENSE } from '../config';
+import { ADSENSE, type Locale } from '../config';
+import { detectLocale, useTranslations } from '../i18n/utils';
+import { buildAdSlotHtml, type AdVariant } from '../utils/adsense';
+
+interface Props {
+  /** Layout variant for styling and ad format selection. */
+  variant?: AdVariant;
+  /** Optional explicit AdSense slot ID override. */
+  slot?: string;
+  /** Locale for the "Advertisement" label (auto-detected if omitted). */
+  locale?: Locale;
+  /** Optional extra gate (defaults to `true`). */
+  enabled?: boolean;
+}
+
+const { variant = 'display', slot, locale: propLocale, enabled = true } = Astro.props;
+
+const locale = propLocale ?? detectLocale(Astro.url.pathname);
+const t = useTranslations(locale);
+
+const resolvedSlot = (
+  slot ??
+  (variant === 'in-article'
+    ? ADSENSE.inArticleSlot || ADSENSE.slot
+    : variant === 'sidebar'
+      ? ADSENSE.sidebarSlot || ADSENSE.slot
+      : ADSENSE.slot)
+).trim();
 
 const showAd =
-  import.meta.env.PROD && ADSENSE.enabled && Boolean(ADSENSE.client) && Boolean(ADSENSE.slot);
+  import.meta.env.PROD &&
+  enabled &&
+  ADSENSE.enabled &&
+  Boolean(ADSENSE.client) &&
+  Boolean(resolvedSlot);
+
+const adHtml = showAd
+  ? buildAdSlotHtml({
+      client: ADSENSE.client,
+      slot: resolvedSlot,
+      variant,
+      label: t('ads.label'),
+      regionLabel: t('ads.regionLabel'),
+      useInArticleLayout: variant === 'in-article' && Boolean(ADSENSE.inArticleSlot) && !slot,
+    })
+  : '';
 ---
 
-{showAd && (
-  <div class="my-8 text-center" data-adsense-slot>
-    <ins
-      class="adsbygoogle"
-      style="display:block"
-      data-ad-client={ADSENSE.client}
-      data-ad-slot={ADSENSE.slot}
-      data-ad-format="auto"
-      data-full-width-responsive="true"
-    />
-  </div>
-)}
-
-{showAd && <script is:inline>
-  (function () {
-    function pushAds() {
-      document.querySelectorAll('[data-adsense-slot] ins.adsbygoogle').forEach(function (el) {
-        if (el.getAttribute('data-adsbygoogle-status') || el.dataset.pushed === 'true') return;
-        el.dataset.pushed = 'true';
-        try {
-          (window.adsbygoogle = window.adsbygoogle || []).push({});
-        } catch {
-          /* ignore adblock or uninitialized script */
-        }
-      });
-    }
-    pushAds();
-    document.addEventListener('astro:page-load', pushAds);
-  })();
-</script>}
+{showAd && <Fragment set:html={adHtml} />}

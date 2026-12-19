@@ -1,0 +1,234 @@
+---
+title: 'Configurer Google AdSense proprement dans Chirping Astro'
+description: 'Guide complet pour activer Google AdSense en préservant la lecture : unités manuelles vs Auto Ads, ads.txt automatique, consentement RGPD (CMP), injection mi-article selon le nombre de mots et contrôle par article.'
+pubDate: 2026-12-20
+tags: [adsense, monetisation, ads-txt, rgpd, configuration]
+categories: [Configuration]
+translationKey: adsense-setup-guide
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+
+Chirping Astro adopte une approche **centrée sur le confort de lecture et le contrôle granulaire** pour Google AdSense. Tout est **désactivé par défaut** (`ADSENSE.enabled = false`), ne s'exécute jamais pendant `bun run dev`, et vous donne un contrôle déterministe sur chaque emplacement afin de préserver la typographie, les blocs de code et les View Transitions.
+
+<Callout type="info" title="Pourquoi des emplacements granulaires plutôt qu'Auto Ads ?">
+  Les annonces automatiques (Auto Ads) d'AdSense peuvent insérer des bannières dans la barre
+  latérale étroite, l'en-tête fixe ou juste à côté d'un bloc de code ou d'un quiz — et une fois
+  `adsbygoogle.js` chargé globalement, `<ClientRouter />` le maintient actif entre navigations.
+  Chirping Astro privilégie des **emplacements pilotés par le code** pour garder une mise en page
+  prévisible et respectueuse du lecteur.
+</Callout>
+
+---
+
+## Étape 1 : Préparer votre compte AdSense et vos blocs d'annonces
+
+Avant de configurer vos variables d'environnement, préparez votre site dans la [console Google AdSense](https://www.google.com/adsense/) :
+
+1. **Ajoutez votre site** (`https://votredomaine.com`) dans **Sites → Ajouter un site**.
+2. **Désactivez les annonces automatiques (recommandé) :** Dans **Annonces → Par site → Modifier**, laissez **Annonces automatiques** désactivées afin d'éviter les bannières flottantes ou latérales qui entreraient en conflit avec la barre latérale et le bouton retour en haut.
+3. **Créez vos blocs manuels** dans **Annonces → Par bloc d'annonces** :
+   - **Annonce Display (obligatoire en repli) :** Créez un bloc **Display responsive** et copiez son identifiant `data-ad-slot` dans `PUBLIC_ADSENSE_SLOT`. Il alimente l'emplacement de fin d'article (entre la navigation précédent/suivant et les commentaires) et sert de repli pour les autres zones.
+   - **Annonce In-article (recommandée) :** Créez un bloc **In-article** (`fluid`) et copiez son ID dans `PUBLIC_ADSENSE_IN_ARTICLE_SLOT`. Google adapte son style et ses marges pour s'intégrer naturellement au cœur du texte.
+   - **Annonce Display barre droite (optionnelle) :** Si vous souhaitez afficher un bloc fixe sous _Mises à jour récentes_ / _Étiquettes en vogue_ sur les pages de listing (`/` accueil, `/page/[n]`, `/tags/[tag]`, `/categories/[category]`, `/archives`) sur grand écran (`xl >= 1280px`), créez un bloc **Display** et renseignez `PUBLIC_ADSENSE_SIDEBAR_SLOT`.
+
+<Callout
+  type="warning"
+  title="Respectez la correspondance entre type de bloc et identifiant de slot"
+>
+  AdSense associe chaque identifiant de slot à un format précis. Chirping Astro n'émet
+  `data-ad-layout="in-article"` + `data-ad-format="fluid"` que lorsque
+  `PUBLIC_ADSENSE_IN_ARTICLE_SLOT` est défini. Si seul `PUBLIC_ADSENSE_SLOT` est renseigné,
+  l'injection mi-article utilise automatiquement le format responsive `auto` compatible Display.
+</Callout>
+
+---
+
+## Étape 2 : Configurer `.env` ou `src/config.ts`
+
+### Option A — Variables d'environnement (`.env` / CI-CD)
+
+Ajoutez vos paramètres dans `.env` en local ou dans les variables d'environnement de votre hébergeur (Cloudflare Pages, Vercel, Netlify, GitHub Actions Variables) :
+
+```env title=".env"
+# Interrupteur principal (doit valoir "true" pour charger AdSense et publier ads.txt)
+PUBLIC_ADSENSE_ENABLED=true
+
+# Identifiant éditeur AdSense (ca-pub-xxxxxxxxxxxxxxxx)
+PUBLIC_ADSENSE_CLIENT=ca-pub-1234567890123456
+
+# Bloc Display responsive par défaut (fin d'article + repli)
+PUBLIC_ADSENSE_SLOT=1234567890
+
+# Bloc In-Article dédié optionnel (recommandé pour le milieu d'article)
+PUBLIC_ADSENSE_IN_ARTICLE_SLOT=2345678901
+
+# Bloc optionnel dans le panneau droit des pages de listing (écrans xl+)
+PUBLIC_ADSENSE_SIDEBAR_SLOT=3456789012
+PUBLIC_ADSENSE_SHOW_IN_RAIL=true
+
+# Injection automatique mi-article selon le nombre de mots (défaut : true)
+PUBLIC_ADSENSE_MID_ARTICLE=true
+
+# Lignes supplémentaires optionnelles pour /ads.txt (séparées par des points-virgules)
+# PUBLIC_ADSENSE_ADS_TXT_EXTRA=example.com, 12345, RESELLER, abc123
+```
+
+### Option B — Configuration TypeScript directe (`src/config.ts`)
+
+Pour ajuster finement tous les réglages — y compris les seuils de mots — modifiez `ADSENSE` dans [`src/config.ts`](src/config.ts) :
+
+```ts title="src/config.ts"
+export const ADSENSE: AdSenseConfig = {
+  enabled: (import.meta.env.PUBLIC_ADSENSE_ENABLED ?? 'false') === 'true',
+  client: (import.meta.env.PUBLIC_ADSENSE_CLIENT ?? '').trim(),
+  slot: (import.meta.env.PUBLIC_ADSENSE_SLOT ?? '').trim(),
+  inArticleSlot: import.meta.env.PUBLIC_ADSENSE_IN_ARTICLE_SLOT?.trim() || undefined,
+  sidebarSlot: adsenseSidebarSlot,
+  showInRail:
+    (import.meta.env.PUBLIC_ADSENSE_SHOW_IN_RAIL ?? (adsenseSidebarSlot ? 'true' : 'false')) ===
+    'true',
+  midArticle: {
+    enabled: (import.meta.env.PUBLIC_ADSENSE_MID_ARTICLE ?? 'true') === 'true',
+    minWordsForOne: 600,
+    minWordsForTwo: 1600,
+  },
+  adsTxtExtra: adsenseAdsTxtExtra,
+};
+```
+
+---
+
+## Étape 3 : Emplacements et injection selon le nombre de mots
+
+Chirping Astro applique des règles strictes pour préserver la lecture et vos Core Web Vitals (LCP et CLS) :
+
+### Où les annonces s'affichent (et où elles sont exclues)
+
+- **Dans les articles ([`src/layouts/PostLayout.astro`](src/layouts/PostLayout.astro)) :**
+  - **Mi-article :** Injecté à la compilation selon le **nombre de mots rédigés** (`countProseWords()` ignore les blocs de code, les imports MDX et les balises HTML afin qu'un article court contenant un long extrait de config ne soit pas surchargé) :
+    - **`< 600` mots de prose :** `0` annonce mi-article (bloc de fin uniquement).
+    - **`600 – 1 599` mots de prose :** `1` annonce mi-article (vers ~45 % du texte).
+    - **`>= 1 600` mots de prose :** `2` annonces mi-article (vers ~35 % et ~70 % du texte, avec un écart minimal garanti).
+  - **Fin d'article :** Un bloc responsive placé **entre `<PostNav />` et `<Giscus />`**, bien séparé de `<SupportCTA />` et des étiquettes.
+  - **Panneau droit des articles :** Garanti **sans publicité** afin de laisser toute la place au sommaire flottant (`TableOfContents`).
+- **Pages de listing et archives (`/`, `/page/[n]`, `/tags/[tag]`, `/categories/[category]`, `/archives`) :**
+  - Les cartes d'articles restent pures (pas d'annonces intercalées).
+  - Si `showInRail` est actif (`PUBLIC_ADSENSE_SIDEBAR_SLOT` défini ou `PUBLIC_ADSENSE_SHOW_IN_RAIL=true`), un seul bloc fixe s'affiche sous `<Panel />` sur grand écran (`xl >= 1280px`).
+- **Pages utilitaires et statiques (`404`, `search`, `about`, `privacy`, `tags/index`, `categories/index`) :**
+  - Aucune annonce et aucun chargement de `adsbygoogle.js`, conformément aux règles AdSense sur les pages sans contenu éditorial.
+
+### Règles d'ancrage sécurisées
+
+L'injecteur (`injectMidArticleAds()` dans [`src/utils/adsense.ts`](src/utils/adsense.ts)) insère les blocs juste avant des intertitres **`<h2>`** naturels (en évitant toujours le premier `<h2>`), ou après un paragraphe `</p>` de premier niveau s'il n'y a pas assez de `<h2>`. Il n'insère **jamais** d'annonce à l'intérieur d'un bloc `<pre>`, `<blockquote>`, d'une liste, d'un tableau, d'une `<figure>`, d'un callout, d'une alerte ou d'un `<Quiz />`.
+
+<Callout type="info" title="Protection CLS & Mode sombre">
+  Chaque emplacement utilise un conteneur `.chirpy-ad-slot` avec une étiquette localisée
+  (`Publicité` / `Advertisement`), des bordures adaptées à `chirpy-light` et `chirpy-dark`, et une
+  hauteur minimale réservée (`min-height`) pour éviter les décalages de mise en page (CLS).
+</Callout>
+
+---
+
+## Étape 4 : Contrôle par article et surcharge manuelle
+
+Vous pouvez piloter l'affichage directement dans le frontmatter YAML de chaque article (validé par [`src/content.config.ts`](src/content.config.ts)) :
+
+| Champ frontmatter | Valeurs                              | Effet                                                                                                                                                            |
+| :---------------- | :----------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ads`             | `true` \| `false`                    | `false` désactive toutes les annonces et n'injecte pas `adsbygoogle.js` sur l'article. Les articles `unlisted: true` valent `false` par défaut sauf `ads: true`. |
+| `adPlacement`     | `'auto'` \| `'end-only'` \| `'none'` | `'end-only'` désactive l'injection mi-article tout en gardant le bloc de fin ; `'none'` coupe toutes les annonces.                                               |
+
+### Exemples
+
+Désactiver totalement la publicité sur une annonce ou une note de version :
+
+```yaml title="src/content/posts/fr/notes-version.md"
+---
+title: 'Notes de version v2.0'
+description: 'Les nouveautés de cette version.'
+pubDate: 2026-12-20
+ads: false
+---
+```
+
+Garder uniquement l'annonce de fin d'article sur un long tutoriel :
+
+```yaml title="src/content/posts/fr/tutoriel-continu.md"
+---
+title: 'Architecture détaillée sans interruption'
+description: 'Lecture fluide de bout en bout.'
+pubDate: 2026-12-20
+adPlacement: 'end-only'
+---
+```
+
+### Placement manuel dans un fichier `.mdx`
+
+Si vous importez `<AdSense />` manuellement dans un fichier `.mdx`, l'injecteur automatique détecte `data-adsense-slot` et **s'efface** afin d'éviter tout doublon :
+
+```mdx title="src/content/posts/fr/mise-en-page-personnalisee.mdx"
+import AdSense from '../../../components/AdSense.astro';
+
+## Section dédiée
+
+<AdSense variant="in-article" />
+```
+
+---
+
+## Étape 5 : Vérifier `/ads.txt`
+
+Google AdSense exige un fichier `ads.txt` à la **racine** de votre domaine (`https://votredomaine.com/ads.txt`). Chirping Astro le génère automatiquement via [`src/pages/ads.txt.ts`](src/pages/ads.txt.ts) :
+
+- Quand `ADSENSE.enabled` vaut `true` et que `ADSENSE.client` est un identifiant `ca-pub-...` (ou `pub-...`) valide, le build produit `dist/ads.txt` :
+
+  ```txt title="dist/ads.txt"
+  google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0
+  ```
+
+- Quand AdSense est désactivé (`ADSENSE.enabled = false`), `/ads.txt` émet un commentaire conforme à la spécification IAB sans vendeur déclaré.
+- Vous pouvez ajouter d'autres vendeurs autorisés via `PUBLIC_ADSENSE_ADS_TXT_EXTRA` (séparés par `;`) ou `ADSENSE.adsTxtExtra` dans `src/config.ts`.
+
+<Callout
+  type="warning"
+  title="Déploiements en sous-dossier (ex. GitHub Pages sans domaine personnalisé)"
+>
+  Les robots d'AdSense cherchent toujours `ads.txt` à la **racine du domaine**
+  (`https://exemple.com/ads.txt`), jamais dans un sous-chemin comme
+  `https://utilisateur.github.io/chirping-astro/ads.txt`. Utilisez un domaine personnalisé (ou un
+  hébergement à la racine) pour la monétisation AdSense.
+</Callout>
+
+---
+
+## Étape 6 : RGPD / Consentement (CMP) et politique de confidentialité
+
+Ne développez **pas** votre propre bannière cookies pour AdSense. Pour les visiteurs situés dans l'EEE, au Royaume-Uni et en Suisse, Google impose une **CMP certifiée par Google** compatible **IAB TCF v2.2** :
+
+1. **Activez la CMP intégrée de Google :** Dans la console AdSense, ouvrez **Confidentialité et messages → Réglementations européennes (RGPD)** et publiez votre message de consentement. `adsbygoogle.js` ne l'affiche automatiquement **qu'aux** visiteurs des régions concernées, sans alourdir votre bundle JavaScript.
+2. **Mettez à jour votre page de confidentialité :** Complétez [`src/content/pages/fr/privacy.md`](src/content/pages/fr/privacy.md) et [`src/content/pages/en/privacy.md`](src/content/pages/en/privacy.md) pour mentionner les cookies AdSense et orienter vers les [Paramètres des annonces Google](https://adssettings.google.com/).
+
+---
+
+## Étape 7 : Compiler, prévisualiser et dépanner
+
+1. Lancez un build de production puis prévisualisez localement :
+
+   ```bash
+   bun run build
+   bun run preview
+   ```
+
+   Rappel : AdSense **ne s'affiche volontairement pas** sous `bun run dev` (`import.meta.env.PROD` vaut `false`). Vérifiez le HTML généré dans `dist/` ou via `bun run preview` pour inspecter `<script src="...adsbygoogle.js...">`, `<aside data-adsense-slot>` et `/ads.txt`.
+
+2. **Blocs vides juste après l'activation ?** Les nouveaux sites et nouveaux créneaux mettent généralement quelques heures (ou attendent la validation du site) avant de diffuser des annonces réelles.
+3. **Bloqueurs de publicité en test :** Les bloqueurs bloquent `adsbygoogle.js`. Le script d'initialisation capture les erreurs silencieusement pour ne jamais perturber la navigation ni les View Transitions.
+
+---
+
+## Références associées
+
+- [Bannières de soutien, Google Analytics 4 et AdSense](/fr/posts/support-analytics-and-adsense) — vue d'ensemble des intégrations
+- [Référence du frontmatter](/fr/posts/frontmatter-reference) — schéma Zod complet des articles et pages

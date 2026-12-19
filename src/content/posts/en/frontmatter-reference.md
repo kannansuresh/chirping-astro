@@ -208,6 +208,20 @@ Per-post toggle for Giscus. If omitted, comments follow the site-wide
 `GISCUS.enabled` setting. Set explicitly to `false` to silence comments
 on a single post (e.g. on this very reference page).
 
+### `ads` and `adPlacement`
+
+```yaml
+ads: false
+adPlacement: 'end-only'
+```
+
+Per-post controls for Google AdSense (when `ADSENSE.enabled` is `true`):
+
+- `ads`: set `false` to disable all ads (and omit `adsbygoogle.js`) on this post. `unlisted: true` posts default to `false` unless `ads: true` is set.
+- `adPlacement`: `'auto'` (default, word-count mid-article injection + end-of-post slot), `'end-only'` (skip mid-article injection), or `'none'` (disable all ads on this post).
+
+See the [AdSense setup guide](/posts/adsense-setup-guide) for full configuration details.
+
 ### `toc`
 
 ```yaml

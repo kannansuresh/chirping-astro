@@ -216,6 +216,20 @@ Bascule par article pour Giscus. Si omis, suit le réglage global
 `GISCUS.enabled`. Mettre explicitement `false` pour désactiver les
 commentaires sur un article (par exemple cette page de référence).
 
+### `ads` et `adPlacement`
+
+```yaml
+ads: false
+adPlacement: 'end-only'
+```
+
+Contrôle par article pour Google AdSense (lorsque `ADSENSE.enabled` vaut `true`) :
+
+- `ads` : mettre `false` pour désactiver toutes les annonces (et ne pas charger `adsbygoogle.js`) sur cet article. Les articles `unlisted: true` valent `false` par défaut sauf `ads: true`.
+- `adPlacement` : `'auto'` (défaut : injection mi-article selon le nombre de mots + bloc de fin), `'end-only'` (uniquement le bloc de fin), ou `'none'` (aucune annonce).
+
+Voir le [guide de configuration Google AdSense](/fr/posts/adsense-setup-guide) pour tous les détails.
+
 ### `toc`
 
 ```yaml

@@ -7,8 +7,14 @@ import Giscus from '../components/islands/Giscus.astro';
 import SupportCTA from '../components/SupportCTA.astro';
 import AdSense from '../components/AdSense.astro';
 import { Icon } from 'astro-icon/components';
-import { GISCUS, SITE, SUPPORT, type Locale } from '../config';
+import { ADSENSE, GISCUS, SITE, SUPPORT, type Locale } from '../config';
 import { useTranslations, stripLocale, formatDate, isoDate, localizedPath } from '../i18n/utils';
+import {
+  buildAdSlotHtml,
+  countProseWords,
+  injectMidArticleAds,
+  resolvePostAdPolicy,
+} from '../utils/adsense';
 import { readingTime } from '../utils/reading-time';
 import {
   type Post,
@@ -38,6 +44,22 @@ interface Props {
 const { post, headings, body, prev, next, locale } = Astro.props;
 const t = useTranslations(locale);
 const minutes = readingTime(body).minutes;
+const proseWords = countProseWords(body);
+const adPolicy = resolvePostAdPolicy(post.data, ADSENSE, proseWords);
+
+let injectedBodyHtml: string | null = null;
+if (adPolicy.midArticleCount > 0) {
+  const renderedHtml = await Astro.slots.render('default');
+  const midAdHtml = buildAdSlotHtml({
+    client: ADSENSE.client,
+    slot: ADSENSE.inArticleSlot || ADSENSE.slot,
+    variant: 'in-article',
+    label: t('ads.label'),
+    regionLabel: t('ads.regionLabel'),
+    useInArticleLayout: Boolean(ADSENSE.inArticleSlot),
+  });
+  injectedBodyHtml = injectMidArticleAds(renderedHtml, adPolicy.midArticleCount, midAdHtml);
+}
 
 // Translation siblings (used by language switcher links).
 const translations = await getTranslations(post);
@@ -119,6 +141,7 @@ if (post.data.mermaid) {
   crumbs={crumbs}
   seo={seo}
   availableLocales={availableLocales}
+  enableAds={adPolicy.enabled}
 >
   {post.data.math && MathStylesComponent && <MathStylesComponent />}
   {post.data.mermaid && MermaidComponent && <MermaidComponent />}
@@ -187,12 +210,10 @@ if (post.data.mermaid) {
     )}
 
     <div class="prose-chirpy max-w-none">
-      <slot />
+      {injectedBodyHtml !== null ? <Fragment set:html={injectedBodyHtml} /> : <slot />}
     </div>
 
     {supportEnabled && <SupportCTA message={supportMessage} links={post.data.supportLinks} />}
-
-    <AdSense />
 
     {post.data.tags.length > 0 && (
       <footer class="border-base-300 mt-10 flex flex-wrap items-center gap-2 border-t pt-6">
@@ -208,6 +229,8 @@ if (post.data.mermaid) {
     )}
 
     <PostNav prev={prev} next={next} locale={locale} />
+
+    {adPolicy.showEndAd && <AdSense variant="display" locale={locale} />}
 
     {commentsEnabled ? (
       <Giscus locale={locale} />

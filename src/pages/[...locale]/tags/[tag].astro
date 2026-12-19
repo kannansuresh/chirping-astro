@@ -1,5 +1,5 @@
 ---
-import { SITE } from '~/config';
+import { ADSENSE, SITE } from '~/config';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import PostList from '~/components/PostList.astro';
 import { useTranslations, localizedPath } from '~/i18n/utils';
@@ -29,6 +29,7 @@ const { tagName, locale } = Astro.props as Props;
 const { tag } = Astro.params;
 const t = useTranslations(locale);
 const posts = (await getPosts(locale)).filter((p) => p.data.tags.some((tg) => slugify(tg) === tag));
+const showRailAd = ADSENSE.showInRail && posts.length >= 2;
 ---
 
 <BaseLayout
@@ -38,6 +39,8 @@ const posts = (await getPosts(locale)).filter((p) => p.data.tags.some((tg) => sl
     { label: t('tags.title'), href: localizedPath('/tags/', locale) },
     { label: `#${tagName}` },
   ]}
+  enableAds={showRailAd}
+  showRailAd={showRailAd}
 >
   <header class="mb-6">
     <p class="text-base-content/70 text-sm tracking-wide uppercase">{t('list.tagPosts')}</p>
