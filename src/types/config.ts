@@ -1,6 +1,9 @@
 import type { Locale } from '../config';
 import type { ImageMetadata } from 'astro';
 
+export type FeaturedImageMode = 'show' | 'hide' | 'list-only' | 'post-only';
+export type FeaturedImageDisplay = 'default' | FeaturedImageMode;
+
 export interface SiteConfig {
   title: string;
   description: string;
@@ -13,7 +16,12 @@ export interface SiteConfig {
   defaultOgImage: string;
   postsPerPage: number;
   isoDates: boolean;
-  showFeaturedImages: boolean;
+  /**
+   * Site-wide default for whether/where posts display their featured image.
+   * Accepts a boolean (`true` = `'show'`, `false` = `'hide'`) or an explicit
+   * mode (`'show' | 'hide' | 'list-only' | 'post-only'`).
+   */
+  showFeaturedImages: boolean | FeaturedImageMode;
   boxedArticles: boolean;
   dynamicPostCardHeight: boolean;
   autoOgImage: boolean;

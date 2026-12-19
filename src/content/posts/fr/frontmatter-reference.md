@@ -114,15 +114,37 @@ L'article compagnon
 [Images à la une & médias](/fr/posts/featured-images-and-media) entre
 dans le détail de l'auteur d'images.
 
+### `featuredImageDisplay`
+
+```yaml
+featuredImageDisplay: 'list-only'
+```
+
+Contrôle où `heroImage` est affichée visuellement (la balise Open Graph
+`og:image` continue d'utiliser `heroImage` dès qu'elle est définie) :
+
+- `'default'` (ou omis) : hérite de `SITE.showFeaturedImages` dans
+  [src/config.ts](src/config.ts) (qui accepte `boolean` ou `'show' | 'hide' | 'list-only' | 'post-only'`).
+- `'show'` : afficher sur les cartes de listing et sur la page d'article.
+- `'hide'` : masquer sur les cartes de listing et sur la page d'article.
+- `'list-only'` : afficher sur les cartes de listing et `<PostEmbed />`, masquer dans l'article.
+- `'post-only'` : masquer sur les cartes de listing, afficher dans l'article.
+
+Préférez `featuredImageDisplay` à `showFeaturedImage`, notamment avec
+les éditeurs visuels de frontmatter qui suppriment les clés booléennes à
+`false`. Consultez le
+[simulateur interactif de visibilité des images à la une](/fr/posts/featured-image-display-playground)
+pour tester toutes les combinaisons en direct.
+
 ### `showFeaturedImage`
 
 ```yaml
 showFeaturedImage: false
 ```
 
-Override par article de `SITE.showFeaturedImages`
-([src/config.ts](src/config.ts)). Mettre `false` pour supprimer la
-bannière sur un article malgré la valeur par défaut.
+Ancien override booléen par article de `SITE.showFeaturedImages` (`true` →
+`'show'`, `false` → `'hide'`). Pris en compte uniquement si
+`featuredImageDisplay` est omis ou vaut `'default'`.
 
 Pour le comportement de hauteur des cartes de listing (fixe vs
 dynamique), utilisez `SITE.dynamicPostCardHeight` dans

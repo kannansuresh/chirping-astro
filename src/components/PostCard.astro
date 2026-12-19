@@ -1,7 +1,7 @@
 ---
 import { SITE, type Locale } from '../config';
 import { formatDate, isoDate } from '../i18n/utils';
-import { type Post, postPath, heroImage, shouldShowHero } from '../utils/posts';
+import { type Post, postPath, heroImage, shouldShowCardHero } from '../utils/posts';
 import SmartImage from './SmartImage.astro';
 import { Icon } from 'astro-icon/components';
 
@@ -9,12 +9,14 @@ interface Props {
   post: Post;
   locale: Locale;
   prioritizeLcp?: boolean;
+  /** Optional per-card override (used by `<PostEmbed />`). */
+  showFeaturedImage?: boolean;
 }
 
-const { post, locale, prioritizeLcp = false } = Astro.props;
+const { post, locale, prioritizeLcp = false, showFeaturedImage } = Astro.props;
 const href = postPath(post);
 const heroAsset = heroImage(post);
-const hasImage = Boolean(heroAsset) && shouldShowHero(post);
+const hasImage = Boolean(heroAsset) && (showFeaturedImage ?? shouldShowCardHero(post));
 const heroAlt = post.data.heroImageAlt ?? '';
 const isDynamicCardHeight = post.data.dynamicPostCardHeight ?? SITE.dynamicPostCardHeight;
 ---

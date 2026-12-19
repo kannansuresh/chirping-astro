@@ -1,0 +1,95 @@
+---
+title: 'Visibilité des images à la une : configuration globale, par article et PostEmbed'
+description: 'Testez en direct SITE.showFeaturedImages, les modes featuredImageDisplay (default, show, hide, list-only, post-only) et les surcharges <PostEmbed />.'
+pubDate: 2026-12-20
+tags: [images, médias, frontmatter, embeds, interactif, tutoriel]
+categories: [Tutoriels]
+translationKey: featured-image-display-playground
+heroImage: ../../../assets/images/posts/featured-images-and-media/coastline.jpg
+heroImageAlt: 'Une longue exposition de vagues sur une côte rocheuse au crépuscule'
+featuredImageDisplay: 'post-only'
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+import PostEmbed from '../../../components/PostEmbed.astro';
+import FeaturedImagePlayground from '../../../components/embeds/FeaturedImagePlayground.astro';
+
+Chirping Astro distingue le fait de **définir** une `heroImage` (qui alimente aussi la balise Open Graph `og:image`) de **l'endroit** où cette image est rendue visuellement sur votre blog.
+
+Vous pouvez contrôler l'affichage à trois niveaux :
+
+1. **Défaut global** via `SITE.showFeaturedImages` dans [`src/config.ts`](src/config.ts) (`boolean | 'show' | 'hide' | 'list-only' | 'post-only'`).
+2. **Override par article** via `featuredImageDisplay` dans le frontmatter (`'default' | 'show' | 'hide' | 'list-only' | 'post-only'`), avec prise en charge de l'ancien booléen `showFeaturedImage`.
+3. **Override par embed** via `<PostEmbed showFeaturedImage={true | false} />` en MDX.
+
+<Callout type="info" title="Démonstration en direct dans cet article">
+  Cet article définit <code>featuredImageDisplay: 'post-only'</code> dans son propre frontmatter —
+  vous voyez la bannière côtière en haut de cette page, tandis que sa carte de listing reste sans
+  image.
+</Callout>
+
+## Simulateur interactif
+
+Ajustez les contrôles ci-dessous pour observer comment chaque combinaison s'applique aux cartes de listing (`PostCard`), aux bannières d'article (`PostLayout`) et aux cartes `<PostEmbed />` :
+
+<FeaturedImagePlayground locale="fr" />
+
+## Les cinq modes de `featuredImageDisplay`
+
+| Mode                    | Carte de listing (`PostCard`) | Bannière d'article (`PostLayout`) | Cas d'usage                                                                 |
+| ----------------------- | ----------------------------- | --------------------------------- | --------------------------------------------------------------------------- |
+| `'default'` _(ou omis)_ | Hérite de `SITE`              | Hérite de `SITE`                  | Articles standards suivant la configuration globale                         |
+| `'show'`                | Affichée                      | Affichée                          | Forcer l'affichage partout, même si `SITE.showFeaturedImages` vaut `'hide'` |
+| `'hide'`                | Masquée                       | Masquée                           | Garder `heroImage` pour `og:image` sans affichage visuel                    |
+| `'list-only'`           | Affichée                      | Masquée                           | Vignette dans les listings, page d'article épurée centrée sur le texte      |
+| `'post-only'`           | Masquée                       | Affichée                          | Cartes de listing compactes, grande bannière dans l'article                 |
+
+<Callout type="success" title="Compatible avec les éditeurs visuels de frontmatter">
+  Comme <code>featuredImageDisplay</code> est une énumération de chaînes (<code>'hide'</code>,{' '}
+  <code>'list-only'</code>, etc.) et non un simple booléen, les outils comme Astro Editor qui
+  suppriment les clés booléennes à <code>false</code> ne risquent plus de retomber par erreur sur{' '}
+  <code>SITE.showFeaturedImages</code>.
+</Callout>
+
+## Surcharges `<PostEmbed />` en direct
+
+Par défaut, `<PostEmbed />` suit la règle de carte de listing de l'article cible (`'show'` ou `'list-only'`). Passez `showFeaturedImage={false}` ou `showFeaturedImage={true}` pour forcer l'affichage sur une intégration précise :
+
+```mdx title="src/content/posts/fr/exemple.mdx"
+import PostEmbed from '../../../components/PostEmbed.astro';
+
+{/* Suit la règle de carte de listing de l'article (défaut) : */}
+
+<PostEmbed slug="featured-images-and-media" locale="fr" />
+
+{/* Masquer la miniature sur cet embed précis : */}
+
+<PostEmbed slug="featured-images-and-media" locale="fr" showFeaturedImage={false} />
+
+{/* Afficher la miniature sur un article en mode post-only ou hide : */}
+
+<PostEmbed slug="featured-image-display-playground" locale="fr" showFeaturedImage={true} />
+```
+
+Voici les deux surcharges rendues **en direct** :
+
+<PostEmbed slug="featured-images-and-media" locale="fr" showFeaturedImage={false} />
+
+<PostEmbed slug="featured-image-display-playground" locale="fr" showFeaturedImage={true} />
+
+## Ordre de priorité
+
+Lorsqu'un article possède une `heroImage`, Chirping Astro résout le mode d'affichage effectif dans cet ordre :
+
+1. `post.data.featuredImageDisplay` (si défini et différent de `'default'`)
+2. `post.data.showFeaturedImage` (repli booléen hérité : `true` → `'show'`, `false` → `'hide'`)
+3. `SITE.showFeaturedImages` (`true` → `'show'`, `false` → `'hide'`, ou `'show' | 'hide' | 'list-only' | 'post-only'`)
+
+Si `heroImage` est absent, rien n'est affiché visuellement quels que soient les drapeaux ou props `<PostEmbed>`. Les métadonnées Open Graph (`og:image`) restent inchangées.
+
+## Guides associés
+
+- [Images à la une & médias](/fr/posts/featured-images-and-media) — stockage des images, optimisation responsive, texte alternatif et `<VideoEmbed>`
+- [Référence du frontmatter](/fr/posts/frontmatter-reference) — schéma complet des articles et pages
+- [Pages dynamiques, PostEmbed, redirections et CSS](/fr/posts/custom-pages-embeds-and-redirects) — `<PostEmbed />` et conventions des widgets personnalisés

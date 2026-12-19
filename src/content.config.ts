@@ -44,7 +44,16 @@ const baseFrontmatter = ({ image }: SchemaContext) =>
     heroImage: z.union([image(), z.string()]).optional(),
     /** Optional alt-text for the hero/featured image. */
     heroImageAlt: z.string().optional(),
-    /** Per-post override of SITE.showFeaturedImages (cards + hero). */
+    /**
+     * Controls where a post's `heroImage` is visually displayed:
+     *  - `'default'`: inherit `SITE.showFeaturedImages`
+     *  - `'show'`: show on listing cards and post page
+     *  - `'hide'`: hide on listing cards and post page
+     *  - `'list-only'`: show on listing cards / `<PostEmbed>` only
+     *  - `'post-only'`: show on post page only
+     */
+    featuredImageDisplay: z.enum(['default', 'show', 'hide', 'list-only', 'post-only']).optional(),
+    /** Legacy per-post boolean override of `SITE.showFeaturedImages` (prefer `featuredImageDisplay`). */
     showFeaturedImage: z.boolean().optional(),
     /** Per-post override of SITE.dynamicPostCardHeight on listing cards. */
     dynamicPostCardHeight: z.boolean().optional(),

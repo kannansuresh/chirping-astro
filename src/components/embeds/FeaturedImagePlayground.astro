@@ -1,0 +1,514 @@
+---
+import { Image } from 'astro:assets';
+import coastline from '../../assets/images/posts/featured-images-and-media/coastline.jpg';
+import EmbedFrame from '../EmbedFrame.astro';
+
+interface Props {
+  /** Optional UI locale ('en' | 'fr'). */
+  locale?: 'en' | 'fr';
+  /** Allow readers to expand the playground into Focus Mode (default: true). */
+  allowFocusMode?: boolean;
+}
+
+const { locale = 'en', allowFocusMode = true } = Astro.props;
+
+const copy =
+  locale === 'fr'
+    ? {
+        heading: 'Simulateur interactif : visibilité des images à la une',
+        siteLabel: 'SITE.showFeaturedImages (src/config.ts)',
+        heroLabel: 'heroImage (frontmatter)',
+        displayLabel: 'featuredImageDisplay (frontmatter)',
+        legacyLabel: 'showFeaturedImage (hérité, optionnel)',
+        embedLabel: 'Prop <PostEmbed showFeaturedImage>',
+        resetBtn: 'Réinitialiser',
+        heroOptions: { set: 'définie (image présente)', missing: 'absente (non définie)' },
+        legacyOptions: { unset: 'non définie', true: 'true', false: 'false' },
+        embedOptions: {
+          unset: 'non définie (suit la carte)',
+          true: 'true (forcer affichage)',
+          false: 'false (forcer masquage)',
+        },
+        siteOptions: {
+          boolTrue: "true (équivaut à 'show')",
+          boolFalse: "false (équivaut à 'hide')",
+          show: "'show'",
+          hide: "'hide'",
+          listOnly: "'list-only'",
+          postOnly: "'post-only'",
+        },
+        displayOptions: {
+          default: 'default (hérite de SITE)',
+          show: 'show (liste + article)',
+          hide: 'hide (masqué partout)',
+          listOnly: 'list-only (liste uniquement)',
+          postOnly: 'post-only (article uniquement)',
+        },
+        resolutionLabel: 'Résolution effective',
+        shown: 'Affichée',
+        hidden: 'Masquée',
+        ogNote: "og:image : utilise toujours heroImage lorsqu'elle est définie",
+        cardHeading: '1. Carte de listing (PostCard)',
+        postHeading: "2. Bannière d'article (PostLayout)",
+        embedHeading: '3. Embed en ligne (<PostEmbed />)',
+        sampleTitle: 'Balade côtière au crépuscule',
+        sampleDesc:
+          'Contrôlez indépendamment où la miniature et la bannière apparaissent sans toucher au HTML.',
+        sampleMeta: '5 min de lecture · Guides',
+        sampleBody1:
+          'Le corps de votre article commence juste sous la bannière (ou juste sous les métadonnées quand la bannière est masquée).',
+        sampleCaption: 'Vagues sur une côte rocheuse au crépuscule',
+        snippetLabel: 'Configuration et frontmatter générés',
+        sources: {
+          noHero: 'Aucune heroImage définie — toujours masquée partout',
+          display: 'Priorité 1 : featuredImageDisplay',
+          legacy: 'Priorité 2 : showFeaturedImage (hérité)',
+          site: 'Priorité 3 : SITE.showFeaturedImages',
+        },
+        embedSources: {
+          noHero: 'Aucune heroImage sur l’article cible',
+          overrideTrue: 'Surcharge embed : showFeaturedImage={true}',
+          overrideFalse: 'Surcharge embed : showFeaturedImage={false}',
+          followsCard: 'Suit la règle de carte de listing',
+        },
+      }
+    : {
+        heading: 'Interactive playground: featured image visibility',
+        siteLabel: 'SITE.showFeaturedImages (src/config.ts)',
+        heroLabel: 'heroImage (frontmatter)',
+        displayLabel: 'featuredImageDisplay (frontmatter)',
+        legacyLabel: 'showFeaturedImage (legacy, optional)',
+        embedLabel: '<PostEmbed showFeaturedImage> prop',
+        resetBtn: 'Reset',
+        heroOptions: { set: 'set (image present)', missing: 'missing (unset)' },
+        legacyOptions: { unset: 'unset', true: 'true', false: 'false' },
+        embedOptions: {
+          unset: 'unset (follows card rule)',
+          true: 'true (force show)',
+          false: 'false (force hide)',
+        },
+        siteOptions: {
+          boolTrue: "true (maps to 'show')",
+          boolFalse: "false (maps to 'hide')",
+          show: "'show'",
+          hide: "'hide'",
+          listOnly: "'list-only'",
+          postOnly: "'post-only'",
+        },
+        displayOptions: {
+          default: 'default (inherit SITE)',
+          show: 'show (list + post)',
+          hide: 'hide (hidden everywhere)',
+          listOnly: 'list-only (listing card only)',
+          postOnly: 'post-only (post hero only)',
+        },
+        resolutionLabel: 'Effective resolution',
+        shown: 'Shown',
+        hidden: 'Hidden',
+        ogNote: 'og:image: still uses heroImage whenever set',
+        cardHeading: '1. Listing Card (PostCard)',
+        postHeading: '2. Article Hero (PostLayout)',
+        embedHeading: '3. Inline Embed (<PostEmbed />)',
+        sampleTitle: 'Coastal Walk at Dusk',
+        sampleDesc:
+          'Control independently where card thumbnails and article hero banners appear without editing layouts.',
+        sampleMeta: '5 min read · Guides',
+        sampleBody1:
+          'Your article prose starts right below the hero banner (or directly below the post header when the hero is hidden).',
+        sampleCaption: 'Waves washing across a rocky coastline at dusk',
+        snippetLabel: 'Resulting configuration & frontmatter',
+        sources: {
+          noHero: 'No heroImage set — always hidden everywhere',
+          display: 'Priority 1: featuredImageDisplay',
+          legacy: 'Priority 2: showFeaturedImage (legacy)',
+          site: 'Priority 3: SITE.showFeaturedImages',
+        },
+        embedSources: {
+          noHero: 'Target post has no heroImage',
+          overrideTrue: 'Embed override: showFeaturedImage={true}',
+          overrideFalse: 'Embed override: showFeaturedImage={false}',
+          followsCard: 'Follows listing card visibility',
+        },
+      };
+
+const playgroundMeta = JSON.stringify({
+  shown: copy.shown,
+  hidden: copy.hidden,
+  sources: copy.sources,
+  embedSources: copy.embedSources,
+});
+---
+
+<EmbedFrame title={copy.heading} allowFocusMode={allowFocusMode} locale={locale}>
+  <div data-featured-playground data-meta={playgroundMeta}>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <label class="flex flex-col gap-1 text-xs font-semibold">
+        <span class="text-base-content/75">{copy.siteLabel}</span>
+        <select class="select select-bordered select-sm w-full" data-fp-site>
+          <option value="true" selected>
+            {copy.siteOptions.boolTrue}
+          </option>
+          <option value="false">{copy.siteOptions.boolFalse}</option>
+          <option value="show">{copy.siteOptions.show}</option>
+          <option value="hide">{copy.siteOptions.hide}</option>
+          <option value="list-only">{copy.siteOptions.listOnly}</option>
+          <option value="post-only">{copy.siteOptions.postOnly}</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-xs font-semibold">
+        <span class="text-base-content/75">{copy.displayLabel}</span>
+        <select class="select select-bordered select-sm w-full" data-fp-display>
+          <option value="default" selected>
+            {copy.displayOptions.default}
+          </option>
+          <option value="show">{copy.displayOptions.show}</option>
+          <option value="hide">{copy.displayOptions.hide}</option>
+          <option value="list-only">{copy.displayOptions.listOnly}</option>
+          <option value="post-only">{copy.displayOptions.postOnly}</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-xs font-semibold">
+        <span class="text-base-content/75">{copy.heroLabel}</span>
+        <select class="select select-bordered select-sm w-full" data-fp-hero>
+          <option value="set" selected>
+            {copy.heroOptions.set}
+          </option>
+          <option value="missing">{copy.heroOptions.missing}</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-xs font-semibold">
+        <span class="text-base-content/75">{copy.legacyLabel}</span>
+        <select class="select select-bordered select-sm w-full" data-fp-legacy>
+          <option value="unset" selected>
+            {copy.legacyOptions.unset}
+          </option>
+          <option value="true">{copy.legacyOptions.true}</option>
+          <option value="false">{copy.legacyOptions.false}</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-xs font-semibold">
+        <span class="text-base-content/75">{copy.embedLabel}</span>
+        <select class="select select-bordered select-sm w-full" data-fp-embed>
+          <option value="unset" selected>
+            {copy.embedOptions.unset}
+          </option>
+          <option value="true">{copy.embedOptions.true}</option>
+          <option value="false">{copy.embedOptions.false}</option>
+        </select>
+      </label>
+
+      <div class="flex items-end">
+        <button type="button" class="btn btn-sm btn-outline w-full" data-fp-reset>
+          {copy.resetBtn}
+        </button>
+      </div>
+    </div>
+
+    {/* Resolution status bar */}
+    <div class="border-base-300 bg-base-100 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-base-content/70 font-semibold uppercase">{copy.resolutionLabel}:</span>
+        <span class="badge badge-sm badge-primary font-mono" data-fp-mode-badge>
+          show
+        </span>
+        <span class="text-base-content/75" data-fp-source-text></span>
+      </div>
+      <span class="text-base-content/65 font-mono text-[11px]" data-fp-og-note>
+        {copy.ogNote}
+      </span>
+    </div>
+
+    {/* Live visual previews */}
+    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {/* 1. Listing Card preview */}
+      <div class="border-base-300 bg-base-100 rounded-md border p-3">
+        <div class="mb-2.5 flex items-center justify-between gap-2">
+          <span class="text-base-content/80 text-xs font-semibold">{copy.cardHeading}</span>
+          <span class="badge badge-sm" data-fp-card-badge></span>
+        </div>
+
+        <div class="border-base-300 bg-base-200/40 grid grid-cols-12 overflow-hidden rounded-md border">
+          <div class="col-span-7 flex flex-col justify-between p-3" data-fp-card-body>
+            <div>
+              <div class="text-base-content text-sm leading-snug font-bold">{copy.sampleTitle}</div>
+              <p class="text-base-content/70 mt-1 mb-0 line-clamp-2 text-xs leading-relaxed">
+                {copy.sampleDesc}
+              </p>
+            </div>
+            <div class="text-base-content/60 mt-2 text-[11px]">{copy.sampleMeta}</div>
+          </div>
+          <div class="col-span-5 overflow-hidden" data-fp-card-img-wrap>
+            <Image
+              src={coastline}
+              alt={copy.sampleCaption}
+              widths={[320, 480]}
+              sizes="200px"
+              class="m-0 h-full min-h-24 w-full rounded-none border-0 object-cover"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Inline PostEmbed preview */}
+      <div class="border-base-300 bg-base-100 rounded-md border p-3">
+        <div class="mb-2.5 flex items-center justify-between gap-2">
+          <span class="text-base-content/80 text-xs font-semibold">{copy.embedHeading}</span>
+          <span class="badge badge-sm" data-fp-embed-badge></span>
+        </div>
+
+        <div class="border-base-300 bg-base-200/40 grid grid-cols-12 overflow-hidden rounded-md border">
+          <div class="col-span-7 flex flex-col justify-between p-3" data-fp-embed-body>
+            <div>
+              <div class="text-base-content text-sm leading-snug font-bold">{copy.sampleTitle}</div>
+              <p class="text-base-content/70 mt-1 mb-0 line-clamp-2 text-xs leading-relaxed">
+                {copy.sampleDesc}
+              </p>
+            </div>
+            <div class="text-base-content/60 mt-2 text-[11px]" data-fp-embed-reason></div>
+          </div>
+          <div class="col-span-5 overflow-hidden" data-fp-embed-img-wrap>
+            <Image
+              src={coastline}
+              alt={copy.sampleCaption}
+              widths={[320, 480]}
+              sizes="200px"
+              class="m-0 h-full min-h-24 w-full rounded-none border-0 object-cover"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Article page hero preview (full width) */}
+      <div class="border-base-300 bg-base-100 rounded-md border p-3 lg:col-span-2">
+        <div class="mb-2.5 flex items-center justify-between gap-2">
+          <span class="text-base-content/80 text-xs font-semibold">{copy.postHeading}</span>
+          <span class="badge badge-sm" data-fp-post-badge></span>
+        </div>
+
+        <div class="border-base-300 bg-base-200/30 rounded-md border p-4">
+          <div class="text-base-content text-base leading-tight font-extrabold">
+            {copy.sampleTitle}
+          </div>
+          <div class="text-base-content/65 mt-1 text-xs">{copy.sampleMeta}</div>
+
+          <div class="mt-3" data-fp-post-img-wrap>
+            <div class="overflow-hidden rounded-md">
+              <Image
+                src={coastline}
+                alt={copy.sampleCaption}
+                widths={[480, 768]}
+                sizes="(max-width: 768px) 100vw, 680px"
+                class="m-0 max-h-40 w-full rounded-none border-0 object-cover"
+              />
+            </div>
+            <div class="text-base-content/65 mt-1 text-center text-[11px] italic">
+              {copy.sampleCaption}
+            </div>
+          </div>
+
+          <p class="text-base-content/80 mt-3 mb-0 text-xs leading-relaxed">{copy.sampleBody1}</p>
+        </div>
+      </div>
+    </div>
+
+    {/* Generated snippets */}
+    <div class="mt-4">
+      <div class="text-base-content/70 mb-1.5 text-xs font-semibold tracking-wide uppercase">
+        {copy.snippetLabel}
+      </div>
+      <pre class="bg-base-300/60 text-base-content m-0 overflow-x-auto rounded-md p-3 font-mono text-xs leading-relaxed"><code data-fp-code /></pre>
+    </div>
+  </div>
+</EmbedFrame>
+
+<script>
+  type Mode = 'show' | 'hide' | 'list-only' | 'post-only';
+
+  interface MetaLabels {
+    shown: string;
+    hidden: string;
+    sources: {
+      noHero: string;
+      display: string;
+      legacy: string;
+      site: string;
+    };
+    embedSources: {
+      noHero: string;
+      overrideTrue: string;
+      overrideFalse: string;
+      followsCard: string;
+    };
+  }
+
+  function normalizeSite(val: string): Mode {
+    if (val === 'true' || val === 'show') return 'show';
+    if (val === 'false' || val === 'hide') return 'hide';
+    if (val === 'list-only' || val === 'post-only') return val;
+    return 'show';
+  }
+
+  function setBadge(el: HTMLElement, visible: boolean, labels: MetaLabels) {
+    el.textContent = visible ? labels.shown : labels.hidden;
+    el.className = visible ? 'badge badge-sm badge-success' : 'badge badge-sm badge-ghost';
+  }
+
+  function initFeaturedPlaygrounds() {
+    document.querySelectorAll<HTMLElement>('[data-featured-playground]').forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const metaRaw = root.dataset.meta;
+      if (!metaRaw) return;
+      const labels = JSON.parse(metaRaw) as MetaLabels;
+
+      const siteEl = root.querySelector<HTMLSelectElement>('[data-fp-site]');
+      const displayEl = root.querySelector<HTMLSelectElement>('[data-fp-display]');
+      const heroEl = root.querySelector<HTMLSelectElement>('[data-fp-hero]');
+      const legacyEl = root.querySelector<HTMLSelectElement>('[data-fp-legacy]');
+      const embedEl = root.querySelector<HTMLSelectElement>('[data-fp-embed]');
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-fp-reset]');
+
+      const modeBadge = root.querySelector<HTMLElement>('[data-fp-mode-badge]');
+      const sourceText = root.querySelector<HTMLElement>('[data-fp-source-text]');
+      const ogNote = root.querySelector<HTMLElement>('[data-fp-og-note]');
+
+      const cardBadge = root.querySelector<HTMLElement>('[data-fp-card-badge]');
+      const cardBody = root.querySelector<HTMLElement>('[data-fp-card-body]');
+      const cardImgWrap = root.querySelector<HTMLElement>('[data-fp-card-img-wrap]');
+
+      const embedBadge = root.querySelector<HTMLElement>('[data-fp-embed-badge]');
+      const embedBody = root.querySelector<HTMLElement>('[data-fp-embed-body]');
+      const embedImgWrap = root.querySelector<HTMLElement>('[data-fp-embed-img-wrap]');
+      const embedReason = root.querySelector<HTMLElement>('[data-fp-embed-reason]');
+
+      const postBadge = root.querySelector<HTMLElement>('[data-fp-post-badge]');
+      const postImgWrap = root.querySelector<HTMLElement>('[data-fp-post-img-wrap]');
+      const codeEl = root.querySelector<HTMLElement>('[data-fp-code]');
+
+      if (
+        !siteEl ||
+        !displayEl ||
+        !heroEl ||
+        !legacyEl ||
+        !embedEl ||
+        !resetBtn ||
+        !modeBadge ||
+        !sourceText ||
+        !ogNote ||
+        !cardBadge ||
+        !cardBody ||
+        !cardImgWrap ||
+        !embedBadge ||
+        !embedBody ||
+        !embedImgWrap ||
+        !embedReason ||
+        !postBadge ||
+        !postImgWrap ||
+        !codeEl
+      ) {
+        return;
+      }
+
+      const render = () => {
+        const siteVal = siteEl.value;
+        const displayVal = displayEl.value;
+        const hasHero = heroEl.value === 'set';
+        const legacyVal = legacyEl.value;
+        const embedVal = embedEl.value;
+
+        let resolvedMode: Mode = normalizeSite(siteVal);
+        let sourceDesc = labels.sources.site;
+
+        if (displayVal !== 'default') {
+          resolvedMode = displayVal as Mode;
+          sourceDesc = labels.sources.display;
+        } else if (legacyVal === 'true' || legacyVal === 'false') {
+          resolvedMode = legacyVal === 'true' ? 'show' : 'hide';
+          sourceDesc = labels.sources.legacy;
+        }
+
+        const showCard = hasHero && (resolvedMode === 'show' || resolvedMode === 'list-only');
+        const showPost = hasHero && (resolvedMode === 'show' || resolvedMode === 'post-only');
+
+        let showEmbed = showCard;
+        let embedDesc = labels.embedSources.followsCard;
+        if (!hasHero) {
+          showEmbed = false;
+          embedDesc = labels.embedSources.noHero;
+        } else if (embedVal === 'true') {
+          showEmbed = true;
+          embedDesc = labels.embedSources.overrideTrue;
+        } else if (embedVal === 'false') {
+          showEmbed = false;
+          embedDesc = labels.embedSources.overrideFalse;
+        }
+
+        modeBadge.textContent = hasHero ? resolvedMode : 'hide';
+        sourceText.textContent = hasHero ? sourceDesc : labels.sources.noHero;
+        ogNote.classList.toggle('opacity-45', !hasHero);
+
+        setBadge(cardBadge, showCard, labels);
+        cardImgWrap.classList.toggle('hidden', !showCard);
+        cardBody.classList.toggle('col-span-7', showCard);
+        cardBody.classList.toggle('col-span-12', !showCard);
+
+        setBadge(embedBadge, showEmbed, labels);
+        embedImgWrap.classList.toggle('hidden', !showEmbed);
+        embedBody.classList.toggle('col-span-7', showEmbed);
+        embedBody.classList.toggle('col-span-12', !showEmbed);
+        embedReason.textContent = embedDesc;
+
+        setBadge(postBadge, showPost, labels);
+        postImgWrap.classList.toggle('hidden', !showPost);
+
+        const siteSnippetVal = siteVal === 'true' || siteVal === 'false' ? siteVal : `'${siteVal}'`;
+        const fmLines = ['---'];
+        if (hasHero) {
+          fmLines.push('heroImage: ../../../assets/images/posts/coastal-walk/coastline.jpg');
+        }
+        if (displayVal !== 'default') {
+          fmLines.push(`featuredImageDisplay: '${displayVal}'`);
+        }
+        if (legacyVal !== 'unset') {
+          fmLines.push(`showFeaturedImage: ${legacyVal}`);
+        }
+        fmLines.push('---');
+
+        const embedProp = embedVal === 'unset' ? '' : ` showFeaturedImage={${embedVal}}`;
+
+        codeEl.textContent = [
+          `// src/config.ts`,
+          `showFeaturedImages: ${siteSnippetVal},`,
+          ``,
+          `# Post frontmatter`,
+          ...fmLines,
+          ``,
+          `{/* MDX PostEmbed */}`,
+          `<PostEmbed slug="coastal-walk"${embedProp} />`,
+        ].join('\n');
+      };
+
+      [siteEl, displayEl, heroEl, legacyEl, embedEl].forEach((el) =>
+        el.addEventListener('change', render),
+      );
+
+      resetBtn.addEventListener('click', () => {
+        siteEl.value = 'true';
+        displayEl.value = 'default';
+        heroEl.value = 'set';
+        legacyEl.value = 'unset';
+        embedEl.value = 'unset';
+        render();
+      });
+
+      render();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initFeaturedPlaygrounds);
+</script>

@@ -1,0 +1,94 @@
+---
+title: 'Featured image visibility: global, per-post, and PostEmbed playground'
+description: 'Interactively test SITE.showFeaturedImages, per-post featuredImageDisplay modes (default, show, hide, list-only, post-only), and <PostEmbed /> overrides.'
+pubDate: 2026-12-20
+tags: [images, media, frontmatter, embeds, interactive, tutorial]
+categories: [Tutorials]
+translationKey: featured-image-display-playground
+heroImage: ../../../assets/images/posts/featured-images-and-media/coastline.jpg
+heroImageAlt: 'A long exposure of waves washing across a rocky coastline at dusk'
+featuredImageDisplay: 'post-only'
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+import PostEmbed from '../../../components/PostEmbed.astro';
+import FeaturedImagePlayground from '../../../components/embeds/FeaturedImagePlayground.astro';
+
+Chirping Astro separates **having** a `heroImage` (which also powers Open Graph `og:image` tags) from **where** that image renders visually on your blog.
+
+You can control visibility at three layers:
+
+1. **Site-wide default** via `SITE.showFeaturedImages` in [`src/config.ts`](src/config.ts) (`boolean | 'show' | 'hide' | 'list-only' | 'post-only'`).
+2. **Per-post override** via `featuredImageDisplay` in frontmatter (`'default' | 'show' | 'hide' | 'list-only' | 'post-only'`), plus the legacy `showFeaturedImage` boolean fallback.
+3. **Per-embed override** via `<PostEmbed showFeaturedImage={true | false} />` in MDX.
+
+<Callout type="info" title="Dogfooding in this post">
+  This article sets <code>featuredImageDisplay: 'post-only'</code> in its own frontmatter — so you
+  see the coastline banner at the top of this page, while its listing card stays text-only.
+</Callout>
+
+## Interactive playground
+
+Adjust the controls below to see how every combination resolves across listing cards (`PostCard`), article hero banners (`PostLayout`), and inline `<PostEmbed />` cards:
+
+<FeaturedImagePlayground />
+
+## All five `featuredImageDisplay` modes
+
+| Mode                       | Listing card (`PostCard`) | Article hero (`PostLayout`) | When to use                                                                 |
+| -------------------------- | ------------------------- | --------------------------- | --------------------------------------------------------------------------- |
+| `'default'` _(or omitted)_ | Inherits `SITE`           | Inherits `SITE`             | Standard posts that follow your global config                               |
+| `'show'`                   | Shown                     | Shown                       | Force-show everywhere, even if `SITE.showFeaturedImages` is `'hide'`        |
+| `'hide'`                   | Hidden                    | Hidden                      | Keep `heroImage` for `og:image` social previews without showing it visually |
+| `'list-only'`              | Shown                     | Hidden                      | Eye-catching thumbnails on the home/tag feeds, clean text-first article     |
+| `'post-only'`              | Hidden                    | Shown                       | Compact text-only listing cards, dramatic hero banner inside the post       |
+
+<Callout type="success" title="Works cleanly with visual frontmatter editors">
+  Because <code>featuredImageDisplay</code> is a string enum (<code>'hide'</code>,{' '}
+  <code>'list-only'</code>, etc.) rather than a bare boolean, editors like Astro Editor that strip{' '}
+  <code>false</code> boolean keys won't accidentally revert your per-post override back to{' '}
+  <code>SITE.showFeaturedImages</code>.
+</Callout>
+
+## Live `<PostEmbed />` overrides
+
+By default, `<PostEmbed />` follows the target post's listing-card rule (`'show'` or `'list-only'`). Pass `showFeaturedImage={false}` or `showFeaturedImage={true}` to override a specific inline embed without changing the target post's frontmatter:
+
+```mdx title="src/content/posts/en/example.mdx"
+import PostEmbed from '../../../components/PostEmbed.astro';
+
+{/* Follow the post's listing-card rule (default): */}
+
+<PostEmbed slug="featured-images-and-media" />
+
+{/* Force-hide the thumbnail on this embed: */}
+
+<PostEmbed slug="featured-images-and-media" showFeaturedImage={false} />
+
+{/* Force-show the thumbnail on a post-only or hidden post: */}
+
+<PostEmbed slug="featured-image-display-playground" showFeaturedImage={true} />
+```
+
+Here are both overrides rendered **live**:
+
+<PostEmbed slug="featured-images-and-media" showFeaturedImage={false} />
+
+<PostEmbed slug="featured-image-display-playground" showFeaturedImage={true} />
+
+## Resolution priority
+
+When a post defines `heroImage`, Chirping Astro resolves the effective display mode in order:
+
+1. `post.data.featuredImageDisplay` (when set and not `'default'`)
+2. `post.data.showFeaturedImage` (legacy boolean fallback: `true` → `'show'`, `false` → `'hide'`)
+3. `SITE.showFeaturedImages` (`true` → `'show'`, `false` → `'hide'`, or `'show' | 'hide' | 'list-only' | 'post-only'`)
+
+If `heroImage` is missing, nothing is rendered visually regardless of any flag or `<PostEmbed>` prop. Open Graph (`og:image`) metadata is unaffected by these visual display settings.
+
+## Related guides
+
+- [Featured images & media](/posts/featured-images-and-media) — asset storage, responsive optimization, alt text, and `<VideoEmbed>`
+- [Frontmatter reference](/posts/frontmatter-reference) — complete post and page schema reference
+- [Dynamic pages, PostEmbed, redirects, and custom CSS](/posts/custom-pages-embeds-and-redirects) — `<PostEmbed />` and custom embed conventions

@@ -107,19 +107,25 @@ Le hero apparaît à deux endroits :
 Les deux sont contrôlés par :
 
 - `SITE.showFeaturedImages` dans
-  [`src/config.ts`](src/config.ts) — défaut global.
+  [`src/config.ts`](src/config.ts) — défaut global
+  (`boolean | 'show' | 'hide' | 'list-only' | 'post-only'`).
 - `SITE.dynamicPostCardHeight` dans [`src/config.ts`](src/config.ts)
   — contrôle si les cartes de listing avec vignette gardent une
   hauteur desktop fixe (`false`) ou peuvent s'étendre pour des extraits
   plus longs (`true`).
-- `showFeaturedImage` par article — override le défaut global.
+- `featuredImageDisplay` par article — `'default'`, `'show'`, `'hide'`,
+  `'list-only'` ou `'post-only'` (recommandé par rapport au booléen
+  hérité `showFeaturedImage`).
+- `showFeaturedImage` par article — ancien override booléen (`true` / `false`),
+  toujours pris en charge en repli quand `featuredImageDisplay` est omis ou vaut `'default'`.
 - `heroImage` par article — fournit la source réelle.
 
 Si `heroImage` est absent, aucun hero n'est rendu, drapeaux ou non.
-Si `heroImage` est présent mais `showFeaturedImage: false`, la page
-de l'article est sans image — mais la carte sur les listings peut
-toujours utiliser le hero, selon votre personnalisation de mise en
-page.
+Si `heroImage` est présent, `featuredImageDisplay` permet de tout masquer
+(`'hide'`), d'afficher uniquement sur les cartes de listing (`'list-only'`)
+ou uniquement dans l'article (`'post-only'`). Essayez le
+[simulateur interactif de visibilité des images à la une](/fr/posts/featured-image-display-playground)
+pour tester chaque combinaison en direct.
 
 Si vos listings paraissent trop rigides (ou trop irréguliers), c'est le
 réglage global à ajuster sans modifier le markup des composants.
@@ -233,8 +239,9 @@ carte, donc un alt bien écrit sert les deux contextes.
   c'est possible — seul le premier passe par l'optimiseur.
 
 <Callout type="info" title="Astuce">
-  Mettez <code>showFeaturedImage: false</code> sur les articles très textuels où le hero n'apporte
-  rien — le lecteur entre directement dans les mots.
+  Mettez <code>featuredImageDisplay: 'hide'</code> (ou <code>'list-only'</code>) sur les articles
+  très textuels où la bannière n'apporte rien — le lecteur entre directement dans les mots tout en
+  conservant <code>heroImage</code> pour <code>og:image</code>.
 </Callout>
 
 ## Cadre final

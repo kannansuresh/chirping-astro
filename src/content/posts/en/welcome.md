@@ -67,6 +67,7 @@ image; and so on.
 | Comments                  | [Comments with Giscus](/posts/comments-with-giscus)                                             |
 | Theming                   | [Theming & dark mode](/posts/theming-and-dark-mode)                                             |
 | Featured images           | [Featured images & media](/posts/featured-images-and-media)                                     |
+| Featured image playground | [Featured image visibility playground](/posts/featured-image-display-playground)                |
 | Unlisted posts            | [Unlisted posts: share without publishing](/posts/unlisted-posts)                               |
 | Support, GA4 & AdSense    | [Support CTAs, Google Analytics 4, and AdSense](/posts/support-analytics-and-adsense)           |
 | Pages, embeds & redirects | [Dynamic pages, PostEmbed, redirects, and custom CSS](/posts/custom-pages-embeds-and-redirects) |

@@ -19,7 +19,7 @@ import {
   postSlug,
   heroImage,
   heroImageSrc,
-  shouldShowHero,
+  shouldShowPostHero,
 } from '../utils/posts';
 import { buildSeo } from '../utils/seo';
 import type { MarkdownHeading } from 'astro';
@@ -61,7 +61,7 @@ const pathWithoutLocale = stripLocale(Astro.url.pathname);
 
 const heroSrc = heroImageSrc(post);
 const heroAsset = heroImage(post);
-const showHero = shouldShowHero(post);
+const showHero = shouldShowPostHero(post);
 const heroAlt = post.data.heroImageAlt ?? '';
 
 const articleClass = SITE.boxedArticles

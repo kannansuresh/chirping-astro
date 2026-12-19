@@ -171,7 +171,7 @@ SITE.locales          // ★ Full list of enabled locales, e.g. ['en', 'fr', 'de
                       //   Every locale here must have: route files, content folders, i18n strings.
 SITE.postsPerPage     // Listing page size (default 8)
 SITE.isoDates         // Display ISO 8601 date format if true, otherwise locale-aware
-SITE.showFeaturedImages // Site-wide default for displaying featured images
+SITE.showFeaturedImages // Site-wide default (`boolean | 'show' | 'hide' | 'list-only' | 'post-only'`)
 SITE.multilingual     // false hides language switcher + hreflang
 SITE.autoOgImage      // false disables Satori OG generation
 SITE.showPrivacyPolicy // false removes footer privacy link
@@ -210,6 +210,9 @@ the file path — **do not add a `lang:` field** unless overriding.
 | `pubDate` | date | ✅ | ISO 8601 (`2026-05-01`) |
 | `updatedDate` | date | ❌ | Shows "updated" label |
 | `heroImage` | string | ❌ | Path or URL; suppresses auto OG image |
+| `heroImageAlt` | string | ❌ | Alt-text for card thumbnail and post hero |
+| `featuredImageDisplay` | `'default' \| 'show' \| 'hide' \| 'list-only' \| 'post-only'` | ❌ | Per-post visibility mode (preferred over legacy `showFeaturedImage` boolean) |
+| `showFeaturedImage` | boolean | ❌ | Legacy per-post boolean fallback (`true` → `'show'`, `false` → `'hide'`) |
 | `tags` | string[] | ❌ | Drives `/tags/` pages |
 | `categories` | string[] | ❌ | Drives `/categories/` pages |
 | `draft` | boolean | ❌ | Excluded from prod build + RSS |

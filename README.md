@@ -201,7 +201,7 @@ export const SITE: SiteConfig = {
   locales: ['en', 'fr'] as const,
   postsPerPage: 8,
   isoDates: false,
-  showFeaturedImages: true,
+  showFeaturedImages: true, // boolean | 'show' | 'hide' | 'list-only' | 'post-only'
   boxedArticles: false,
   dynamicPostCardHeight: false,
   multilingual: true,
@@ -361,35 +361,35 @@ not work in `dev`** — only after `bun run build`. This is by design.
 
 Every customisable knob lives in a small number of files:
 
-| Knob                                  | File                                              |
-| ------------------------------------- | ------------------------------------------------- |
-| Site title, URL, author, locales      | `src/config.ts` → `SITE`                          |
-| Sidebar navigation links              | `src/config.ts` → `NAV`                           |
-| Sidebar social icons                  | `src/config.ts` → `SOCIALS`                       |
-| Giscus comments                       | `src/config.ts` → `GISCUS` + `.env`               |
-| Google Analytics 4                    | `src/config.ts` → `ANALYTICS` + `PUBLIC_GA_ID`    |
-| Google AdSense                        | `src/config.ts` → `ADSENSE` + `PUBLIC_ADSENSE_*`  |
-| Support / Sponsor CTA                 | `src/config.ts` → `SUPPORT` + `PUBLIC_SUPPORT_*`  |
-| PWA & Apple Touch favicon links       | `src/config.ts` → `SITE.pwaIcons`                 |
-| Legacy Hugo/Jekyll taxonomy redirects | `src/config.ts` → `SITE.legacyTaxonomyRedirects`  |
-| Static URL redirects                  | `src/data/redirects.json`                         |
-| Site-specific CSS overrides           | `src/styles/custom.css`                           |
-| Theme colours (light + dark)          | `src/styles/global.css` (OKLCH tokens)            |
-| Layout sizing (sidebar width, etc.)   | `src/styles/global.css` (custom CSS vars)         |
-| UI strings per locale                 | `src/i18n/ui.ts`                                  |
-| Date formatting per locale            | `src/i18n/utils.ts` → `formatDate`                |
-| ISO date formatting                   | `src/config.ts` → `SITE.isoDates`                 |
-| Posts-per-page on listings            | `src/config.ts` → `SITE.postsPerPage`             |
-| Default featured images visibility    | `src/config.ts` → `SITE.showFeaturedImages`       |
-| Boxed post / page articles            | `src/config.ts` → `SITE.boxedArticles`            |
-| Listing card height behavior          | `src/config.ts` → `SITE.dynamicPostCardHeight`    |
-| Privacy Policy link in footer         | `src/config.ts` → `SITE.footer.showPrivacyPolicy` |
-| Theme credits in footer               | `src/config.ts` → `SITE.footer.showThemeCredits`  |
-| Privacy Policy content (customize)    | `src/content/pages/{en,fr}/privacy.md`            |
-| Multilingual UI (language switcher)   | `src/config.ts` → `SITE.multilingual`             |
-| Auto-generated OG images              | `src/config.ts` → `SITE.autoOgImage`              |
-| Frontmatter validation rules          | `src/content.config.ts`                           |
-| Astro / build integrations            | `astro.config.mjs`                                |
+| Knob                                  | File                                                                                                        |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Site title, URL, author, locales      | `src/config.ts` → `SITE`                                                                                    |
+| Sidebar navigation links              | `src/config.ts` → `NAV`                                                                                     |
+| Sidebar social icons                  | `src/config.ts` → `SOCIALS`                                                                                 |
+| Giscus comments                       | `src/config.ts` → `GISCUS` + `.env`                                                                         |
+| Google Analytics 4                    | `src/config.ts` → `ANALYTICS` + `PUBLIC_GA_ID`                                                              |
+| Google AdSense                        | `src/config.ts` → `ADSENSE` + `PUBLIC_ADSENSE_*`                                                            |
+| Support / Sponsor CTA                 | `src/config.ts` → `SUPPORT` + `PUBLIC_SUPPORT_*`                                                            |
+| PWA & Apple Touch favicon links       | `src/config.ts` → `SITE.pwaIcons`                                                                           |
+| Legacy Hugo/Jekyll taxonomy redirects | `src/config.ts` → `SITE.legacyTaxonomyRedirects`                                                            |
+| Static URL redirects                  | `src/data/redirects.json`                                                                                   |
+| Site-specific CSS overrides           | `src/styles/custom.css`                                                                                     |
+| Theme colours (light + dark)          | `src/styles/global.css` (OKLCH tokens)                                                                      |
+| Layout sizing (sidebar width, etc.)   | `src/styles/global.css` (custom CSS vars)                                                                   |
+| UI strings per locale                 | `src/i18n/ui.ts`                                                                                            |
+| Date formatting per locale            | `src/i18n/utils.ts` → `formatDate`                                                                          |
+| ISO date formatting                   | `src/config.ts` → `SITE.isoDates`                                                                           |
+| Posts-per-page on listings            | `src/config.ts` → `SITE.postsPerPage`                                                                       |
+| Default featured images visibility    | `src/config.ts` → `SITE.showFeaturedImages` (`boolean` or `'show' \| 'hide' \| 'list-only' \| 'post-only'`) |
+| Boxed post / page articles            | `src/config.ts` → `SITE.boxedArticles`                                                                      |
+| Listing card height behavior          | `src/config.ts` → `SITE.dynamicPostCardHeight`                                                              |
+| Privacy Policy link in footer         | `src/config.ts` → `SITE.footer.showPrivacyPolicy`                                                           |
+| Theme credits in footer               | `src/config.ts` → `SITE.footer.showThemeCredits`                                                            |
+| Privacy Policy content (customize)    | `src/content/pages/{en,fr}/privacy.md`                                                                      |
+| Multilingual UI (language switcher)   | `src/config.ts` → `SITE.multilingual`                                                                       |
+| Auto-generated OG images              | `src/config.ts` → `SITE.autoOgImage`                                                                        |
+| Frontmatter validation rules          | `src/content.config.ts`                                                                                     |
+| Astro / build integrations            | `astro.config.mjs`                                                                                          |
 
 ---
 

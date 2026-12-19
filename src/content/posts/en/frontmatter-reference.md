@@ -110,15 +110,36 @@ please always set it.
 The companion post [Featured images & media](/posts/featured-images-and-media)
 goes deeper into image authoring.
 
+### `featuredImageDisplay`
+
+```yaml
+featuredImageDisplay: 'list-only'
+```
+
+Controls where `heroImage` is visually rendered (Open Graph `og:image`
+still uses `heroImage` whenever it is set):
+
+- `'default'` (or omitted): inherits `SITE.showFeaturedImages` from
+  [src/config.ts](src/config.ts) (which accepts `boolean` or `'show' | 'hide' | 'list-only' | 'post-only'`).
+- `'show'`: show on both listing cards and the post page hero.
+- `'hide'`: hide on both listing cards and the post page hero.
+- `'list-only'`: show on listing cards and `<PostEmbed />`, hide inside the article.
+- `'post-only'`: hide on listing cards, show inside the article.
+
+Prefer `featuredImageDisplay` over `showFeaturedImage`—especially in
+visual frontmatter editors that omit `false` boolean keys. See the
+[interactive featured image visibility playground](/posts/featured-image-display-playground)
+to preview all combinations live.
+
 ### `showFeaturedImage`
 
 ```yaml
 showFeaturedImage: false
 ```
 
-A per-post override of `SITE.showFeaturedImages` from
-[src/config.ts](src/config.ts). Set `false` to suppress the hero on a
-single post even though the site default is "show".
+Legacy per-post boolean override of `SITE.showFeaturedImages` (`true` →
+`'show'`, `false` → `'hide'`). Checked only when `featuredImageDisplay`
+is omitted or `'default'`.
 
 For listing-card sizing behavior (fixed vs dynamic height), use
 `SITE.dynamicPostCardHeight` in [src/config.ts](src/config.ts) for the

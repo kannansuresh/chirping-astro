@@ -124,9 +124,10 @@ détaille toutes les options Expressive Code.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { SITE, type Locale } from '../config';
 
-export function shouldShowHero(post: CollectionEntry<'posts'>): boolean {
+export function shouldShowPostHero(post: CollectionEntry<'posts'>): boolean {
   if (!post.data.heroImage) return false;
-  return post.data.showFeaturedImage ?? SITE.showFeaturedImages;
+  const mode = resolveFeaturedImageMode(post, SITE.showFeaturedImages);
+  return mode === 'show' || mode === 'post-only';
 }
 ```
 

@@ -150,7 +150,7 @@ Le langage `diff` est supporté nativement. Les lignes commençant par
 ```diff title="Refactor : source d'image hero"
 - const heroSrc = typeof img === 'string' ? img : img?.src;
 + const heroSrc = heroImageSrc(post);
-+ const showHero = shouldShowHero(post);
++ const showHero = shouldShowPostHero(post);
 ```
 
 ## Sections repliables

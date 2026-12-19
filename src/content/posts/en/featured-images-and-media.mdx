@@ -105,17 +105,23 @@ The hero shows up in two places:
 Both are controlled by:
 
 - `SITE.showFeaturedImages` in [`src/config.ts`](src/config.ts) — the
-  site-wide default.
+  site-wide default (`boolean | 'show' | 'hide' | 'list-only' | 'post-only'`).
 - `SITE.dynamicPostCardHeight` in [`src/config.ts`](src/config.ts) —
   controls whether listing cards with hero thumbnails keep a fixed
   desktop height (`false`) or can expand for longer excerpts (`true`).
-- `showFeaturedImage` per-post — overrides the site default.
+- `featuredImageDisplay` per-post — `'default'`, `'show'`, `'hide'`,
+  `'list-only'`, or `'post-only'` (preferred over the legacy
+  `showFeaturedImage` boolean).
+- `showFeaturedImage` per-post — legacy boolean override (`true` / `false`),
+  still supported as a fallback when `featuredImageDisplay` is omitted or `'default'`.
 - `heroImage` per-post — provides the actual image source.
 
 If `heroImage` is missing, no hero is rendered regardless of the
-flags. If `heroImage` is set but `showFeaturedImage: false`, the post
-page is text-only — but the card on listings can still use the hero,
-depending on your layout customisations.
+flags. If `heroImage` is set, `featuredImageDisplay` lets you hide it
+everywhere (`'hide'`), show it only on listing cards (`'list-only'`), or
+show it only inside the article (`'post-only'`). Try the
+[interactive featured image visibility playground](/posts/featured-image-display-playground)
+to test every combination live.
 
 If your listing pages feel too rigid (or too uneven), this is the knob
 to tune globally without editing component markup.
@@ -225,8 +231,9 @@ thumbnail on listings, so a well-written alt benefits both contexts.
   if you can — only the former goes through the optimizer.
 
 <Callout type="info" title="Tip">
-  Set <code>showFeaturedImage: false</code> on text-heavy posts where the hero adds nothing — the
-  reader gets straight to the words.
+  Set <code>featuredImageDisplay: 'hide'</code> (or <code>'list-only'</code>) on text-heavy posts
+  where the article hero adds nothing — the reader gets straight to the words while{' '}
+  <code>og:image</code> still uses your <code>heroImage</code>.
 </Callout>
 
 ## Closing frame

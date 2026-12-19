@@ -98,7 +98,13 @@ import PostEmbed from '../../../components/PostEmbed.astro';
 {/* Optional: explicitly choose a locale (defaults to SITE.defaultLocale, with fallback) */}
 
 <PostEmbed slug="welcome" locale="en" />
+
+{/* Optional: override whether this embed renders the post's thumbnail */}
+
+<PostEmbed slug="welcome" showFeaturedImage={false} />
 ```
+
+By default, `<PostEmbed />` follows the target post's listing-card visibility (`featuredImageDisplay` / `SITE.showFeaturedImages`). Pass `showFeaturedImage={true}` or `showFeaturedImage={false}` to override an individual embed (when `heroImage` exists).
 
 Here is `<PostEmbed slug="welcome" />` rendered **live** inside this post:
 
@@ -187,10 +193,11 @@ import VideoEmbed from '../../../components/VideoEmbed.astro';
 <VideoEmbed platform="youtube" id="dQw4w9WgXcQ" title="Demo" allowFocusMode={false} />
 ```
 
-We also ship two dedicated example articles showing real components in `src/components/embeds/`:
+We also ship dedicated example articles showing real components in `src/components/embeds/`:
 
 - [Interactive embed example: Reading time calculator](/posts/embed-reading-goal-calculator) (`<ReadingGoalWidget />`)
 - [Interactive embed example: Alert block playground](/posts/embed-alert-playground) (`<AlertPlayground />`)
+- [Featured image visibility playground](/posts/featured-image-display-playground) (`<FeaturedImagePlayground />`)
 
 ---
 

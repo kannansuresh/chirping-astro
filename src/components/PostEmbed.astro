@@ -6,14 +6,16 @@ import PostCard from './PostCard.astro';
 interface Props {
   slug: string;
   locale?: Locale;
+  /** Optional per-embed override for card thumbnail visibility. */
+  showFeaturedImage?: boolean;
 }
 
-const { slug, locale = SITE.defaultLocale } = Astro.props;
+const { slug, locale = SITE.defaultLocale, showFeaturedImage } = Astro.props;
 const post = (await getPostBySlug(locale, slug)) ?? (await getPostBySlug(SITE.defaultLocale, slug));
 ---
 
 {post && (
   <div class="not-prose my-6">
-    <PostCard post={post} locale={post.data.lang} />
+    <PostCard post={post} locale={post.data.lang} showFeaturedImage={showFeaturedImage} />
   </div>
 )}

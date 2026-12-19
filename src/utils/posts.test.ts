@@ -1,4 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  resolveFeaturedImageMode,
+  shouldShowCardHero,
+  shouldShowHero,
+  shouldShowPostHero,
+} from './featured-image';
 import { slugify } from './slugify';
 
 describe('slugify', () => {
@@ -40,5 +46,80 @@ describe('slugify', () => {
 
   test('Empty string after processing returns empty', () => {
     expect(slugify('!!!')).toBe('');
+  });
+});
+
+describe('featured image visibility resolution', () => {
+  const withHero = (
+    extra: Partial<{
+      featuredImageDisplay: 'default' | 'show' | 'hide' | 'list-only' | 'post-only';
+      showFeaturedImage: boolean;
+    }> = {},
+  ) => ({
+    data: {
+      heroImage: '/images/hero.jpg',
+      ...extra,
+    },
+  });
+
+  test('returns false for both surfaces when heroImage is missing', () => {
+    const post = { data: { featuredImageDisplay: 'show' as const, showFeaturedImage: true } };
+    expect(shouldShowCardHero(post, true)).toBe(false);
+    expect(shouldShowPostHero(post, true)).toBe(false);
+    expect(shouldShowHero(post, true)).toBe(false);
+  });
+
+  test('supports boolean and enum SITE.showFeaturedImages defaults', () => {
+    const post = withHero();
+
+    expect(resolveFeaturedImageMode(post, true)).toBe('show');
+    expect(shouldShowCardHero(post, true)).toBe(true);
+    expect(shouldShowPostHero(post, true)).toBe(true);
+
+    expect(resolveFeaturedImageMode(post, false)).toBe('hide');
+    expect(shouldShowCardHero(post, false)).toBe(false);
+    expect(shouldShowPostHero(post, false)).toBe(false);
+
+    expect(resolveFeaturedImageMode(post, 'list-only')).toBe('list-only');
+    expect(shouldShowCardHero(post, 'list-only')).toBe(true);
+    expect(shouldShowPostHero(post, 'list-only')).toBe(false);
+
+    expect(resolveFeaturedImageMode(post, 'post-only')).toBe('post-only');
+    expect(shouldShowCardHero(post, 'post-only')).toBe(false);
+    expect(shouldShowPostHero(post, 'post-only')).toBe(true);
+  });
+
+  test('applies featuredImageDisplay modes over site defaults', () => {
+    expect(shouldShowCardHero(withHero({ featuredImageDisplay: 'show' }), false)).toBe(true);
+    expect(shouldShowPostHero(withHero({ featuredImageDisplay: 'show' }), false)).toBe(true);
+
+    expect(shouldShowCardHero(withHero({ featuredImageDisplay: 'hide' }), true)).toBe(false);
+    expect(shouldShowPostHero(withHero({ featuredImageDisplay: 'hide' }), true)).toBe(false);
+
+    expect(shouldShowCardHero(withHero({ featuredImageDisplay: 'list-only' }), false)).toBe(true);
+    expect(shouldShowPostHero(withHero({ featuredImageDisplay: 'list-only' }), true)).toBe(false);
+
+    expect(shouldShowCardHero(withHero({ featuredImageDisplay: 'post-only' }), true)).toBe(false);
+    expect(shouldShowPostHero(withHero({ featuredImageDisplay: 'post-only' }), false)).toBe(true);
+  });
+
+  test('featuredImageDisplay: default falls back to legacy showFeaturedImage then site default', () => {
+    expect(
+      resolveFeaturedImageMode(
+        withHero({ featuredImageDisplay: 'default', showFeaturedImage: false }),
+        true,
+      ),
+    ).toBe('hide');
+
+    expect(
+      resolveFeaturedImageMode(withHero({ featuredImageDisplay: 'default' }), 'list-only'),
+    ).toBe('list-only');
+  });
+
+  test('non-default featuredImageDisplay takes precedence over legacy showFeaturedImage', () => {
+    const post = withHero({ featuredImageDisplay: 'post-only', showFeaturedImage: false });
+    expect(resolveFeaturedImageMode(post, true)).toBe('post-only');
+    expect(shouldShowCardHero(post, true)).toBe(false);
+    expect(shouldShowPostHero(post, true)).toBe(true);
   });
 });

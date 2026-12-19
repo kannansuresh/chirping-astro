@@ -85,12 +85,16 @@ The latest release is **{release}**.
 
 To highlight another article inline inside an MDX post, import
 [`src/components/PostEmbed.astro`](src/components/PostEmbed.astro)
-and pass its `slug` (plus an optional `locale` prop):
+and pass its `slug` (plus optional `locale` and `showFeaturedImage` props):
 
 ```mdx title="src/content/posts/en/example.mdx"
 import PostEmbed from '../../../components/PostEmbed.astro';
 
 <PostEmbed slug="welcome" />
+
+{/* Override the card thumbnail for this embed only: */}
+
+<PostEmbed slug="welcome" showFeaturedImage={false} />
 ```
 
 Here is `<PostEmbed slug="welcome" />` rendered live:

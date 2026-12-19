@@ -77,7 +77,11 @@ export const SITE: SiteConfig = {
   postsPerPage: 8,
   /** Display ISO 8601 date format if true, otherwise locale-aware. */
   isoDates: false,
-  /** Site-wide default for whether posts should display their featured image. */
+  /**
+   * Site-wide default for whether/where posts display their featured image.
+   * Accepts `boolean` (`true` = `'show'`, `false` = `'hide'`) or
+   * `'show' | 'hide' | 'list-only' | 'post-only'`.
+   */
   showFeaturedImages: true,
   /** Wrap the article body of posts and pages in a bordered, card-like container. */
   boxedArticles: false,

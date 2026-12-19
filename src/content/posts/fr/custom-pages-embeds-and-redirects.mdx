@@ -100,7 +100,13 @@ import PostEmbed from '../../../components/PostEmbed.astro';
 {/* Sans `locale`, utilise SITE.defaultLocale (avec repli automatique) */}
 
 <PostEmbed slug="welcome" />
+
+{/* Optionnel : forcer l'affichage ou le masquage de la miniature sur cet embed */}
+
+<PostEmbed slug="welcome" locale="fr" showFeaturedImage={false} />
 ```
+
+Par défaut, `<PostEmbed />` suit la règle de carte de listing de l'article cible (`featuredImageDisplay` / `SITE.showFeaturedImages`). Passez `showFeaturedImage={true}` ou `showFeaturedImage={false}` pour surcharger une intégration précise (si `heroImage` est définie).
 
 Voici `<PostEmbed slug="welcome" locale="fr" />` rendu **en direct** dans cet article :
 
@@ -189,10 +195,11 @@ import VideoEmbed from '../../../components/VideoEmbed.astro';
 <VideoEmbed platform="youtube" id="dQw4w9WgXcQ" title="Démo" allowFocusMode={false} />
 ```
 
-Nous proposons également deux articles dédiés illustrant des composants réels dans `src/components/embeds/` :
+Nous proposons également des articles dédiés illustrant des composants réels dans `src/components/embeds/` :
 
 - [Exemple d’embed interactif : calculateur de temps de lecture](/fr/posts/embed-reading-goal-calculator) (`<ReadingGoalWidget />`)
 - [Exemple d’embed interactif : générateur de blocs alert](/fr/posts/embed-alert-playground) (`<AlertPlayground />`)
+- [Visibilité des images à la une : simulateur](/fr/posts/featured-image-display-playground) (`<FeaturedImagePlayground />`)
 
 ---
 

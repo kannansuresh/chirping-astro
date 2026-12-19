@@ -89,12 +89,16 @@ La dernière version est **{release}**.
 Pour mettre en avant un autre article directement dans un billet MDX,
 importez
 [`src/components/PostEmbed.astro`](src/components/PostEmbed.astro)
-et passez son `slug` (avec une prop `locale` optionnelle) :
+et passez son `slug` (avec les props optionnelles `locale` et `showFeaturedImage`) :
 
 ```mdx title="src/content/posts/fr/exemple.mdx"
 import PostEmbed from '../../../components/PostEmbed.astro';
 
 <PostEmbed slug="welcome" locale="fr" />
+
+{/* Surcharger la miniature uniquement pour cet embed : */}
+
+<PostEmbed slug="welcome" locale="fr" showFeaturedImage={false} />
 ```
 
 Voici `<PostEmbed slug="welcome" locale="fr" />` rendu en direct :

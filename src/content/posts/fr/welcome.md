@@ -70,6 +70,7 @@ arbore une image à la une, etc.
 | Commentaires                 | [Commentaires avec Giscus](/fr/posts/comments-with-giscus)                                              |
 | Thème                        | [Thème & mode sombre](/fr/posts/theming-and-dark-mode)                                                  |
 | Images à la une              | [Images à la une & médias](/fr/posts/featured-images-and-media)                                         |
+| Visibilité des images        | [Simulateur de visibilité des images à la une](/fr/posts/featured-image-display-playground)             |
 | Articles non listés          | [Articles non listés : partager sans publier](/fr/posts/unlisted-posts)                                 |
 | Soutien, GA4 & AdSense       | [Bannières de soutien, GA4 et AdSense](/fr/posts/support-analytics-and-adsense)                         |
 | Pages, embeds & redirections | [Pages dynamiques, PostEmbed, redirections et CSS](/fr/posts/custom-pages-embeds-and-redirects)         |

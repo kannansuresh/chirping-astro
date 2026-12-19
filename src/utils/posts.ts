@@ -13,6 +13,13 @@ import type { ImageMetadata } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 import { SITE, type Locale } from '../config';
+import type { FeaturedImageMode, SiteConfig } from '../types/config';
+import {
+  type FeaturedImagePostLike,
+  resolveFeaturedImageMode as resolveFeaturedImageModeBase,
+  shouldShowCardHero as shouldShowCardHeroBase,
+  shouldShowPostHero as shouldShowPostHeroBase,
+} from './featured-image';
 import { withBase } from '../i18n/utils';
 import { slugify } from './slugify';
 
@@ -200,16 +207,38 @@ export function groupByYearMonth(
     }));
 }
 
+export type { FeaturedImagePostLike } from './featured-image';
+
+export function resolveFeaturedImageMode(
+  post: FeaturedImagePostLike,
+  siteDefault: SiteConfig['showFeaturedImages'] = SITE.showFeaturedImages,
+): FeaturedImageMode {
+  return resolveFeaturedImageModeBase(post, siteDefault);
+}
+
+export function shouldShowCardHero(
+  post: FeaturedImagePostLike,
+  siteDefault: SiteConfig['showFeaturedImages'] = SITE.showFeaturedImages,
+): boolean {
+  return shouldShowCardHeroBase(post, siteDefault);
+}
+
+export function shouldShowPostHero(
+  post: FeaturedImagePostLike,
+  siteDefault: SiteConfig['showFeaturedImages'] = SITE.showFeaturedImages,
+): boolean {
+  return shouldShowPostHeroBase(post, siteDefault);
+}
+
 /**
- * Resolve whether a post should display its featured (hero) image,
- * considering the per-post override (`showFeaturedImage`) and the
- * site-wide default (`SITE.showFeaturedImages`).
- *
- * Returns `false` when there is no `heroImage` to show.
+ * Backward-compatible alias for `shouldShowPostHero()`.
+ * Prefer `shouldShowCardHero()` or `shouldShowPostHero()` for explicit surface control.
  */
-export function shouldShowHero(post: Post): boolean {
-  if (!post.data.heroImage) return false;
-  return post.data.showFeaturedImage ?? SITE.showFeaturedImages;
+export function shouldShowHero(
+  post: FeaturedImagePostLike,
+  siteDefault: SiteConfig['showFeaturedImages'] = SITE.showFeaturedImages,
+): boolean {
+  return shouldShowPostHeroBase(post, siteDefault);
 }
 
 /** The hero image source URL/path for a post (or undefined). */

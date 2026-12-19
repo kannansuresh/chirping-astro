@@ -151,7 +151,7 @@ The `diff` language is supported natively. Lines starting with `+` and
 ```diff title="Refactor: hero image source"
 - const heroSrc = typeof img === 'string' ? img : img?.src;
 + const heroSrc = heroImageSrc(post);
-+ const showHero = shouldShowHero(post);
++ const showHero = shouldShowPostHero(post);
 ```
 
 ## Collapsible sections
