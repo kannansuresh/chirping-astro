@@ -68,9 +68,16 @@ jobs:
           # Copy .env.example (without CI-only flags)
           grep -v '^CI_SKIP_' source/.env.example > starter/.env.example || cp source/.env.example starter/.env.example
 
-          # Remove demo posts (replaced by starter sample)
+          # Remove demo posts, demo embeds, and demo post images (replaced by starter sample)
           rm -rf starter/src/content/posts/en/*
           rm -rf starter/src/content/posts/fr/*
+          if [ -d starter/src/components/embeds ]; then
+            find starter/src/components/embeds -mindepth 1 ! -name '.gitkeep' -exec rm -rf {} +
+          fi
+          if [ -d starter/src/assets/images/posts ]; then
+            rm -rf starter/src/assets/images/posts/*
+            touch starter/src/assets/images/posts/.gitkeep
+          fi
 
           # Copy starter-specific content
           cp source/.starter/content/posts/en/getting-started.md starter/src/content/posts/en/

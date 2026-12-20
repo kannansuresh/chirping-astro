@@ -73,6 +73,8 @@ arbore une image à la une, etc.
 | Visibilité des images        | [Simulateur de visibilité des images à la une](/fr/posts/featured-image-display-playground)             |
 | Articles non listés          | [Articles non listés : partager sans publier](/fr/posts/unlisted-posts)                                 |
 | Soutien, GA4 & AdSense       | [Bannières de soutien, GA4 et AdSense](/fr/posts/support-analytics-and-adsense)                         |
+| Configuration AdSense        | [Configurer Google AdSense proprement](/fr/posts/adsense-setup-guide)                                   |
+| Simulateur AdSense           | [Simulateur des emplacements et réglages AdSense](/fr/posts/adsense-placement-playground)               |
 | Pages, embeds & redirections | [Pages dynamiques, PostEmbed, redirections et CSS](/fr/posts/custom-pages-embeds-and-redirects)         |
 | Embed : calculateur lecture  | [Exemple d’embed interactif : calculateur de temps de lecture](/fr/posts/embed-reading-goal-calculator) |
 | Embed : générateur alert     | [Exemple d’embed interactif : générateur de blocs alert](/fr/posts/embed-alert-playground)              |

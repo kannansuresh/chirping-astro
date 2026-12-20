@@ -515,7 +515,7 @@ bun run pagefind       # Re-run Pagefind only (after astro build)
 | Deploy | `.github/workflows/deploy.yml` | Push to `main` | Full build + deploy to GitHub Pages |
 | PR Checks | `.github/workflows/pr-checks.yml` | PR + push to `main` | PRs use fast mode (skip OG/RSS/collections) |
 | Sync Labels | `.github/workflows/labels.yml` | Manual dispatch | Applies `.github/labels.yml` to the repo |
-| Sync Starter | `.github/workflows/sync-starter.yml` | Push to `main` (after PR Checks succeed) or manual | Syncs files configured in `.starter-include` to `chirping-astro-starter`. Strips Husky and lint-staged from its `package.json`. |
+| Sync Starter | `.github/workflows/sync-starter.yml` | Push to `main` (after PR Checks succeed) or manual | Syncs files configured in `.starter-include` to `chirping-astro-starter`. Strips Husky/lint-staged from `package.json`, demo posts, demo embeds under `src/components/embeds/`, and demo post images under `src/assets/images/posts/`. |
 
 ### PR fast mode env vars (set automatically by `pr-checks.yml`)
 
@@ -833,4 +833,4 @@ conventions:
 
 ---
 
-*This file was last updated on 2026-12-18.*
+*This file was last updated on 2026-12-20.*

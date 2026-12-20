@@ -1176,7 +1176,7 @@ If you are unsure where to start, open a feature request or bug report and we ca
 
 ### Syncing the Starter Template
 
-The companion `chirping-astro-starter` repository mirrors this repository minus the documentation and comprehensive demo posts.
+The companion `chirping-astro-starter` repository mirrors this repository minus the documentation, demo posts, demo embed widgets (`src/components/embeds/*` except `.gitkeep`), and demo post images (`src/assets/images/posts/*`), leaving only the clean bilingual `getting-started` article.
 Whenever changes are pushed to `main`, a GitHub Action ([.github/workflows/sync-starter.yml](./.github/workflows/sync-starter.yml)) automatically copies files across to the starter.
 
 - To control **which files to sync**, edit the `.starter-include` file at the root. It supports directories and standard glob patterns.

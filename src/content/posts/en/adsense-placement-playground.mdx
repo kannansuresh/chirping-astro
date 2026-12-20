@@ -1,0 +1,40 @@
+---
+title: 'AdSense Placement & Settings Playground'
+description: 'Interactively visualize where Google AdSense slots appear across posts, listings, and utility pages based on .env settings, word-count thresholds, and frontmatter overrides.'
+pubDate: 2026-12-20
+tags: [adsense, monetization, embeds, interactive, playground, configuration]
+categories: [Tutorials]
+translationKey: adsense-placement-playground
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+import AdSensePlayground from '../../../components/embeds/AdSensePlayground.astro';
+
+Because Chirping Astro keeps Google AdSense **disabled by default** and **never renders ads during `bun run dev`**, it helps to see how every configuration knob affects page layout before you ever connect a live `ca-pub-*` account.
+
+Use the interactive simulator below to preview how global `.env` variables, prose word-count thresholds, page types, viewport widths, and per-post frontmatter flags resolve into actual `.chirpy-ad-slot` placements.
+
+<Callout type="info" title="Demo-only visualizer">
+  This playground runs purely as an interactive demo widget inside this article. It does not inject
+  live ad scripts, and it is excluded from the clean starter template.
+</Callout>
+
+## Interactive AdSense visualizer
+
+Adjust any setting or pick a preset below to inspect the resulting layout wireframe, `adsbygoogle.js` loading state, `.env` / frontmatter snippets, and `/ads.txt` output:
+
+<AdSensePlayground />
+
+## What to experiment with
+
+- **In-article slot vs fallback:** Toggle `PUBLIC_ADSENSE_IN_ARTICLE_SLOT` between `set` and `omitted` to see mid-article placements switch between `format: fluid · layout: in-article` and `format: auto · responsive`.
+- **Word-count thresholds:** Drag the **Prose word count** slider across `600` and `1600` (or customize the thresholds) to see 0, 1, or 2 mid-article slots appear while fenced code blocks remain excluded.
+- **Per-post & unlisted rules:** Switch `adPlacement` to `end-only` or `none`, toggle `unlisted: true`, or enable **Manual `<AdSense />` in MDX** to watch automatic mid-article injection step aside.
+- **Listing vs Utility pages:** Switch **Page type** between **Listing / Archives**, **Tag / Category** (including the 2-post minimum rule), and **Utility / Static** (`/search`, `/404`, `/about`) to verify which pages stay ad-free.
+
+## Related guides
+
+- [How to Set Up Google AdSense Properly](/posts/adsense-setup-guide) — full setup walkthrough, Auto Ads trade-offs, `/ads.txt`, and GDPR CMP
+- [Support CTAs, Google Analytics 4, and AdSense](/posts/support-analytics-and-adsense) — overview of monetization and analytics integrations
+- [Frontmatter reference](/posts/frontmatter-reference) — complete post and page schema reference

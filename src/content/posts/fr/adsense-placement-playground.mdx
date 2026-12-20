@@ -1,0 +1,40 @@
+---
+title: 'Simulateur des emplacements et réglages AdSense'
+description: 'Visualisez interactivement où les blocs Google AdSense apparaissent selon vos variables .env, les seuils de mots, le type de page et le frontmatter.'
+pubDate: 2026-12-20
+tags: [adsense, monetisation, embeds, interactif, simulateur, configuration]
+categories: [Tutoriels]
+translationKey: adsense-placement-playground
+toc: true
+---
+
+import Callout from '../../../components/Callout.astro';
+import AdSensePlayground from '../../../components/embeds/AdSensePlayground.astro';
+
+Comme Chirping Astro garde Google AdSense **désactivé par défaut** et **n'affiche jamais d'annonces pendant `bun run dev`**, il est très utile de visualiser l'impact de chaque réglage avant même de connecter un compte `ca-pub-*`.
+
+Utilisez le simulateur interactif ci-dessous pour observer comment les variables `.env`, les seuils de mots de prose, le type de page, la largeur d'écran et le frontmatter se traduisent en emplacements `.chirpy-ad-slot`.
+
+<Callout type="info" title="Visualiseur réservé au site de démo">
+  Ce simulateur fonctionne uniquement comme widget interactif dans cet article de démonstration. Il
+  ne charge aucun script publicitaire réel et n'est pas transféré dans le template de démarrage.
+</Callout>
+
+## Visualiseur AdSense interactif
+
+Modifiez n'importe quel paramètre ou choisissez un préréglage ci-dessous pour inspecter la maquette de mise en page, le chargement de `adsbygoogle.js`, les extraits `.env` / frontmatter et l'aperçu de `/ads.txt` :
+
+<AdSensePlayground locale="fr" />
+
+## Scénarios à tester
+
+- **Bloc In-article vs repli Display :** Basculez `PUBLIC_ADSENSE_IN_ARTICLE_SLOT` entre `défini` et `omis` pour voir les blocs mi-article passer de `format: fluid · layout: in-article` à `format: auto · responsive`.
+- **Seuils de mots :** Faites glisser le curseur **Mots de prose** autour de `600` et `1600` mots (ou personnalisez les seuils) pour voir apparaître 0, 1 ou 2 blocs mi-article tout en excluant les blocs de code.
+- **Règles par article & non listés :** Passez `adPlacement` à `end-only` ou `none`, activez `unlisted: true`, ou cochez **Bloc manuel `<AdSense />` en MDX** pour observer comment l'injection automatique s'efface.
+- **Pages de listing vs utilitaires :** Changez le **Type de page** entre **Listing / Archives**, **Étiquette / Catégorie** (avec la règle des 2 articles minimum) et **Page utilitaire** (`/search`, `/404`, `/about`).
+
+## Guides associés
+
+- [Configurer Google AdSense proprement](/fr/posts/adsense-setup-guide) — guide complet, gestion d'Auto Ads, `/ads.txt` et CMP RGPD
+- [Bannières de soutien, Google Analytics 4 et AdSense](/fr/posts/support-analytics-and-adsense) — vue d'ensemble des options de monétisation et d'analytique
+- [Référence du frontmatter](/fr/posts/frontmatter-reference) — schéma complet des articles et pages

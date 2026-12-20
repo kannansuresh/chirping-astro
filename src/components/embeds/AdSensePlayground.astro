@@ -1,0 +1,1341 @@
+---
+import EmbedFrame from '../EmbedFrame.astro';
+
+interface Props {
+  /** Optional UI locale ('en' | 'fr'). */
+  locale?: 'en' | 'fr';
+  /** Allow readers to expand the playground into Focus Mode (default: true). */
+  allowFocusMode?: boolean;
+}
+
+const { locale = 'en', allowFocusMode = true } = Astro.props;
+
+const copy =
+  locale === 'fr'
+    ? {
+        heading: 'Simulateur interactif : emplacements & réglages AdSense',
+        presetsLabel: 'Préréglages rapides',
+        presets: {
+          defaultPost: 'Article standard (950 mots)',
+          longPost: 'Long article (2 blocs mi-article)',
+          endOnly: 'Fin d’article uniquement',
+          listingRail: 'Listing + barre droite',
+          unlisted: 'Article non listé',
+          devMode: 'Serveur local (dev)',
+        },
+        resetBtn: 'Réinitialiser',
+        globalSection: '1. Configuration globale (.env / src/config.ts)',
+        contextSection: '2. Contexte de page & frontmatter',
+        labels: {
+          enabled: 'PUBLIC_ADSENSE_ENABLED',
+          client: 'PUBLIC_ADSENSE_CLIENT',
+          slot: 'PUBLIC_ADSENSE_SLOT (Display défaut)',
+          inArticleSlot: 'PUBLIC_ADSENSE_IN_ARTICLE_SLOT',
+          sidebarSlot: 'PUBLIC_ADSENSE_SIDEBAR_SLOT',
+          showInRail: 'PUBLIC_ADSENSE_SHOW_IN_RAIL',
+          midArticle: 'PUBLIC_ADSENSE_MID_ARTICLE',
+          minWordsOne: 'Seuil 1 bloc mi-article (mots)',
+          minWordsTwo: 'Seuil 2 blocs mi-article (mots)',
+          pageType: 'Type de page',
+          viewport: 'Largeur d’écran',
+          envMode: 'Environnement de build',
+          proseWords: 'Mots de prose (hors code)',
+          fmAds: 'Frontmatter : ads',
+          fmPlacement: 'Frontmatter : adPlacement',
+          fmUnlisted: 'Frontmatter : unlisted',
+          manualMdx: 'Bloc manuel <AdSense /> en MDX',
+          taxonomyCount: 'Articles dans l’étiquette/catégorie',
+          showSupport: 'Afficher <SupportCTA />',
+          showGiscus: 'Afficher <Giscus />',
+        },
+        options: {
+          boolTrue: 'true',
+          boolFalse: 'false',
+          clientSet: 'défini (ca-pub-1234567890123456)',
+          clientMissing: 'vide / non défini',
+          slotSet: 'défini (1111111111)',
+          slotMissing: 'vide / non défini',
+          inArticleSet: 'défini (2222222222 → fluid)',
+          inArticleUnset: 'omis (repli sur SLOT → auto)',
+          sidebarSet: 'défini (3333333333)',
+          sidebarUnset: 'omis (repli sur SLOT)',
+          railAuto: 'auto (suit SIDEBAR_SLOT)',
+          pagePost: 'Article de blog (PostLayout)',
+          pageListing: 'Listing / Archives (/, /page/2, /archives)',
+          pageTaxonomy: 'Étiquette / Catégorie (/tags/*, /categories/*)',
+          pageUtility: 'Page utilitaire (/search, /404, /about)',
+          vpDesktop: 'Bureau xl (>= 1280px)',
+          vpMobile: 'Mobile / Tablette (< 1280px)',
+          envProd: 'Production (bun run build)',
+          envDev: 'Développement (bun run dev)',
+          unset: 'non défini (défaut)',
+          taxMulti: '>= 2 articles',
+          taxSingle: '1 seul article',
+        },
+        status: {
+          scriptLabel: 'adsbygoogle.js',
+          loaded: 'Chargé',
+          omitted: 'Omis',
+          slotsSuffix: 'emplacement(s) actif(s)',
+          wordsSuffix: 'mots',
+          adLabel: 'Publicité',
+          sidebarNav: 'Barre latérale',
+          postHeader: 'En-tête de l’article',
+          codeIgnoredNote: 'Blocs de code ignorés par countProseWords()',
+          section1Title: 'Section 1 : Introduction',
+          section2Title: 'Section 2 : Architecture détaillée',
+          section3Title: 'Section 3 : Benchmarks & vérifications',
+          firstH2Note: 'Jamais d’annonce avant le 1er <h2>',
+          manualSlotBadge: 'Manuel MDX : <AdSense variant="in-article" />',
+          manualSkipNote: 'L’injection automatique s’efface pour éviter les doublons.',
+          supportBanner: '<SupportCTA /> (soutien lecteur — séparé des annonces)',
+          postNavBanner: 'Tags & <PostNav /> (Précédent / Suivant)',
+          giscusBanner: '<Giscus /> (commentaires)',
+          tocTitle: 'Sommaire (TOC)',
+          tocAdFree: 'Panneau droit sans pub sur les articles',
+          panelTitle: 'Panneau droit (<Panel />)',
+          panelSub: 'Récemment mis à jour & Tags',
+          cardsTitle: 'Cartes d’articles (PostCard)',
+          cardsAdFree: 'Aucune annonce intercalée entre les cartes',
+          railAdHiddenMobile: 'Masqué sous xl (< 1280px)',
+          railAdDisabled: 'Désactivé pour cette configuration',
+          utilityTitle: 'Page sans contenu éditorial (/search, /404, /about)',
+          utilityDesc:
+            'Aucune annonce et aucun script adsbygoogle.js chargé (conforme aux règles AdSense).',
+          noAdsInBody: 'Aucune annonce mi-article ou fin d’article active.',
+          slotMetaAuto: 'format: auto · responsive',
+          slotMetaFluid: 'format: fluid · layout: in-article',
+          slotMetaRail: 'format: auto · full-width-responsive: false',
+          reasons: {
+            dev: 'Désactivé sous bun run dev (import.meta.env.PROD vaut false).',
+            globalOff: 'ADSENSE.enabled vaut false — tout le site reste sans publicité.',
+            noClient: 'PUBLIC_ADSENSE_CLIENT est vide — aucun script ni bloc émis.',
+            noSlot: 'Aucun identifiant de slot défini (SLOT / IN_ARTICLE_SLOT / SIDEBAR_SLOT).',
+            utility: 'Les pages utilitaires/statiques ne chargent jamais AdSense.',
+            postOff: 'Désactivé sur cet article (ads: false ou adPlacement: "none").',
+            unlistedOff: 'Un article unlisted: true reste sans pub sauf si ads: true est défini.',
+            manualOverride:
+              'Un <AdSense /> manuel a été détecté — l’injection mi-article automatique est ignorée.',
+            postEndOnly: 'adPlacement: "end-only" — bloc de fin uniquement.',
+            postAuto:
+              '{mid} bloc(s) mi-article ({words} mots de prose) + {end} bloc de fin d’article.',
+            listingActive:
+              'Cartes préservées · bloc fixe dans la barre droite actif sur grand écran (xl).',
+            listingMobile:
+              'Cartes préservées · le bloc barre droite est configuré mais masqué sous 1280px.',
+            listingTaxTooFew:
+              'Pages /tags/* et /categories/* : le bloc barre droite exige au moins 2 articles.',
+            listingOff: 'Cartes préservées · bloc barre droite désactivé (showInRail: false).',
+          },
+        },
+        outputs: {
+          envTitle: 'Variables .env résultantes',
+          configTitle: 'Frontmatter / src/config.ts',
+          adsTxtTitle: 'Aperçu /ads.txt',
+          copyBtn: 'Copier',
+          copiedBtn: 'Copié !',
+        },
+      }
+    : {
+        heading: 'Interactive playground: AdSense placements & settings',
+        presetsLabel: 'Quick presets',
+        presets: {
+          defaultPost: 'Standard post (950 words)',
+          longPost: 'Long essay (2 mid-ads)',
+          endOnly: 'End-only tutorial',
+          listingRail: 'Listing + right rail',
+          unlisted: 'Unlisted post',
+          devMode: 'Local dev server',
+        },
+        resetBtn: 'Reset',
+        globalSection: '1. Global config (.env / src/config.ts)',
+        contextSection: '2. Page context & frontmatter',
+        labels: {
+          enabled: 'PUBLIC_ADSENSE_ENABLED',
+          client: 'PUBLIC_ADSENSE_CLIENT',
+          slot: 'PUBLIC_ADSENSE_SLOT (Default Display)',
+          inArticleSlot: 'PUBLIC_ADSENSE_IN_ARTICLE_SLOT',
+          sidebarSlot: 'PUBLIC_ADSENSE_SIDEBAR_SLOT',
+          showInRail: 'PUBLIC_ADSENSE_SHOW_IN_RAIL',
+          midArticle: 'PUBLIC_ADSENSE_MID_ARTICLE',
+          minWordsOne: 'Mid-ad #1 threshold (words)',
+          minWordsTwo: 'Mid-ad #2 threshold (words)',
+          pageType: 'Page type',
+          viewport: 'Viewport width',
+          envMode: 'Build environment',
+          proseWords: 'Prose word count (code stripped)',
+          fmAds: 'Frontmatter: ads',
+          fmPlacement: 'Frontmatter: adPlacement',
+          fmUnlisted: 'Frontmatter: unlisted',
+          manualMdx: 'Manual <AdSense /> in MDX',
+          taxonomyCount: 'Posts in tag / category',
+          showSupport: 'Show <SupportCTA />',
+          showGiscus: 'Show <Giscus />',
+        },
+        options: {
+          boolTrue: 'true',
+          boolFalse: 'false',
+          clientSet: 'set (ca-pub-1234567890123456)',
+          clientMissing: 'empty / unset',
+          slotSet: 'set (1111111111)',
+          slotMissing: 'empty / unset',
+          inArticleSet: 'set (2222222222 → fluid)',
+          inArticleUnset: 'omitted (falls back to SLOT → auto)',
+          sidebarSet: 'set (3333333333)',
+          sidebarUnset: 'omitted (falls back to SLOT)',
+          railAuto: 'auto (follows SIDEBAR_SLOT)',
+          pagePost: 'Blog post (PostLayout)',
+          pageListing: 'Listing / Archives (/, /page/2, /archives)',
+          pageTaxonomy: 'Tag / Category (/tags/*, /categories/*)',
+          pageUtility: 'Utility / Static (/search, /404, /about)',
+          vpDesktop: 'Desktop xl (>= 1280px)',
+          vpMobile: 'Mobile / Tablet (< 1280px)',
+          envProd: 'Production (bun run build)',
+          envDev: 'Development (bun run dev)',
+          unset: 'unset (default)',
+          taxMulti: '>= 2 posts',
+          taxSingle: 'Only 1 post',
+        },
+        status: {
+          scriptLabel: 'adsbygoogle.js',
+          loaded: 'Loaded',
+          omitted: 'Omitted',
+          slotsSuffix: 'active slot(s)',
+          wordsSuffix: 'words',
+          adLabel: 'Advertisement',
+          sidebarNav: 'Left Sidebar',
+          postHeader: 'Post Header & Metadata',
+          codeIgnoredNote: 'Fenced code blocks ignored by countProseWords()',
+          section1Title: 'Section 1: Introduction',
+          section2Title: 'Section 2: Deep Dive Architecture',
+          section3Title: 'Section 3: Benchmarks & Verification',
+          firstH2Note: 'Never injects before the first <h2>',
+          manualSlotBadge: 'Manual MDX: <AdSense variant="in-article" />',
+          manualSkipNote: 'Auto mid-article injection steps aside to prevent double ads.',
+          supportBanner: '<SupportCTA /> (reader support — kept separate from ads)',
+          postNavBanner: 'Tags & <PostNav /> (Previous / Next)',
+          giscusBanner: '<Giscus /> (comments)',
+          tocTitle: 'Table of Contents',
+          tocAdFree: 'Right rail stays ad-free on posts',
+          panelTitle: 'Right Panel (<Panel />)',
+          panelSub: 'Recently Updated & Trending Tags',
+          cardsTitle: 'Listing Post Cards (PostCard)',
+          cardsAdFree: 'Cards stay clean (no in-feed ad interrupts)',
+          railAdHiddenMobile: 'Hidden below xl (< 1280px)',
+          railAdDisabled: 'Disabled for current config',
+          utilityTitle: 'Utility / non-editorial page (/search, /404, /about)',
+          utilityDesc:
+            'Zero ad slots and adsbygoogle.js omitted (compliant with AdSense publisher-content policy).',
+          noAdsInBody: 'No mid-article or end-of-post ad slots active.',
+          slotMetaAuto: 'format: auto · responsive',
+          slotMetaFluid: 'format: fluid · layout: in-article',
+          slotMetaRail: 'format: auto · full-width-responsive: false',
+          reasons: {
+            dev: 'Disabled during bun run dev (import.meta.env.PROD is false).',
+            globalOff: 'ADSENSE.enabled is false — the entire site stays ad-free.',
+            noClient: 'PUBLIC_ADSENSE_CLIENT is empty — no script or slots emitted.',
+            noSlot: 'No slot IDs configured (SLOT / IN_ARTICLE_SLOT / SIDEBAR_SLOT).',
+            utility: 'Utility and static pages never load AdSense.',
+            postOff: 'Disabled on this post (ads: false or adPlacement: "none").',
+            unlistedOff: 'unlisted: true posts stay ad-free unless ads: true is explicitly set.',
+            manualOverride:
+              'Manual <AdSense /> detected — automatic mid-article injection steps aside.',
+            postEndOnly: 'adPlacement: "end-only" — end-of-post slot only.',
+            postAuto: '{mid} mid-article slot(s) ({words} prose words) + {end} end-of-post slot.',
+            listingActive: 'Post cards untouched · sticky right-rail slot active on xl screens.',
+            listingMobile:
+              'Post cards untouched · right-rail slot is enabled but hidden below 1280px.',
+            listingTaxTooFew:
+              'Tag/category pages require at least 2 posts before showing the right-rail slot.',
+            listingOff: 'Post cards untouched · right-rail slot disabled (showInRail: false).',
+          },
+        },
+        outputs: {
+          envTitle: 'Resulting .env variables',
+          configTitle: 'Post frontmatter / src/config.ts',
+          adsTxtTitle: '/ads.txt preview',
+          copyBtn: 'Copy',
+          copiedBtn: 'Copied!',
+        },
+      };
+
+const playgroundMeta = JSON.stringify({
+  status: copy.status,
+  copyBtn: copy.outputs.copyBtn,
+  copiedBtn: copy.outputs.copiedBtn,
+});
+---
+
+<EmbedFrame title={copy.heading} allowFocusMode={allowFocusMode} locale={locale}>
+  <div data-adsense-playground data-meta={playgroundMeta} class="space-y-4">
+    {/* Quick Presets */}
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-base-content/70 mr-1 text-xs font-semibold">{copy.presetsLabel}:</span>
+        <button type="button" class="btn btn-xs btn-outline" data-asp-preset="default-post">
+          {copy.presets.defaultPost}
+        </button>
+        <button type="button" class="btn btn-xs btn-outline" data-asp-preset="long-post">
+          {copy.presets.longPost}
+        </button>
+        <button type="button" class="btn btn-xs btn-outline" data-asp-preset="end-only">
+          {copy.presets.endOnly}
+        </button>
+        <button type="button" class="btn btn-xs btn-outline" data-asp-preset="listing-rail">
+          {copy.presets.listingRail}
+        </button>
+        <button type="button" class="btn btn-xs btn-outline" data-asp-preset="unlisted">
+          {copy.presets.unlisted}
+        </button>
+        <button type="button" class="btn btn-xs btn-outline" data-asp-preset="dev">
+          {copy.presets.devMode}
+        </button>
+      </div>
+      <button type="button" class="btn btn-xs btn-ghost border-base-300 border" data-asp-reset>
+        {copy.resetBtn}
+      </button>
+    </div>
+
+    {/* Controls Grid */}
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {/* Global Config Controls */}
+      <fieldset class="border-base-300 bg-base-100 rounded-md border p-3">
+        <legend class="text-base-content/80 px-1.5 text-xs font-bold tracking-wide uppercase">
+          {copy.globalSection}
+        </legend>
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-xs font-semibold">
+            <span class="text-base-content/75 font-mono text-[11px]">{copy.labels.enabled}</span>
+            <select class="select select-bordered select-xs w-full" data-asp-enabled>
+              <option value="true" selected>
+                {copy.options.boolTrue}
+              </option>
+              <option value="false">{copy.options.boolFalse}</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold">
+            <span class="text-base-content/75 font-mono text-[11px]">{copy.labels.client}</span>
+            <select class="select select-bordered select-xs w-full" data-asp-client>
+              <option value="set" selected>
+                {copy.options.clientSet}
+              </option>
+              <option value="missing">{copy.options.clientMissing}</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold">
+            <span class="text-base-content/75 font-mono text-[11px]">{copy.labels.slot}</span>
+            <select class="select select-bordered select-xs w-full" data-asp-slot>
+              <option value="set" selected>
+                {copy.options.slotSet}
+              </option>
+              <option value="missing">{copy.options.slotMissing}</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold">
+            <span class="text-base-content/75 font-mono text-[11px]">
+              {copy.labels.inArticleSlot}
+            </span>
+            <select class="select select-bordered select-xs w-full" data-asp-in-article-slot>
+              <option value="set" selected>
+                {copy.options.inArticleSet}
+              </option>
+              <option value="unset">{copy.options.inArticleUnset}</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold">
+            <span class="text-base-content/75 font-mono text-[11px]">
+              {copy.labels.sidebarSlot}
+            </span>
+            <select class="select select-bordered select-xs w-full" data-asp-sidebar-slot>
+              <option value="set" selected>
+                {copy.options.sidebarSet}
+              </option>
+              <option value="unset">{copy.options.sidebarUnset}</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold">
+            <span class="text-base-content/75 font-mono text-[11px]">{copy.labels.showInRail}</span>
+            <select class="select select-bordered select-xs w-full" data-asp-show-in-rail>
+              <option value="auto" selected>
+                {copy.options.railAuto}
+              </option>
+              <option value="true">{copy.options.boolTrue}</option>
+              <option value="false">{copy.options.boolFalse}</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold">
+            <span class="text-base-content/75 font-mono text-[11px]">{copy.labels.midArticle}</span>
+            <select class="select select-bordered select-xs w-full" data-asp-mid-article>
+              <option value="true" selected>
+                {copy.options.boolTrue}
+              </option>
+              <option value="false">{copy.options.boolFalse}</option>
+            </select>
+          </label>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex flex-col gap-1 text-xs font-semibold">
+              <span
+                class="text-base-content/75 truncate text-[11px]"
+                title={copy.labels.minWordsOne}
+              >
+                {copy.labels.minWordsOne}
+              </span>
+              <input
+                type="number"
+                min="100"
+                max="5000"
+                step="50"
+                value="600"
+                class="input input-bordered input-xs w-full font-mono"
+                data-asp-min-one
+              />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold">
+              <span
+                class="text-base-content/75 truncate text-[11px]"
+                title={copy.labels.minWordsTwo}
+              >
+                {copy.labels.minWordsTwo}
+              </span>
+              <input
+                type="number"
+                min="200"
+                max="10000"
+                step="50"
+                value="1600"
+                class="input input-bordered input-xs w-full font-mono"
+                data-asp-min-two
+              />
+            </label>
+          </div>
+        </div>
+      </fieldset>
+
+      {/* Page & Frontmatter Context Controls */}
+      <fieldset class="border-base-300 bg-base-100 rounded-md border p-3">
+        <legend class="text-base-content/80 px-1.5 text-xs font-bold tracking-wide uppercase">
+          {copy.contextSection}
+        </legend>
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-xs font-semibold">
+            <span class="text-base-content/75 text-[11px]">{copy.labels.pageType}</span>
+            <select class="select select-bordered select-xs w-full" data-asp-page-type>
+              <option value="post" selected>
+                {copy.options.pagePost}
+              </option>
+              <option value="listing">{copy.options.pageListing}</option>
+              <option value="taxonomy">{copy.options.pageTaxonomy}</option>
+              <option value="utility">{copy.options.pageUtility}</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold">
+            <span class="text-base-content/75 text-[11px]">{copy.labels.viewport}</span>
+            <select class="select select-bordered select-xs w-full" data-asp-viewport>
+              <option value="desktop" selected>
+                {copy.options.vpDesktop}
+              </option>
+              <option value="mobile">{copy.options.vpMobile}</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold">
+            <span class="text-base-content/75 text-[11px]">{copy.labels.envMode}</span>
+            <select class="select select-bordered select-xs w-full" data-asp-env>
+              <option value="prod" selected>
+                {copy.options.envProd}
+              </option>
+              <option value="dev">{copy.options.envDev}</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold" data-asp-tax-wrap>
+            <span class="text-base-content/75 text-[11px]">{copy.labels.taxonomyCount}</span>
+            <select class="select select-bordered select-xs w-full" data-asp-tax-count>
+              <option value="2" selected>
+                {copy.options.taxMulti}
+              </option>
+              <option value="1">{copy.options.taxSingle}</option>
+            </select>
+          </label>
+
+          {/* Post-only controls */}
+          <label class="flex flex-col gap-1 text-xs font-semibold sm:col-span-2" data-asp-post-only>
+            <span class="flex items-center justify-between text-[11px]">
+              <span class="text-base-content/75">{copy.labels.proseWords}</span>
+              <span class="badge badge-xs badge-primary font-mono" data-asp-words-badge>
+                950
+              </span>
+            </span>
+            <input
+              type="range"
+              min="0"
+              max="2500"
+              step="50"
+              value="950"
+              class="range range-xs range-primary w-full"
+              data-asp-words
+            />
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold" data-asp-post-only>
+            <span class="text-base-content/75 font-mono text-[11px]">{copy.labels.fmAds}</span>
+            <select class="select select-bordered select-xs w-full" data-asp-fm-ads>
+              <option value="unset" selected>
+                {copy.options.unset}
+              </option>
+              <option value="true">{copy.options.boolTrue}</option>
+              <option value="false">{copy.options.boolFalse}</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold" data-asp-post-only>
+            <span class="text-base-content/75 font-mono text-[11px]">
+              {copy.labels.fmPlacement}
+            </span>
+            <select class="select select-bordered select-xs w-full" data-asp-fm-placement>
+              <option value="auto" selected>
+                auto
+              </option>
+              <option value="end-only">end-only</option>
+              <option value="none">none</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-semibold" data-asp-post-only>
+            <span class="text-base-content/75 font-mono text-[11px]">{copy.labels.fmUnlisted}</span>
+            <select class="select select-bordered select-xs w-full" data-asp-fm-unlisted>
+              <option value="false" selected>
+                {copy.options.boolFalse}
+              </option>
+              <option value="true">{copy.options.boolTrue}</option>
+            </select>
+          </label>
+
+          <div class="flex flex-col justify-center gap-1.5 pt-1 text-xs" data-asp-post-only>
+            <label class="flex cursor-pointer items-center gap-2">
+              <input type="checkbox" class="checkbox checkbox-xs" data-asp-manual-mdx />
+              <span class="text-base-content/85 text-[11px] font-medium">
+                {copy.labels.manualMdx}
+              </span>
+            </label>
+            <div class="flex flex-wrap gap-x-3 gap-y-1">
+              <label class="flex cursor-pointer items-center gap-1.5">
+                <input type="checkbox" class="checkbox checkbox-xs" data-asp-show-support checked />
+                <span class="text-base-content/75 text-[11px]">{copy.labels.showSupport}</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-1.5">
+                <input type="checkbox" class="checkbox checkbox-xs" data-asp-show-giscus checked />
+                <span class="text-base-content/75 text-[11px]">{copy.labels.showGiscus}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+
+    {/* Status Bar */}
+    <div class="border-base-300 bg-base-100 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-base-content/70 font-mono text-[11px]">{copy.status.scriptLabel}:</span>
+        <span class="badge badge-sm" data-asp-script-badge></span>
+        <span class="badge badge-sm badge-outline font-mono" data-asp-count-badge></span>
+      </div>
+      <span class="text-base-content/80 text-xs" data-asp-reason></span>
+    </div>
+
+    {/* Live Wireframe Layout Preview */}
+    <div class="border-base-300 bg-base-200/70 overflow-hidden rounded-md border p-3">
+      <div class="mx-auto grid grid-cols-12 gap-3 transition-all" data-asp-shell>
+        {/* Left Sidebar (Desktop only) */}
+        <div
+          class="border-base-300 bg-base-100/80 hidden flex-col items-center justify-between rounded border p-2 text-center md:col-span-2 md:flex"
+          data-asp-left-sidebar
+        >
+          <div class="w-full space-y-2">
+            <div class="bg-primary/20 mx-auto h-7 w-7 rounded-full"></div>
+            <div class="text-base-content/70 text-[10px] font-bold tracking-wide uppercase">
+              {copy.status.sidebarNav}
+            </div>
+            <div class="space-y-1">
+              <div class="bg-base-300/80 h-2 w-full rounded"></div>
+              <div class="bg-base-300/60 h-2 w-4/5 rounded"></div>
+              <div class="bg-base-300/60 h-2 w-3/4 rounded"></div>
+            </div>
+          </div>
+          <div class="badge badge-ghost badge-xs text-[9px]">Ad-free</div>
+        </div>
+
+        {/* Main Column */}
+        <div class="col-span-12 space-y-2.5" data-asp-main-col>
+          {/* POST VIEW */}
+          <div
+            class="border-base-300 bg-base-100 space-y-2.5 rounded border p-3"
+            data-asp-view-post
+          >
+            <div class="border-base-300 border-b pb-2">
+              <div class="text-base-content text-xs font-extrabold">{copy.status.postHeader}</div>
+              <div class="text-base-content/60 mt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                <span class="font-mono" data-asp-post-word-pill></span>
+                <span>·</span>
+                <span>{copy.status.codeIgnoredNote}</span>
+              </div>
+            </div>
+
+            {/* Section 1 */}
+            <div class="space-y-1.5">
+              <div class="text-base-content/90 text-xs font-bold">
+                ## {copy.status.section1Title}
+              </div>
+              <div class="bg-base-200/70 h-2.5 w-full rounded"></div>
+              <div class="bg-base-200/70 h-2.5 w-5/6 rounded"></div>
+              <div class="border-base-300 bg-base-200/50 text-base-content/60 rounded border px-2 py-1 font-mono text-[10px]">
+                ```ts ... ``` · {copy.status.firstH2Note}
+              </div>
+            </div>
+
+            {/* Mid-Article Slot #1 */}
+            <div data-asp-slot-mid1 class="hidden">
+              <div class="chirpy-ad-slot chirpy-ad-slot--in-article my-2! px-2.5! py-2!">
+                <p class="chirpy-ad-slot__label mb-1.5!">{copy.status.adLabel}</p>
+                <div class="chirpy-ad-slot__frame min-h-[68px]! flex-col gap-0.5 rounded border border-dashed border-primary/40 bg-primary/5 px-2 py-2">
+                  <span
+                    class="text-primary font-mono text-[11px] font-bold"
+                    data-asp-mid1-title
+                  ></span>
+                  <span
+                    class="text-base-content/65 font-mono text-[10px]"
+                    data-asp-mid1-meta
+                  ></span>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 2 */}
+            <div class="space-y-1.5">
+              <div class="text-base-content/90 text-xs font-bold">
+                ## {copy.status.section2Title}
+              </div>
+              <div class="bg-base-200/70 h-2.5 w-full rounded"></div>
+              <div class="bg-base-200/70 h-2.5 w-4/5 rounded"></div>
+            </div>
+
+            {/* Manual MDX Slot */}
+            <div data-asp-slot-manual class="hidden">
+              <div class="chirpy-ad-slot chirpy-ad-slot--in-article my-2! px-2.5! py-2!">
+                <p class="chirpy-ad-slot__label mb-1.5!">{copy.status.adLabel}</p>
+                <div class="chirpy-ad-slot__frame min-h-[68px]! flex-col gap-0.5 rounded border border-dashed border-secondary/60 bg-secondary/10 px-2 py-2">
+                  <span class="text-secondary font-mono text-[11px] font-bold">
+                    {copy.status.manualSlotBadge}
+                  </span>
+                  <span class="text-base-content/70 text-[10px]" data-asp-manual-meta></span>
+                </div>
+              </div>
+            </div>
+
+            {/* Mid-Article Slot #2 */}
+            <div data-asp-slot-mid2 class="hidden">
+              <div class="chirpy-ad-slot chirpy-ad-slot--in-article my-2! px-2.5! py-2!">
+                <p class="chirpy-ad-slot__label mb-1.5!">{copy.status.adLabel}</p>
+                <div class="chirpy-ad-slot__frame min-h-[68px]! flex-col gap-0.5 rounded border border-dashed border-primary/40 bg-primary/5 px-2 py-2">
+                  <span
+                    class="text-primary font-mono text-[11px] font-bold"
+                    data-asp-mid2-title
+                  ></span>
+                  <span
+                    class="text-base-content/65 font-mono text-[10px]"
+                    data-asp-mid2-meta
+                  ></span>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 3 */}
+            <div class="space-y-1.5">
+              <div class="text-base-content/90 text-xs font-bold">
+                ## {copy.status.section3Title}
+              </div>
+              <div class="bg-base-200/70 h-2.5 w-11/12 rounded"></div>
+            </div>
+
+            {/* SupportCTA */}
+            <div
+              data-asp-part-support
+              class="border-warning/40 bg-warning/10 text-base-content/80 rounded border px-2.5 py-1.5 text-[11px] font-medium"
+            >
+              {copy.status.supportBanner}
+            </div>
+
+            {/* Tags + PostNav */}
+            <div class="border-base-300 bg-base-200/50 text-base-content/75 rounded border px-2.5 py-1.5 text-[11px]">
+              {copy.status.postNavBanner}
+            </div>
+
+            {/* End-of-Post Display Slot */}
+            <div data-asp-slot-end class="hidden">
+              <div class="chirpy-ad-slot chirpy-ad-slot--display my-2! px-2.5! py-2!">
+                <p class="chirpy-ad-slot__label mb-1.5!">{copy.status.adLabel}</p>
+                <div class="chirpy-ad-slot__frame min-h-[62px]! flex-col gap-0.5 rounded border border-dashed border-primary/40 bg-primary/5 px-2 py-2">
+                  <span
+                    class="text-primary font-mono text-[11px] font-bold"
+                    data-asp-end-title
+                  ></span>
+                  <span class="text-base-content/65 font-mono text-[10px]" data-asp-end-meta></span>
+                </div>
+              </div>
+            </div>
+
+            {/* Giscus */}
+            <div
+              data-asp-part-giscus
+              class="border-base-300 bg-base-200/40 text-base-content/75 rounded border px-2.5 py-1.5 text-[11px]"
+            >
+              {copy.status.giscusBanner}
+            </div>
+          </div>
+
+          {/* LISTING / TAXONOMY VIEW */}
+          <div
+            class="border-base-300 bg-base-100 hidden space-y-2 rounded border p-3"
+            data-asp-view-listing
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-base-content text-xs font-bold">{copy.status.cardsTitle}</span>
+              <span class="badge badge-xs badge-success">{copy.status.cardsAdFree}</span>
+            </div>
+            <div class="space-y-2">
+              <div class="border-base-300 bg-base-200/40 rounded border p-2.5">
+                <div class="bg-base-300 h-2.5 w-1/2 rounded"></div>
+                <div class="bg-base-300/60 mt-1.5 h-2 w-5/6 rounded"></div>
+              </div>
+              <div
+                class="border-base-300 bg-base-200/40 rounded border p-2.5"
+                data-asp-listing-card-2
+              >
+                <div class="bg-base-300 h-2.5 w-2/5 rounded"></div>
+                <div class="bg-base-300/60 mt-1.5 h-2 w-4/5 rounded"></div>
+              </div>
+            </div>
+          </div>
+
+          {/* UTILITY VIEW */}
+          <div
+            class="border-base-300 bg-base-100 hidden space-y-1.5 rounded border p-4 text-center"
+            data-asp-view-utility
+          >
+            <div class="text-base-content text-xs font-bold">{copy.status.utilityTitle}</div>
+            <p class="text-base-content/70 m-0 text-xs">{copy.status.utilityDesc}</p>
+          </div>
+        </div>
+
+        {/* Right Panel Rail (Desktop xl only) */}
+        <div
+          class="border-base-300 bg-base-100 hidden flex-col gap-2.5 rounded border p-2.5 md:col-span-3 md:flex"
+          data-asp-right-rail
+        >
+          {/* Post TOC vs Panel */}
+          <div data-asp-rail-toc class="space-y-1.5">
+            <div class="text-base-content/80 text-[11px] font-bold">{copy.status.tocTitle}</div>
+            <div class="border-base-300 space-y-1 border-l-2 pl-2">
+              <div class="bg-base-300/80 h-2 w-4/5 rounded"></div>
+              <div class="bg-base-300/60 h-2 w-3/5 rounded"></div>
+              <div class="bg-base-300/60 h-2 w-3/4 rounded"></div>
+            </div>
+            <div class="badge badge-ghost badge-xs h-auto py-0.5 text-left text-[10px]">
+              {copy.status.tocAdFree}
+            </div>
+          </div>
+
+          <div data-asp-rail-panel class="hidden space-y-2">
+            <div>
+              <div class="text-base-content/80 text-[11px] font-bold">{copy.status.panelTitle}</div>
+              <div class="text-base-content/60 text-[10px]">{copy.status.panelSub}</div>
+            </div>
+
+            {/* Sidebar Rail Ad */}
+            <div data-asp-slot-rail class="hidden">
+              <div class="chirpy-ad-slot chirpy-ad-slot--sidebar my-0! px-2! py-2!">
+                <p class="chirpy-ad-slot__label mb-1.5!">{copy.status.adLabel}</p>
+                <div class="chirpy-ad-slot__frame min-h-[120px]! flex-col gap-0.5 rounded border border-dashed border-primary/40 bg-primary/5 px-2 py-2">
+                  <span
+                    class="text-primary font-mono text-[10px] font-bold"
+                    data-asp-rail-title
+                  ></span>
+                  <span class="text-base-content/65 font-mono text-[9px]" data-asp-rail-meta></span>
+                </div>
+              </div>
+            </div>
+
+            <div
+              data-asp-rail-off-note
+              class="border-base-300 bg-base-200/50 text-base-content/60 rounded border px-2 py-1.5 text-[10px]"
+            >
+              {copy.status.railAdDisabled}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile hidden-rail note */}
+      <div
+        data-asp-mobile-rail-note
+        class="text-base-content/65 mt-2 hidden text-center text-[11px]"
+      >
+        {copy.status.railAdHiddenMobile}
+      </div>
+    </div>
+
+    {/* Generated Code & /ads.txt Outputs */}
+    <div class="grid grid-cols-1 gap-3 lg:grid-cols-3">
+      <div class="border-base-300 bg-base-100 rounded-md border p-3">
+        <div class="mb-1.5 flex items-center justify-between gap-2">
+          <span class="text-base-content/75 text-xs font-semibold uppercase">
+            {copy.outputs.envTitle}
+          </span>
+          <button
+            type="button"
+            class="btn btn-xs btn-ghost border-base-300 border"
+            data-asp-copy="env"
+          >
+            {copy.outputs.copyBtn}
+          </button>
+        </div>
+        <pre class="bg-base-200 text-base-content m-0 overflow-x-auto rounded p-2.5 font-mono text-[11px] leading-relaxed"><code data-asp-code-env /></pre>
+      </div>
+
+      <div class="border-base-300 bg-base-100 rounded-md border p-3">
+        <div class="mb-1.5 flex items-center justify-between gap-2">
+          <span class="text-base-content/75 text-xs font-semibold uppercase">
+            {copy.outputs.configTitle}
+          </span>
+          <button
+            type="button"
+            class="btn btn-xs btn-ghost border-base-300 border"
+            data-asp-copy="config"
+          >
+            {copy.outputs.copyBtn}
+          </button>
+        </div>
+        <pre class="bg-base-200 text-base-content m-0 overflow-x-auto rounded p-2.5 font-mono text-[11px] leading-relaxed"><code data-asp-code-config /></pre>
+      </div>
+
+      <div class="border-base-300 bg-base-100 rounded-md border p-3">
+        <div class="mb-1.5 flex items-center justify-between gap-2">
+          <span class="text-base-content/75 text-xs font-semibold uppercase">
+            {copy.outputs.adsTxtTitle}
+          </span>
+          <button
+            type="button"
+            class="btn btn-xs btn-ghost border-base-300 border"
+            data-asp-copy="adstxt"
+          >
+            {copy.outputs.copyBtn}
+          </button>
+        </div>
+        <pre class="bg-base-200 text-base-content m-0 overflow-x-auto rounded p-2.5 font-mono text-[11px] leading-relaxed"><code data-asp-code-adstxt /></pre>
+      </div>
+    </div>
+  </div>
+</EmbedFrame>
+
+<script>
+  interface PlaygroundMeta {
+    status: {
+      loaded: string;
+      omitted: string;
+      slotsSuffix: string;
+      wordsSuffix: string;
+      slotMetaAuto: string;
+      slotMetaFluid: string;
+      slotMetaRail: string;
+      reasons: {
+        dev: string;
+        globalOff: string;
+        noClient: string;
+        noSlot: string;
+        utility: string;
+        postOff: string;
+        unlistedOff: string;
+        manualOverride: string;
+        postEndOnly: string;
+        postAuto: string;
+        listingActive: string;
+        listingMobile: string;
+        listingTaxTooFew: string;
+        listingOff: string;
+      };
+    };
+    copyBtn: string;
+    copiedBtn: string;
+  }
+
+  function initAdSensePlaygrounds() {
+    document.querySelectorAll<HTMLElement>('[data-adsense-playground]').forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const metaRaw = root.dataset.meta;
+      if (!metaRaw) return;
+      const meta = JSON.parse(metaRaw) as PlaygroundMeta;
+
+      const enabledEl = root.querySelector<HTMLSelectElement>('[data-asp-enabled]');
+      const clientEl = root.querySelector<HTMLSelectElement>('[data-asp-client]');
+      const slotEl = root.querySelector<HTMLSelectElement>('[data-asp-slot]');
+      const inArticleSlotEl = root.querySelector<HTMLSelectElement>('[data-asp-in-article-slot]');
+      const sidebarSlotEl = root.querySelector<HTMLSelectElement>('[data-asp-sidebar-slot]');
+      const showInRailEl = root.querySelector<HTMLSelectElement>('[data-asp-show-in-rail]');
+      const midArticleEl = root.querySelector<HTMLSelectElement>('[data-asp-mid-article]');
+      const minOneEl = root.querySelector<HTMLInputElement>('[data-asp-min-one]');
+      const minTwoEl = root.querySelector<HTMLInputElement>('[data-asp-min-two]');
+
+      const pageTypeEl = root.querySelector<HTMLSelectElement>('[data-asp-page-type]');
+      const viewportEl = root.querySelector<HTMLSelectElement>('[data-asp-viewport]');
+      const envEl = root.querySelector<HTMLSelectElement>('[data-asp-env]');
+      const taxWrapEl = root.querySelector<HTMLElement>('[data-asp-tax-wrap]');
+      const taxCountEl = root.querySelector<HTMLSelectElement>('[data-asp-tax-count]');
+      const wordsEl = root.querySelector<HTMLInputElement>('[data-asp-words]');
+      const wordsBadgeEl = root.querySelector<HTMLElement>('[data-asp-words-badge]');
+      const fmAdsEl = root.querySelector<HTMLSelectElement>('[data-asp-fm-ads]');
+      const fmPlacementEl = root.querySelector<HTMLSelectElement>('[data-asp-fm-placement]');
+      const fmUnlistedEl = root.querySelector<HTMLSelectElement>('[data-asp-fm-unlisted]');
+      const manualMdxEl = root.querySelector<HTMLInputElement>('[data-asp-manual-mdx]');
+      const showSupportEl = root.querySelector<HTMLInputElement>('[data-asp-show-support]');
+      const showGiscusEl = root.querySelector<HTMLInputElement>('[data-asp-show-giscus]');
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-asp-reset]');
+
+      const postOnlyEls = root.querySelectorAll<HTMLElement>('[data-asp-post-only]');
+
+      const scriptBadge = root.querySelector<HTMLElement>('[data-asp-script-badge]');
+      const countBadge = root.querySelector<HTMLElement>('[data-asp-count-badge]');
+      const reasonEl = root.querySelector<HTMLElement>('[data-asp-reason]');
+
+      const leftSidebarEl = root.querySelector<HTMLElement>('[data-asp-left-sidebar]');
+      const mainColEl = root.querySelector<HTMLElement>('[data-asp-main-col]');
+      const rightRailEl = root.querySelector<HTMLElement>('[data-asp-right-rail]');
+      const mobileRailNoteEl = root.querySelector<HTMLElement>('[data-asp-mobile-rail-note]');
+
+      const viewPostEl = root.querySelector<HTMLElement>('[data-asp-view-post]');
+      const viewListingEl = root.querySelector<HTMLElement>('[data-asp-view-listing]');
+      const viewUtilityEl = root.querySelector<HTMLElement>('[data-asp-view-utility]');
+      const listingCard2El = root.querySelector<HTMLElement>('[data-asp-listing-card-2]');
+
+      const postWordPillEl = root.querySelector<HTMLElement>('[data-asp-post-word-pill]');
+      const mid1Wrap = root.querySelector<HTMLElement>('[data-asp-slot-mid1]');
+      const mid1Title = root.querySelector<HTMLElement>('[data-asp-mid1-title]');
+      const mid1Meta = root.querySelector<HTMLElement>('[data-asp-mid1-meta]');
+      const mid2Wrap = root.querySelector<HTMLElement>('[data-asp-slot-mid2]');
+      const mid2Title = root.querySelector<HTMLElement>('[data-asp-mid2-title]');
+      const mid2Meta = root.querySelector<HTMLElement>('[data-asp-mid2-meta]');
+      const manualWrap = root.querySelector<HTMLElement>('[data-asp-slot-manual]');
+      const manualMeta = root.querySelector<HTMLElement>('[data-asp-manual-meta]');
+      const endWrap = root.querySelector<HTMLElement>('[data-asp-slot-end]');
+      const endTitle = root.querySelector<HTMLElement>('[data-asp-end-title]');
+      const endMeta = root.querySelector<HTMLElement>('[data-asp-end-meta]');
+
+      const partSupportEl = root.querySelector<HTMLElement>('[data-asp-part-support]');
+      const partGiscusEl = root.querySelector<HTMLElement>('[data-asp-part-giscus]');
+
+      const railTocEl = root.querySelector<HTMLElement>('[data-asp-rail-toc]');
+      const railPanelEl = root.querySelector<HTMLElement>('[data-asp-rail-panel]');
+      const railSlotWrap = root.querySelector<HTMLElement>('[data-asp-slot-rail]');
+      const railTitle = root.querySelector<HTMLElement>('[data-asp-rail-title]');
+      const railMeta = root.querySelector<HTMLElement>('[data-asp-rail-meta]');
+      const railOffNote = root.querySelector<HTMLElement>('[data-asp-rail-off-note]');
+
+      const codeEnvEl = root.querySelector<HTMLElement>('[data-asp-code-env]');
+      const codeConfigEl = root.querySelector<HTMLElement>('[data-asp-code-config]');
+      const codeAdsTxtEl = root.querySelector<HTMLElement>('[data-asp-code-adstxt]');
+
+      if (
+        !enabledEl ||
+        !clientEl ||
+        !slotEl ||
+        !inArticleSlotEl ||
+        !sidebarSlotEl ||
+        !showInRailEl ||
+        !midArticleEl ||
+        !minOneEl ||
+        !minTwoEl ||
+        !pageTypeEl ||
+        !viewportEl ||
+        !envEl ||
+        !taxWrapEl ||
+        !taxCountEl ||
+        !wordsEl ||
+        !wordsBadgeEl ||
+        !fmAdsEl ||
+        !fmPlacementEl ||
+        !fmUnlistedEl ||
+        !manualMdxEl ||
+        !showSupportEl ||
+        !showGiscusEl ||
+        !resetBtn ||
+        !scriptBadge ||
+        !countBadge ||
+        !reasonEl ||
+        !leftSidebarEl ||
+        !mainColEl ||
+        !rightRailEl ||
+        !mobileRailNoteEl ||
+        !viewPostEl ||
+        !viewListingEl ||
+        !viewUtilityEl ||
+        !listingCard2El ||
+        !postWordPillEl ||
+        !mid1Wrap ||
+        !mid1Title ||
+        !mid1Meta ||
+        !mid2Wrap ||
+        !mid2Title ||
+        !mid2Meta ||
+        !manualWrap ||
+        !manualMeta ||
+        !endWrap ||
+        !endTitle ||
+        !endMeta ||
+        !partSupportEl ||
+        !partGiscusEl ||
+        !railTocEl ||
+        !railPanelEl ||
+        !railSlotWrap ||
+        !railTitle ||
+        !railMeta ||
+        !railOffNote ||
+        !codeEnvEl ||
+        !codeConfigEl ||
+        !codeAdsTxtEl
+      ) {
+        return;
+      }
+
+      const applyDefaults = () => {
+        enabledEl.value = 'true';
+        clientEl.value = 'set';
+        slotEl.value = 'set';
+        inArticleSlotEl.value = 'set';
+        sidebarSlotEl.value = 'set';
+        showInRailEl.value = 'auto';
+        midArticleEl.value = 'true';
+        minOneEl.value = '600';
+        minTwoEl.value = '1600';
+        pageTypeEl.value = 'post';
+        viewportEl.value = 'desktop';
+        envEl.value = 'prod';
+        taxCountEl.value = '2';
+        wordsEl.value = '950';
+        fmAdsEl.value = 'unset';
+        fmPlacementEl.value = 'auto';
+        fmUnlistedEl.value = 'false';
+        manualMdxEl.checked = false;
+        showSupportEl.checked = true;
+        showGiscusEl.checked = true;
+      };
+
+      const render = () => {
+        const enabled = enabledEl.value === 'true';
+        const client = clientEl.value === 'set' ? 'ca-pub-1234567890123456' : '';
+        const slot = slotEl.value === 'set' ? '1111111111' : '';
+        const inArticleSlot = inArticleSlotEl.value === 'set' ? '2222222222' : '';
+        const sidebarSlot = sidebarSlotEl.value === 'set' ? '3333333333' : '';
+        const showInRail =
+          showInRailEl.value === 'auto' ? Boolean(sidebarSlot) : showInRailEl.value === 'true';
+        const midEnabled = midArticleEl.value === 'true';
+        const minOne = Math.max(100, Number(minOneEl.value) || 600);
+        const minTwo = Math.max(minOne, Number(minTwoEl.value) || 1600);
+
+        const pageType = pageTypeEl.value as 'post' | 'listing' | 'taxonomy' | 'utility';
+        const isDesktop = viewportEl.value === 'desktop';
+        const isProd = envEl.value === 'prod';
+        const taxCount = Number(taxCountEl.value) || 2;
+        const proseWords = Number(wordsEl.value) || 0;
+        const fmAds = fmAdsEl.value as 'unset' | 'true' | 'false';
+        const fmPlacement = fmPlacementEl.value as 'auto' | 'end-only' | 'none';
+        const fmUnlisted = fmUnlistedEl.value === 'true';
+        const manualMdx = manualMdxEl.checked;
+        const showSupport = showSupportEl.checked;
+        const showGiscus = showGiscusEl.checked;
+
+        wordsBadgeEl.textContent = String(proseWords);
+        postWordPillEl.textContent = `${proseWords} ${meta.status.wordsSuffix}`;
+
+        const isPost = pageType === 'post';
+        const isListing = pageType === 'listing' || pageType === 'taxonomy';
+
+        taxWrapEl.classList.toggle('hidden', pageType !== 'taxonomy');
+        postOnlyEls.forEach((el) => {
+          el.classList.toggle('opacity-45', !isPost);
+          el.classList.toggle('pointer-events-none', !isPost);
+        });
+
+        // Viewport wireframe columns
+        leftSidebarEl.classList.toggle('md:flex', isDesktop);
+        rightRailEl.classList.toggle('md:flex', isDesktop);
+        if (isDesktop) {
+          mainColEl.className = 'col-span-12 md:col-span-7 space-y-2.5';
+        } else {
+          mainColEl.className = 'col-span-12 space-y-2.5';
+        }
+
+        // Toggle page views
+        viewPostEl.classList.toggle('hidden', !isPost);
+        viewListingEl.classList.toggle('hidden', !isListing);
+        viewUtilityEl.classList.toggle('hidden', pageType !== 'utility');
+        listingCard2El.classList.toggle('hidden', pageType === 'taxonomy' && taxCount < 2);
+
+        partSupportEl.classList.toggle('hidden', !showSupport);
+        partGiscusEl.classList.toggle('hidden', !showGiscus);
+
+        // Evaluate policy identically to src/utils/adsense.ts + BaseLayout/listing pages
+        const resolvedMidSlot = inArticleSlot || slot;
+        const resolvedRailSlot = sidebarSlot || slot;
+
+        let scriptLoaded = false;
+        let showEndAd = false;
+        let midCount: 0 | 1 | 2 = 0;
+        let showManualAd = false;
+        let railEnabledForPage = false;
+        let reasonText: string;
+
+        const globalReady = isProd && enabled && Boolean(client);
+
+        if (!isProd) {
+          reasonText = meta.status.reasons.dev;
+        } else if (!enabled) {
+          reasonText = meta.status.reasons.globalOff;
+        } else if (!client) {
+          reasonText = meta.status.reasons.noClient;
+        } else if (pageType === 'utility') {
+          reasonText = meta.status.reasons.utility;
+        } else if (isPost) {
+          const hasAnyPostSlot = Boolean(slot) || Boolean(resolvedMidSlot);
+          if (!hasAnyPostSlot) {
+            reasonText = meta.status.reasons.noSlot;
+          } else if (fmPlacement === 'none' || fmAds === 'false') {
+            reasonText = meta.status.reasons.postOff;
+          } else if (fmUnlisted && fmAds !== 'true') {
+            reasonText = meta.status.reasons.unlistedOff;
+          } else {
+            showEndAd = Boolean(slot);
+            if (manualMdx && resolvedMidSlot) {
+              showManualAd = true;
+              midCount = 0;
+            } else if (fmPlacement !== 'end-only' && midEnabled && resolvedMidSlot) {
+              if (proseWords >= minTwo) midCount = 2;
+              else if (proseWords >= minOne) midCount = 1;
+            }
+            scriptLoaded = showEndAd || midCount > 0 || showManualAd;
+            if (!scriptLoaded) {
+              reasonText = meta.status.reasons.noSlot;
+            } else if (showManualAd) {
+              reasonText = meta.status.reasons.manualOverride;
+            } else if (fmPlacement === 'end-only') {
+              reasonText = meta.status.reasons.postEndOnly;
+            } else {
+              reasonText = meta.status.reasons.postAuto
+                .replace('{mid}', String(midCount))
+                .replace('{words}', String(proseWords))
+                .replace('{end}', showEndAd ? '1' : '0');
+            }
+          }
+        } else {
+          // Listing / Taxonomy
+          const meetsTaxCount = pageType !== 'taxonomy' || taxCount >= 2;
+          if (!resolvedRailSlot) {
+            reasonText = meta.status.reasons.noSlot;
+          } else if (!showInRail) {
+            reasonText = meta.status.reasons.listingOff;
+          } else if (!meetsTaxCount) {
+            reasonText = meta.status.reasons.listingTaxTooFew;
+          } else {
+            railEnabledForPage = globalReady;
+            scriptLoaded = railEnabledForPage;
+            reasonText = isDesktop
+              ? meta.status.reasons.listingActive
+              : meta.status.reasons.listingMobile;
+          }
+        }
+
+        // Update Post slot previews
+        const midVariantMeta = inArticleSlot ? meta.status.slotMetaFluid : meta.status.slotMetaAuto;
+        const midSlotLabel = `in-article · slot=${resolvedMidSlot || '—'}`;
+
+        mid1Wrap.classList.toggle('hidden', !(isPost && midCount >= 1));
+        mid1Title.textContent = `${midSlotLabel} (#1)`;
+        mid1Meta.textContent = midVariantMeta;
+
+        mid2Wrap.classList.toggle('hidden', !(isPost && midCount === 2));
+        mid2Title.textContent = `${midSlotLabel} (#2)`;
+        mid2Meta.textContent = midVariantMeta;
+
+        manualWrap.classList.toggle('hidden', !(isPost && showManualAd));
+        manualMeta.textContent = `${midVariantMeta} · slot=${resolvedMidSlot || '—'}`;
+
+        endWrap.classList.toggle('hidden', !(isPost && showEndAd));
+        endTitle.textContent = `display (end-of-post) · slot=${slot || '—'}`;
+        endMeta.textContent = meta.status.slotMetaAuto;
+
+        // Update Right Rail preview
+        railTocEl.classList.toggle('hidden', !isPost);
+        railPanelEl.classList.toggle('hidden', isPost);
+        const railVisibleInDom = isListing && railEnabledForPage;
+        railSlotWrap.classList.toggle('hidden', !railVisibleInDom);
+        railOffNote.classList.toggle('hidden', railVisibleInDom);
+        railTitle.textContent = `sidebar · slot=${resolvedRailSlot || '—'}`;
+        railMeta.textContent = meta.status.slotMetaRail;
+
+        mobileRailNoteEl.classList.toggle('hidden', !(!isDesktop && railVisibleInDom));
+
+        // Active rendered slot count (respecting desktop vs mobile rail visibility)
+        const activeCount = isPost
+          ? midCount + (showManualAd ? 1 : 0) + (showEndAd ? 1 : 0)
+          : railVisibleInDom && isDesktop
+            ? 1
+            : 0;
+
+        scriptBadge.textContent = scriptLoaded ? meta.status.loaded : meta.status.omitted;
+        scriptBadge.className = scriptLoaded
+          ? 'badge badge-sm badge-success'
+          : 'badge badge-sm badge-ghost';
+        countBadge.textContent = `${activeCount} ${meta.status.slotsSuffix}`;
+        reasonEl.textContent = reasonText;
+
+        // Generated .env snippet
+        const envLines = [
+          `PUBLIC_ADSENSE_ENABLED=${enabled}`,
+          `PUBLIC_ADSENSE_CLIENT=${client}`,
+          `PUBLIC_ADSENSE_SLOT=${slot}`,
+        ];
+        if (inArticleSlot) envLines.push(`PUBLIC_ADSENSE_IN_ARTICLE_SLOT=${inArticleSlot}`);
+        if (sidebarSlot) envLines.push(`PUBLIC_ADSENSE_SIDEBAR_SLOT=${sidebarSlot}`);
+        if (showInRailEl.value !== 'auto') {
+          envLines.push(`PUBLIC_ADSENSE_SHOW_IN_RAIL=${showInRailEl.value}`);
+        }
+        if (!midEnabled) envLines.push('PUBLIC_ADSENSE_MID_ARTICLE=false');
+        codeEnvEl.textContent = envLines.join('\n');
+
+        // Generated frontmatter / config snippet
+        const cfgLines: string[] = [];
+        if (minOne !== 600 || minTwo !== 1600) {
+          cfgLines.push('// src/config.ts → ADSENSE.midArticle');
+          cfgLines.push(`minWordsForOne: ${minOne},`);
+          cfgLines.push(`minWordsForTwo: ${minTwo},`, '');
+        }
+        if (isPost) {
+          cfgLines.push('# Post frontmatter', '---');
+          if (fmAds !== 'unset') cfgLines.push(`ads: ${fmAds}`);
+          if (fmPlacement !== 'auto') cfgLines.push(`adPlacement: '${fmPlacement}'`);
+          if (fmUnlisted) cfgLines.push('unlisted: true');
+          if (fmAds === 'unset' && fmPlacement === 'auto' && !fmUnlisted) {
+            cfgLines.push('# (uses default global ADSENSE rules)');
+          }
+          cfgLines.push('---');
+          if (manualMdx) {
+            cfgLines.push('', '{/* Manual MDX placement */}', '<AdSense variant="in-article" />');
+          }
+        } else {
+          cfgLines.push(`# Active page: ${pageType}`, `# showInRail resolved: ${showInRail}`);
+        }
+        codeConfigEl.textContent = cfgLines.join('\n');
+
+        // Generated /ads.txt preview
+        const validPub = client.startsWith('ca-pub-') ? client.slice(3) : client;
+        const adsTxtLine =
+          enabled && /^pub-\d{10,20}$/.test(validPub)
+            ? `google.com, ${validPub}, DIRECT, f08c47fec0942fa0`
+            : '# No authorized digital sellers configured (AdSense is disabled).';
+        codeAdsTxtEl.textContent = adsTxtLine;
+      };
+
+      // Preset buttons
+      root.querySelectorAll<HTMLButtonElement>('[data-asp-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyDefaults();
+          const p = btn.dataset.aspPreset;
+          if (p === 'long-post') {
+            wordsEl.value = '1950';
+          } else if (p === 'end-only') {
+            wordsEl.value = '1200';
+            fmPlacementEl.value = 'end-only';
+          } else if (p === 'listing-rail') {
+            pageTypeEl.value = 'listing';
+            viewportEl.value = 'desktop';
+          } else if (p === 'unlisted') {
+            wordsEl.value = '1100';
+            fmUnlistedEl.value = 'true';
+          } else if (p === 'dev') {
+            envEl.value = 'dev';
+          }
+          render();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        applyDefaults();
+        render();
+      });
+
+      [
+        enabledEl,
+        clientEl,
+        slotEl,
+        inArticleSlotEl,
+        sidebarSlotEl,
+        showInRailEl,
+        midArticleEl,
+        minOneEl,
+        minTwoEl,
+        pageTypeEl,
+        viewportEl,
+        envEl,
+        taxCountEl,
+        wordsEl,
+        fmAdsEl,
+        fmPlacementEl,
+        fmUnlistedEl,
+        manualMdxEl,
+        showSupportEl,
+        showGiscusEl,
+      ].forEach((el) => {
+        el.addEventListener('change', render);
+        el.addEventListener('input', render);
+      });
+
+      // Copy buttons
+      root.querySelectorAll<HTMLButtonElement>('[data-asp-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const target = btn.dataset.aspCopy;
+          const text =
+            target === 'env'
+              ? codeEnvEl.textContent
+              : target === 'config'
+                ? codeConfigEl.textContent
+                : codeAdsTxtEl.textContent;
+          if (!text) return;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = meta.copiedBtn;
+            window.setTimeout(() => {
+              btn.textContent = meta.copyBtn;
+            }, 1500);
+          } catch {
+            /* ignore clipboard errors */
+          }
+        });
+      });
+
+      render();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initAdSensePlaygrounds);
+  if (document.readyState !== 'loading') {
+    initAdSensePlaygrounds();
+  }
+</script>

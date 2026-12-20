@@ -70,6 +70,8 @@ image; and so on.
 | Featured image playground | [Featured image visibility playground](/posts/featured-image-display-playground)                |
 | Unlisted posts            | [Unlisted posts: share without publishing](/posts/unlisted-posts)                               |
 | Support, GA4 & AdSense    | [Support CTAs, Google Analytics 4, and AdSense](/posts/support-analytics-and-adsense)           |
+| AdSense setup guide       | [How to Set Up Google AdSense Properly](/posts/adsense-setup-guide)                             |
+| AdSense playground        | [AdSense placement & settings playground](/posts/adsense-placement-playground)                  |
 | Pages, embeds & redirects | [Dynamic pages, PostEmbed, redirects, and custom CSS](/posts/custom-pages-embeds-and-redirects) |
 | Embed: Reading calculator | [Interactive embed example: Reading time calculator](/posts/embed-reading-goal-calculator)      |
 | Embed: Alert playground   | [Interactive embed example: Alert block playground](/posts/embed-alert-playground)              |
