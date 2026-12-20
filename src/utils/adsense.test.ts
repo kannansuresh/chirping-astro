@@ -123,7 +123,7 @@ describe('resolvePostAdPolicy', () => {
 });
 
 describe('buildAdSlotHtml', () => {
-  test('emits fluid in-article attributes when useInArticleLayout is true', () => {
+  test('emits fluid in-article attributes and full-width inline style when useInArticleLayout is true', () => {
     const html = buildAdSlotHtml({
       client: 'ca-pub-1234567890123456',
       slot: '2222222222',
@@ -132,13 +132,28 @@ describe('buildAdSlotHtml', () => {
       regionLabel: 'Sponsored advertisement',
       useInArticleLayout: true,
     });
+    expect(html).toContain('style="display:block; width:100%; text-align:center;"');
     expect(html).toContain('data-ad-layout="in-article"');
     expect(html).toContain('data-ad-format="fluid"');
     expect(html).toContain('not-prose');
     expect(html).toContain('Advertisement');
   });
 
-  test('uses auto format with full-width-responsive=false for sidebar', () => {
+  test('uses auto format with full-width-responsive=true and full-width inline style for display', () => {
+    const html = buildAdSlotHtml({
+      client: 'ca-pub-1234567890123456',
+      slot: '1111111111',
+      variant: 'display',
+      label: 'Advertisement',
+      regionLabel: 'Sponsored advertisement',
+    });
+    expect(html).toContain('style="display:block; width:100%;"');
+    expect(html).toContain('data-ad-format="auto"');
+    expect(html).toContain('data-full-width-responsive="true"');
+    expect(html).toContain('chirpy-ad-slot--display');
+  });
+
+  test('uses auto format with full-width-responsive=false and full-width inline style for sidebar', () => {
     const html = buildAdSlotHtml({
       client: 'ca-pub-1234567890123456',
       slot: '3333333333',
@@ -146,6 +161,7 @@ describe('buildAdSlotHtml', () => {
       label: 'Advertisement',
       regionLabel: 'Sponsored advertisement',
     });
+    expect(html).toContain('style="display:block; width:100%;"');
     expect(html).toContain('data-full-width-responsive="false"');
     expect(html).toContain('chirpy-ad-slot--sidebar');
   });

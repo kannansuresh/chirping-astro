@@ -127,7 +127,7 @@ export function buildAdSlotHtml(options: BuildAdSlotOptions): string {
 
   const insAttrs = [
     'class="adsbygoogle"',
-    `style="${isInArticleFluid ? 'display:block; text-align:center;' : 'display:block'}"`,
+    `style="${isInArticleFluid ? 'display:block; width:100%; text-align:center;' : 'display:block; width:100%;'}"`,
     `data-ad-client="${escapeAttr(client)}"`,
     `data-ad-slot="${escapeAttr(slot)}"`,
   ];
