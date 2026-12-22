@@ -101,39 +101,29 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build with Astro
-        # All values below are read from repository Variables
-        # (Settings → Secrets and variables → Actions → Variables).
-        # Any unset variable expands to an empty string, which the
-        # theme treats as "feature disabled" — so every var is optional
-        # and you only set the ones you actually use.
+        # Dynamically forwards all configured PUBLIC_* Variables from the
+        # repository or `github-pages` environment so optional unset vars do
+        # not trigger "Context access might be invalid" linter warnings.
+        # Any unset variable remains undefined (treated as "feature disabled").
         env:
-          # --- Author / social handles (all optional) ---
-          PUBLIC_GITHUB_HANDLE: ${{ vars.PUBLIC_GITHUB_HANDLE || github.repository_owner }}
-          PUBLIC_GITHUB_REPO: ${{ vars.PUBLIC_GITHUB_REPO || github.event.repository.name }}
-          PUBLIC_TWITTER_HANDLE: ${{ vars.PUBLIC_TWITTER_HANDLE }}
-          PUBLIC_LINKEDIN_HANDLE: ${{ vars.PUBLIC_LINKEDIN_HANDLE }}
-          PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
-          # --- Analytics & Monetization (all optional) ---
-          PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
-          PUBLIC_ADSENSE_ENABLED: ${{ vars.PUBLIC_ADSENSE_ENABLED }}
-          PUBLIC_ADSENSE_CLIENT: ${{ vars.PUBLIC_ADSENSE_CLIENT }}
-          PUBLIC_ADSENSE_SLOT: ${{ vars.PUBLIC_ADSENSE_SLOT }}
-          # --- Support / Sponsor CTA (all optional) ---
-          PUBLIC_SUPPORT_SHOW_ALL: ${{ vars.PUBLIC_SUPPORT_SHOW_ALL }}
-          PUBLIC_SUPPORT_MESSAGE: ${{ vars.PUBLIC_SUPPORT_MESSAGE }}
-          PUBLIC_SUPPORT_LINKS: ${{ vars.PUBLIC_SUPPORT_LINKS }}
-          PUBLIC_SUPPORT_URL: ${{ vars.PUBLIC_SUPPORT_URL }}
-          PUBLIC_SUPPORT_LABEL: ${{ vars.PUBLIC_SUPPORT_LABEL }}
-          PUBLIC_BUYCOFFEE_HANDLE: ${{ vars.PUBLIC_BUYCOFFEE_HANDLE }}
-          PUBLIC_KOFI_HANDLE: ${{ vars.PUBLIC_KOFI_HANDLE }}
-          PUBLIC_GITHUB_SPONSORS_HANDLE: ${{ vars.PUBLIC_GITHUB_SPONSORS_HANDLE }}
-          # --- Giscus (all optional) ---
-          PUBLIC_GISCUS_ENABLED: ${{ vars.PUBLIC_GISCUS_ENABLED }}
-          PUBLIC_GISCUS_REPO: ${{ vars.PUBLIC_GISCUS_REPO }}
-          PUBLIC_GISCUS_REPO_ID: ${{ vars.PUBLIC_GISCUS_REPO_ID }}
-          PUBLIC_GISCUS_CATEGORY: ${{ vars.PUBLIC_GISCUS_CATEGORY }}
-          PUBLIC_GISCUS_CATEGORY_ID: ${{ vars.PUBLIC_GISCUS_CATEGORY_ID }}
-        run: bun run build
+          VARS_JSON: ${{ toJSON(vars) }}
+          FALLBACK_GITHUB_HANDLE: ${{ github.repository_owner }}
+          FALLBACK_GITHUB_REPO: ${{ github.event.repository.name }}
+        run: |
+          bun -e '
+            const vars = JSON.parse(process.env.VARS_JSON || "{}");
+            const env = { ...process.env };
+            for (const [k, v] of Object.entries(vars)) {
+              if (k.startsWith("PUBLIC_") && typeof v === "string") env[k] = v;
+            }
+            env.PUBLIC_GITHUB_HANDLE ||= env.FALLBACK_GITHUB_HANDLE;
+            env.PUBLIC_GITHUB_REPO ||= env.FALLBACK_GITHUB_REPO;
+            const res = Bun.spawnSync(["bun", "run", "build"], {
+              stdio: ["inherit", "inherit", "inherit"],
+              env,
+            });
+            process.exit(res.exitCode ?? 1);
+          '
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
