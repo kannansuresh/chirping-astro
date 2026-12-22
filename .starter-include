@@ -9,6 +9,7 @@ eslint.config.js
 .prettierignore
 .gitignore
 .gitattributes
+.bun-version
 bunfig.toml
 
 # License

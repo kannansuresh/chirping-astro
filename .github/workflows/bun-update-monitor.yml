@@ -5,62 +5,229 @@ on:
     # Weekly on Monday at 08:00 UTC
     - cron: '0 8 * * 1'
   workflow_dispatch:
+    inputs:
+      ignore_cooldown:
+        description: 'Skip the 7-day release cooldown check'
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: bun-update-monitor
+  cancel-in-progress: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
-  PINNED_BUN_VERSION: '1.3.13'
+  COOLDOWN_DAYS: '7'
+  UPDATE_BRANCH: 'chore/bump-bun'
 
 jobs:
   monitor:
-    name: Monitor Bun version
+    name: Update Bun version
+    # Skip on forks and template copies so downstream users don't get
+    # unexpected PRs or permission errors without opting in.
+    if: github.repository == 'kannansuresh/chirping-astro'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Bun (latest)
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Compare pinned vs latest
-        id: compare
+      - name: Check pinned vs latest Bun
+        id: check
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          IGNORE_COOLDOWN: ${{ inputs.ignore_cooldown == true && 'true' || 'false' }}
         run: |
           set -euo pipefail
-          LATEST_BUN_VERSION="$(bun --version)"
-          echo "latest=${LATEST_BUN_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Pinned Bun: ${PINNED_BUN_VERSION}"
-          echo "Latest Bun: ${LATEST_BUN_VERSION}"
 
-          if [ "${LATEST_BUN_VERSION}" = "${PINNED_BUN_VERSION}" ]; then
-            echo "behind=false" >> "$GITHUB_OUTPUT"
+          PINNED_VERSION="$(tr -d '[:space:]' < .bun-version)"
+          RELEASE_JSON="$(gh api repos/oven-sh/bun/releases/latest)"
+          TAG_NAME="$(jq -r '.tag_name' <<< "${RELEASE_JSON}")"
+          PUBLISHED_AT="$(jq -r '.published_at' <<< "${RELEASE_JSON}")"
+          RELEASE_URL="$(jq -r '.html_url' <<< "${RELEASE_JSON}")"
+
+          LATEST_VERSION="${TAG_NAME#bun-v}"
+          LATEST_VERSION="${LATEST_VERSION#v}"
+
+          echo "pinned=${PINNED_VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "latest=${LATEST_VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "published_at=${PUBLISHED_AT}" >> "${GITHUB_OUTPUT}"
+          echo "release_url=${RELEASE_URL}" >> "${GITHUB_OUTPUT}"
+          echo "should_update=false" >> "${GITHUB_OUTPUT}"
+          echo "pr_already_current=false" >> "${GITHUB_OUTPUT}"
+          echo "existing_pr=" >> "${GITHUB_OUTPUT}"
+
+          echo "Pinned Bun: ${PINNED_VERSION}"
+          echo "Latest Bun: ${LATEST_VERSION} (published ${PUBLISHED_AT})"
+
+          if [ "${LATEST_VERSION}" = "${PINNED_VERSION}" ]; then
             echo "Pinned Bun is up to date."
+            echo "Pinned Bun \`${PINNED_VERSION}\` is up to date." >> "${GITHUB_STEP_SUMMARY}"
             exit 0
           fi
 
-          HIGHEST="$(printf '%s\n' "${PINNED_BUN_VERSION}" "${LATEST_BUN_VERSION}" | sort -V | tail -n1)"
-          if [ "${HIGHEST}" = "${LATEST_BUN_VERSION}" ]; then
-            echo "behind=true" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Bun update available::Pinned Bun ${PINNED_BUN_VERSION} is behind latest ${LATEST_BUN_VERSION}."
-          else
-            echo "behind=false" >> "$GITHUB_OUTPUT"
-            echo "Pinned Bun ${PINNED_BUN_VERSION} is newer than latest resolved ${LATEST_BUN_VERSION}."
+          HIGHEST="$(printf '%s\n' "${PINNED_VERSION}" "${LATEST_VERSION}" | sort -V | tail -n1)"
+          if [ "${HIGHEST}" != "${LATEST_VERSION}" ]; then
+            echo "Pinned Bun ${PINNED_VERSION} is newer than latest resolved ${LATEST_VERSION}."
+            echo "Pinned Bun \`${PINNED_VERSION}\` is newer than latest release \`${LATEST_VERSION}\`." >> "${GITHUB_STEP_SUMMARY}"
+            exit 0
           fi
 
-      - name: Smoke build on latest Bun
-        run: |
-          bun install
-          bun run build
+          PUBLISHED_EPOCH="$(date -u -d "${PUBLISHED_AT}" +%s)"
+          NOW_EPOCH="$(date -u +%s)"
+          AGE_SECONDS="$((NOW_EPOCH - PUBLISHED_EPOCH))"
+          COOLDOWN_SECONDS="$((COOLDOWN_DAYS * 86400))"
+          AGE_DAYS="$((AGE_SECONDS / 86400))"
 
-      - name: Fail when pinned Bun is behind
-        if: steps.compare.outputs.behind == 'true'
+          if [ "${AGE_SECONDS}" -lt "${COOLDOWN_SECONDS}" ] && [ "${IGNORE_COOLDOWN}" != "true" ]; then
+            ELIGIBLE_AT="$(date -u -d "@$((PUBLISHED_EPOCH + COOLDOWN_SECONDS))" +%Y-%m-%dT%H:%M:%SZ)"
+            echo "Bun ${LATEST_VERSION} is only ${AGE_DAYS} day(s) old (cooldown: ${COOLDOWN_DAYS} days). Eligible at ${ELIGIBLE_AT}."
+            {
+              echo "### Bun update waiting for cooldown"
+              echo ""
+              echo "- Pinned: \`${PINNED_VERSION}\`"
+              echo "- Latest: [\`${LATEST_VERSION}\`](${RELEASE_URL}) (published \`${PUBLISHED_AT}\`)"
+              echo "- Cooldown: ${COOLDOWN_DAYS} days (currently ${AGE_DAYS} day(s) old; eligible at \`${ELIGIBLE_AT}\`)"
+            } >> "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
+
+          EXISTING_PR="$(gh pr list --repo "${REPO}" --state open --head "${UPDATE_BRANCH}" --json number --jq '.[0].number // empty')"
+          if [ -n "${EXISTING_PR}" ]; then
+            echo "existing_pr=${EXISTING_PR}" >> "${GITHUB_OUTPUT}"
+            git fetch origin "${UPDATE_BRANCH}" --depth=1 || true
+            if git show "origin/${UPDATE_BRANCH}:.bun-version" > /tmp/branch-bun-version 2>/dev/null; then
+              BRANCH_VERSION="$(tr -d '[:space:]' < /tmp/branch-bun-version)"
+              if [ "${BRANCH_VERSION}" = "${LATEST_VERSION}" ]; then
+                echo "pr_already_current=true" >> "${GITHUB_OUTPUT}"
+                echo "PR #${EXISTING_PR} is already open for Bun ${LATEST_VERSION}."
+                echo "PR #${EXISTING_PR} is already open for Bun \`${LATEST_VERSION}\`." >> "${GITHUB_STEP_SUMMARY}"
+                exit 0
+              fi
+            fi
+          fi
+
+          echo "should_update=true" >> "${GITHUB_OUTPUT}"
+
+      - name: Setup candidate Bun
+        if: steps.check.outputs.should_update == 'true' && steps.check.outputs.pr_already_current != 'true'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ steps.check.outputs.latest }}
+
+      - name: Update .bun-version and install dependencies
+        id: update
+        if: steps.check.outputs.should_update == 'true' && steps.check.outputs.pr_already_current != 'true'
+        shell: bash
+        env:
+          LATEST_VERSION: ${{ steps.check.outputs.latest }}
+        run: |
+          set -euo pipefail
+
+          ACTUAL_VERSION="$(bun --version)"
+          if [ "${ACTUAL_VERSION}" != "${LATEST_VERSION}" ]; then
+            echo "::error::Expected Bun ${LATEST_VERSION}, got ${ACTUAL_VERSION}."
+            exit 1
+          fi
+
+          printf '%s\n' "${LATEST_VERSION}" > .bun-version
+          bun install
+
+          if git diff --quiet -- bun.lock; then
+            echo "lockfile_changed=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "lockfile_changed=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Verify lint, typecheck, tests, and build
+        if: steps.check.outputs.should_update == 'true' && steps.check.outputs.pr_already_current != 'true'
         shell: bash
         run: |
-          echo "Pinned Bun ${PINNED_BUN_VERSION} is behind latest Bun ${{ steps.compare.outputs.latest }}."
-          echo "Update .github/workflows/deploy.yml and .github/workflows/pr-checks.yml, then regenerate bun.lock and open a PR."
-          exit 1
+          set -euo pipefail
+          bun run lint
+          bun run typecheck
+          bun run test
+          bun run build
+
+      - name: Open or update pull request
+        if: steps.check.outputs.should_update == 'true' && steps.check.outputs.pr_already_current != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PINNED_VERSION: ${{ steps.check.outputs.pinned }}
+          LATEST_VERSION: ${{ steps.check.outputs.latest }}
+          PUBLISHED_AT: ${{ steps.check.outputs.published_at }}
+          RELEASE_URL: ${{ steps.check.outputs.release_url }}
+          EXISTING_PR: ${{ steps.check.outputs.existing_pr }}
+          LOCKFILE_CHANGED: ${{ steps.update.outputs.lockfile_changed }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "${UPDATE_BRANCH}"
+          git add .bun-version
+          if [ "${LOCKFILE_CHANGED}" = "true" ]; then
+            git add bun.lock
+          fi
+
+          if git diff --cached --quiet; then
+            echo "No changes staged."
+            exit 0
+          fi
+
+          PR_TITLE="chore(deps): bump Bun from ${PINNED_VERSION} to ${LATEST_VERSION}"
+          git commit -m "${PR_TITLE}"
+          git push --force origin "HEAD:refs/heads/${UPDATE_BRANCH}"
+
+          LOCKFILE_NOTE="No changes to \`bun.lock\` were needed."
+          if [ "${LOCKFILE_CHANGED}" = "true" ]; then
+            LOCKFILE_NOTE="\`bun.lock\` was regenerated with Bun \`${LATEST_VERSION}\`."
+          fi
+
+          cat > /tmp/bun-update-pr.md <<EOF
+          Updates the single-source-of-truth Bun pin in \`.bun-version\` from \`${PINNED_VERSION}\` to [\`${LATEST_VERSION}\`](${RELEASE_URL}) (published \`${PUBLISHED_AT}\`).
+
+          ### Summary
+          - Updated \`.bun-version\`: \`${PINNED_VERSION}\` → \`${LATEST_VERSION}\`
+          - ${LOCKFILE_NOTE}
+
+          ### Verification
+          All checks passed on Bun \`${LATEST_VERSION}\` in [this workflow run](${RUN_URL}):
+          - \`bun install\`
+          - \`bun run lint\`
+          - \`bun run typecheck\`
+          - \`bun run test\`
+          - \`bun run build\`
+
+          > **Note:** Because this PR was opened with the built-in \`GITHUB_TOKEN\` (no PAT), GitHub does not automatically trigger \`PR Checks\` on it. Review the passing updater run above, then merge (using admin bypass if branch protection requires \`PR Checks Status\` / an approving review).
+          EOF
+
+          if [ -n "${EXISTING_PR}" ]; then
+            gh pr edit "${EXISTING_PR}" \
+              --repo "${REPO}" \
+              --title "${PR_TITLE}" \
+              --body-file /tmp/bun-update-pr.md
+            PR_URL="$(gh pr view "${EXISTING_PR}" --repo "${REPO}" --json url --jq '.url')"
+            echo "Updated PR: ${PR_URL}"
+          else
+            PR_URL="$(gh pr create \
+              --repo "${REPO}" \
+              --base main \
+              --head "${UPDATE_BRANCH}" \
+              --title "${PR_TITLE}" \
+              --body-file /tmp/bun-update-pr.md \
+              --label dependencies)"
+            echo "Created PR: ${PR_URL}"
+          fi
+
+          echo "Opened/updated Bun bump PR: ${PR_URL}" >> "${GITHUB_STEP_SUMMARY}"

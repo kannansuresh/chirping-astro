@@ -55,7 +55,7 @@ jobs:
           if grep -qE '\.(astro|ts|tsx|js|jsx|md|mdx|css|json)$' .ci-changed.txt; then
             run_lint_format=true
           fi
-          if grep -qE '(^src/|^astro\.config\.mjs$|^tsconfig\.json$|^package\.json$|^bun\.lock$)' .ci-changed.txt; then
+          if grep -qE '(^src/|^astro\.config\.mjs$|^tsconfig\.json$|^package\.json$|^bun\.lock$|^\.bun-version$)' .ci-changed.txt; then
             run_typecheck=true
             run_build=true
           fi
@@ -78,6 +78,8 @@ jobs:
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -124,6 +126,8 @@ jobs:
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -143,6 +147,8 @@ jobs:
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
