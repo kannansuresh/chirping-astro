@@ -1178,7 +1178,7 @@ dialog.chirpy-quiz-dialog::backdrop {
     @apply text-base-content/50 m-0 mb-2 text-[0.6875rem] leading-none font-semibold tracking-widest uppercase;
   }
   .chirpy-ad-slot__frame {
-    @apply block min-h-[100px] w-full overflow-hidden;
+    @apply block min-h-25 w-full overflow-hidden;
   }
   .chirpy-ad-slot__frame > ins.adsbygoogle {
     display: block;
