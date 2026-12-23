@@ -497,6 +497,36 @@
     height: auto;
   }
 
+  /* Inline / status badges — stay left-aligned, side-by-side, unbordered, and
+     tightly spaced (matching GitHub README / shields.io conventions) instead of
+     inheriting the centered block image treatment. Supports known badge hosts
+     automatically, plus explicit opt-in via `#badge` URL hash or `.badge-img`
+     (in addition to existing `.not-prose` wrappers). */
+  .prose-chirpy
+    :where(
+      img[src*='//img.shields.io/'],
+      img[src*='//badgen.net/'],
+      img[src*='//flat.badgen.net/'],
+      img[src*='//badge.fury.io/'],
+      img[src*='//forthebadge.com/'],
+      img[src*='//komarev.com/ghpvc'],
+      img[src*='//hits.seeyoufarm.com/'],
+      img[src*='//github.com/'][src*='/badge.svg'],
+      img[src$='#badge'],
+      img.badge-img
+    ):not(.not-prose, .not-prose *) {
+    display: inline-block;
+    margin: 0.25rem 0.25rem 0.25rem 0;
+    border: 0;
+    border-radius: 0;
+    vertical-align: middle;
+  }
+
+  /* Avoid stray link underlines around linked images/badges (e.g. [![...](badge)](url)). */
+  .prose-chirpy :where(a:has(> img)):not(.heading-anchor, .not-prose, .not-prose *) {
+    text-decoration: none;
+  }
+
   /* Figures — mirror the hero image treatment so the caption feels
      visually attached to the image rather than floating below. */
   .prose-chirpy figure {
